@@ -15,7 +15,7 @@ public class PathEffectManager : MonoBehaviour
     [Tooltip("Seconds between two damage ticks on the same enemy, shared by every damage cell.")]
     [SerializeField, Min(0.05f)] private float damageTickInterval = 0.5f;
     [Tooltip("Scales the dps value of the tiles without editing the layout assets.")]
-    [SerializeField, Min(0f)] private float tileDpsScale = 0.4f;
+    [SerializeField, Min(0f)] private float tileDpsScale = 0.85f;
 
     public float DamageTickInterval => damageTickInterval;
     public float TileDpsScale => tileDpsScale;
