@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(TurretStats))]
@@ -18,6 +18,10 @@ public class Turret : MonoBehaviour
     [Header("Placement Gate")]
     [SerializeField] private bool isPlaced = false;
     public bool IsPlaced => isPlaced;
+    public CellSlot Slot { get; set; }
+    public TurretSynergy Synergy { get; set; }
+
+    public static TurretSynergy SynergyOf(Turret turret) => turret != null ? turret.Synergy : null;
 
     private void Awake()
     {
@@ -47,12 +51,14 @@ public class Turret : MonoBehaviour
     {
         if (stats != null)
             stats.OnStatsChanged += HandleStatsChanged;
+        if (isPlaced && TurretManager.Instance != null) TurretManager.Instance.RegisterTurret(this);
     }
 
     private void OnDisable()
     {
         if (stats != null)
             stats.OnStatsChanged -= HandleStatsChanged;
+        if (TurretManager.Existing != null) TurretManager.Existing.UnregisterTurret(this);
     }
 
     private void Start()
@@ -110,6 +116,8 @@ public class Turret : MonoBehaviour
         if (isPlaced == placed) return;
         isPlaced = placed;
         ToggleCombat(isPlaced);
+        if (isPlaced && isActiveAndEnabled) TurretManager.Instance?.RegisterTurret(this);
+        else if (TurretManager.Existing != null) TurretManager.Existing.UnregisterTurret(this);
     }
 
     private void ToggleCombat(bool enabledCombat)

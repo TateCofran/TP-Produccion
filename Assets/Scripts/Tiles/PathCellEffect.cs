@@ -39,11 +39,27 @@ public class PathCellEffect : MonoBehaviour
     public bool IsActiveNow => !IsWorldLocked || WorldState.Matches(activeIn);
     private float WorldStrength => IsWorldLocked ? (WorldState.Matches(activeIn) ? lockedStrengthMultiplier : 0f) : 1f;
 
+    private struct CachedTarget
+    {
+        public IPathAffectable affectable;
+        public Component component;
+        public EnemyEffects effects;
+        public Enemy enemy;
+        public int id;
+    }
+
+    private const int PruneThreshold = 32;
+
     private readonly Dictionary<int, float> _nextDamageAllowed = new Dictionary<int, float>();
     private readonly Dictionary<int, float> _nextStunAllowed = new Dictionary<int, float>();
-
     private readonly Dictionary<int, float> _nextSlowRefresh = new Dictionary<int, float>();
     private readonly Dictionary<int, float> _nextFlipSlow = new Dictionary<int, float>();
+    private readonly Dictionary<int, float> _nextSpecial = new Dictionary<int, float>();
+    private readonly Dictionary<int, float> _nextAnyReady = new Dictionary<int, float>();
+    private readonly Dictionary<Collider, CachedTarget> targets = new Dictionary<Collider, CachedTarget>();
+    private readonly HashSet<Collider> ignored = new HashSet<Collider>();
+    private readonly List<int> pruneBuffer = new List<int>();
+    private PathEffectManager manager;
 
     private float _baseDamage;
     private float _baseSlow;
@@ -51,6 +67,18 @@ public class PathCellEffect : MonoBehaviour
     private float _damageMultiplier = 1f;
     private float _slowMultiplier = 1f;
     private float _stunMultiplier = 1f;
+
+    public int CachedTargetCount => targets.Count;
+    public int CooldownEntryCount => _nextAnyReady.Count + _nextDamageAllowed.Count + _nextSlowRefresh.Count + _nextFlipSlow.Count + _nextStunAllowed.Count + _nextSpecial.Count;
+
+    private PathEffectManager Manager
+    {
+        get
+        {
+            if (manager == null) manager = PathEffectManager.Instance;
+            return manager;
+        }
+    }
 
     public void Setup(float damageOrPrevDps, float slow, float stun)
     {
@@ -77,7 +105,7 @@ public class PathCellEffect : MonoBehaviour
 
     private void RebuildKinds()
     {
-        var list = new System.Collections.Generic.List<TileEffectKind>(4);
+        var list = new List<TileEffectKind>(4);
         if (_baseDamage > 0f) list.Add(TileEffectKind.Dps);
         if (_baseSlow > 0f) list.Add(TileEffectKind.Slow);
         if (_baseStun > 0f) list.Add(TileEffectKind.Stun);
@@ -89,6 +117,7 @@ public class PathCellEffect : MonoBehaviour
 
     private void OnEnable()
     {
+        manager = PathEffectManager.Instance;
         if (!subscribedWorld)
         {
             WorldState.OnWorldChanged += HandleWorldChanged;
@@ -104,6 +133,14 @@ public class PathCellEffect : MonoBehaviour
             WorldState.OnWorldChanged -= HandleWorldChanged;
             subscribedWorld = false;
         }
+        targets.Clear();
+        ignored.Clear();
+        _nextAnyReady.Clear();
+        _nextDamageAllowed.Clear();
+        _nextStunAllowed.Clear();
+        _nextSlowRefresh.Clear();
+        _nextFlipSlow.Clear();
+        _nextSpecial.Clear();
     }
 
     private void HandleWorldChanged(ShiftingWorldMechanic.World world)
@@ -178,131 +215,179 @@ public class PathCellEffect : MonoBehaviour
 
     private float GetStatusInterval()
     {
-        var man = PathEffectManager.Instance;
+        var man = Manager;
         float over = man ? man.GetApplyIntervalOverride() : 0f;
         return over > 0f ? over : applyInterval;
     }
 
-    private bool TryGetAffectable(Collider other, out IPathAffectable aff, out int id)
+    private bool TryGetTarget(Collider other, out CachedTarget target)
     {
-        aff = other.GetComponentInParent<IPathAffectable>();
-        if (aff != null)
+        if (targets.TryGetValue(other, out target))
         {
-            var c = (Component)aff;
-            id = c.gameObject.GetInstanceID();
-            return true;
+            if (target.component != null) return true;
+            targets.Remove(other);
+        }
+        if (ignored.Contains(other))
+        {
+            target = default;
+            return false;
         }
 
-        id = 0;
-        return false;
+        var aff = other.GetComponentInParent<IPathAffectable>();
+        if (aff == null)
+        {
+            ignored.Add(other);
+            target = default;
+            return false;
+        }
+
+        var comp = (Component)aff;
+        target = new CachedTarget
+        {
+            affectable = aff,
+            component = comp,
+            effects = comp.GetComponentInParent<EnemyEffects>(),
+            enemy = comp.GetComponentInParent<Enemy>(),
+            id = comp.gameObject.GetInstanceID()
+        };
+        targets[other] = target;
+        return true;
     }
 
-    private void ApplyDamageFixed(Collider other)
+    private void Apply(in CachedTarget t, float now)
     {
-        if (!TryGetAffectable(other, out var aff, out var id)) return;
+        float interval = GetStatusInterval();
+        if (!IsActiveNow)
+        {
+            _nextAnyReady[t.id] = now + interval;
+            return;
+        }
 
-        if (!IsActiveNow) return;
-
-        int baseDamage = Mathf.RoundToInt(damagePerHit * WorldStrength);
-        if (IsBasicCell)
-            baseDamage = Mathf.Max(0, Mathf.RoundToInt(GameModifiersManager.Stat(ModifierStat.BasicTileDamage)));
+        var man = Manager;
+        float strength = WorldStrength;
+        int baseDamage = IsBasicCell
+            ? Mathf.Max(0, Mathf.RoundToInt(GameModifiersManager.Stat(ModifierStat.BasicTileDamage)))
+            : Mathf.RoundToInt(damagePerHit * strength);
 
         int effDmg; float effSlow, effStun, dmgCd, stunCd;
-        var man = PathEffectManager.Instance;
-        if (man) man.GetEffective(baseDamage, slow, stun, out effDmg, out effSlow, out effStun, out dmgCd, out stunCd);
-        else { effDmg = baseDamage; effSlow = slow; effStun = stun; dmgCd = 0.5f; stunCd = 0.5f; }
+        if (man) man.GetEffective(baseDamage, Mathf.Clamp01(slow * strength), stun * strength, out effDmg, out effSlow, out effStun, out dmgCd, out stunCd);
+        else { effDmg = baseDamage; effSlow = Mathf.Clamp01(slow * strength); effStun = stun * strength; dmgCd = 0.5f; stunCd = 0.5f; }
 
-        if (effDmg <= 0) return;
+        float earliest = now + interval;
 
-        float now = Time.time;
-        if (_nextDamageAllowed.TryGetValue(id, out var tNext) && now < tNext) return;
+        if (effDmg > 0)
+        {
+            if (!_nextDamageAllowed.TryGetValue(t.id, out var tNext) || now >= tNext)
+            {
+                t.affectable.ApplyInstantDamage(effDmg);
+                tNext = now + dmgCd;
+                _nextDamageAllowed[t.id] = tNext;
+            }
+            earliest = Mathf.Min(earliest, tNext);
+        }
 
-        aff.ApplyInstantDamage(effDmg);
-        _nextDamageAllowed[id] = now + dmgCd;
-    }
-
-    private void ApplySlowAndStun(Collider other)
-    {
-        if (!TryGetAffectable(other, out var aff, out var id)) return;
-        if (!IsActiveNow) return;
-
-        ApplySpecialEffects(other);
-
-        float strength = WorldStrength;
-        int _; float effSlow, effStun, dmgCd, stunCd;
-        var man = PathEffectManager.Instance;
-        if (man) man.GetEffective(damagePerHit, Mathf.Clamp01(slow * strength), stun * strength, out _, out effSlow, out effStun, out dmgCd, out stunCd);
-        else { effSlow = Mathf.Clamp01(slow * strength); effStun = stun * strength; stunCd = 0.5f; }
+        if ((exposure || antiHeal) && t.effects != null)
+        {
+            if (!_nextSpecial.TryGetValue(t.id, out var tNext) || now >= tNext)
+            {
+                float linger = GetLingerSeconds();
+                if (exposure) t.effects.ApplyExposure(exposureSeconds + linger);
+                if (antiHeal) t.effects.ApplyHealBlock(healBlockSeconds + linger);
+                tNext = now + interval;
+                _nextSpecial[t.id] = tNext;
+            }
+            earliest = Mathf.Min(earliest, tNext);
+        }
 
         bool flipped = man != null && man.IsWorldFlipped;
         bool primal = man != null && man.enableAll && man.enableWorldFlip && GameModifiersManager.Stat(ModifierStat.PrimalGround) > 0f;
-        bool doFlip = flipped || primal;
+        bool doFlip = man != null && (flipped || primal);
         bool doNormal = !flipped || primal;
-        float now = Time.time;
 
         if (effSlow > 0f)
         {
-            if (doFlip && (!_nextFlipSlow.TryGetValue(id, out var tNextFlip) || now >= tNextFlip))
-            {
-                int dmg = Mathf.Max(1, Mathf.CeilToInt(effSlow * man.otherWorldSlowDamage));
-                aff.ApplyInstantDamage(dmg);
-                _nextFlipSlow[id] = now + man.otherWorldSlowDamageInterval;
-            }
-            if (doNormal && (!_nextSlowRefresh.TryGetValue(id, out var tNextSlow) || now >= tNextSlow))
-            {
-                float dt = GetStatusInterval();
-                aff.ApplySlow(effSlow, dt + 0.05f + GetLingerSeconds());
-                _nextSlowRefresh[id] = now + dt;
-            }
-        }
-
-        if (effStun > 0f && (!_nextStunAllowed.TryGetValue(id, out var tNextStun) || now >= tNextStun))
-        {
             if (doFlip)
             {
-                var enemy = ((Component)aff).GetComponentInParent<Enemy>();
-                if (enemy != null)
+                if (!_nextFlipSlow.TryGetValue(t.id, out var tNext) || now >= tNext)
                 {
-                    float distance = Mathf.Min(man.maxKnockbackDistance, effStun * man.knockbackPerStunSecond);
-                    enemy.TryKnockBack(distance, man.knockbackImmunity, man.maxKnockbacksPerEnemy);
+                    int dmg = Mathf.Max(1, Mathf.CeilToInt(effSlow * man.otherWorldSlowDamage));
+                    t.affectable.ApplyInstantDamage(dmg);
+                    tNext = now + man.otherWorldSlowDamageInterval;
+                    _nextFlipSlow[t.id] = tNext;
                 }
+                earliest = Mathf.Min(earliest, tNext);
             }
             if (doNormal)
             {
-                aff.ApplyStun(effStun + GetLingerSeconds());
+                if (!_nextSlowRefresh.TryGetValue(t.id, out var tNext) || now >= tNext)
+                {
+                    t.affectable.ApplySlow(effSlow, interval + 0.05f + GetLingerSeconds());
+                    tNext = now + interval;
+                    _nextSlowRefresh[t.id] = tNext;
+                }
+                earliest = Mathf.Min(earliest, tNext);
             }
-            _nextStunAllowed[id] = now + stunCd;
         }
+
+        if (effStun > 0f)
+        {
+            if (!_nextStunAllowed.TryGetValue(t.id, out var tNext) || now >= tNext)
+            {
+                if (doFlip && t.enemy != null)
+                {
+                    float distance = Mathf.Min(man.maxKnockbackDistance, effStun * man.knockbackPerStunSecond);
+                    t.enemy.TryKnockBack(distance, man.knockbackImmunity, man.maxKnockbacksPerEnemy);
+                }
+                if (doNormal) t.affectable.ApplyStun(effStun + GetLingerSeconds());
+                tNext = now + stunCd;
+                _nextStunAllowed[t.id] = tNext;
+            }
+            earliest = Mathf.Min(earliest, tNext);
+        }
+
+        _nextAnyReady[t.id] = earliest;
+        if (_nextAnyReady.Count > PruneThreshold) Prune(now);
     }
 
-    private void ApplySpecialEffects(Collider other)
+    private void Prune(float now)
     {
-        if (!exposure && !antiHeal) return;
-        var effects = other.GetComponentInParent<EnemyEffects>();
-        if (effects == null) return;
-        float linger = GetLingerSeconds();
-        if (exposure) effects.ApplyExposure(exposureSeconds + linger);
-        if (antiHeal) effects.ApplyHealBlock(healBlockSeconds + linger);
+        pruneBuffer.Clear();
+        foreach (var kv in _nextAnyReady)
+            if (kv.Value < now - 2f) pruneBuffer.Add(kv.Key);
+        for (int i = 0; i < pruneBuffer.Count; i++) ForgetId(pruneBuffer[i]);
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void ForgetId(int id)
     {
-        ApplyDamageFixed(other);
-        ApplySlowAndStun(other);
-    }
-
-    private void OnTriggerStay(Collider other)
-    {
-        ApplyDamageFixed(other);
-        ApplySlowAndStun(other);
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (!TryGetAffectable(other, out _, out var id)) return;
+        _nextAnyReady.Remove(id);
         _nextDamageAllowed.Remove(id);
         _nextStunAllowed.Remove(id);
         _nextSlowRefresh.Remove(id);
         _nextFlipSlow.Remove(id);
+        _nextSpecial.Remove(id);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (!TryGetTarget(other, out var t)) return;
+        Apply(t, Time.time);
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        if (!TryGetTarget(other, out var t)) return;
+        float now = Time.time;
+        if (_nextAnyReady.TryGetValue(t.id, out var ready) && now < ready) return;
+        Apply(t, now);
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (targets.TryGetValue(other, out var t))
+        {
+            ForgetId(t.id);
+            targets.Remove(other);
+        }
+        ignored.Remove(other);
     }
 }

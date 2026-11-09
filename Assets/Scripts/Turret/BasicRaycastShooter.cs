@@ -27,12 +27,14 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
 
     private AudioSource audioSource;
     private TurretDataHolder dataHolder;
+    private Turret hostTurret;
     private IDamageMultiplierProvider damageMultiplier;
     private int shotCount;
 
     private void Awake()
     {
         dataHolder = GetComponent<TurretDataHolder>();
+        hostTurret = GetComponent<Turret>();
         damageMultiplier = GetComponent<IDamageMultiplierProvider>();
         if (!ensureAudioSource) return;
 
@@ -125,9 +127,9 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         if (!hitTf) return false;
 
         var enemy = hitTf.GetComponentInParent<Enemy>();
-        int finalDamage = TurretDamageCalculator.ComputeInt(damage, enemy, GetComponent<TurretSynergy>());
+        int finalDamage = TurretDamageCalculator.ComputeInt(damage, enemy, Turret.SynergyOf(hostTurret));
 
-        var enemyHealth = hitTf.GetComponentInParent<EnemyHealth>();
+        var enemyHealth = enemy != null && enemy.Health != null ? enemy.Health : hitTf.GetComponentInParent<EnemyHealth>();
         if (enemyHealth != null) { enemyHealth.TakeDamage(finalDamage); return true; }
 
         var damageable = hitTf.GetComponentInParent<IDamageable>();

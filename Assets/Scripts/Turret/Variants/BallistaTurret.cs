@@ -4,6 +4,9 @@ using UnityEngine;
 [RequireComponent(typeof(TurretDataHolder))]
 public class BallistaTurret : MonoBehaviour, IShootingBehavior
 {
+    private Turret hostTurret;
+    private Turret Host => hostTurret != null ? hostTurret : (hostTurret = GetComponent<Turret>());
+
     [Header("Pierce")]
     [Tooltip("Half width of the bolt line. Enemies closer than this to the line are hit.")]
     [SerializeField, Min(0.05f)] private float pierceWidth = 0.45f;
@@ -48,7 +51,7 @@ public class BallistaTurret : MonoBehaviour, IShootingBehavior
             float factor = Mathf.Max(minDamageFactor, 1f - falloffPerEnemy * i);
             var e = hits[i].enemy;
             if (e == null || e.Health == null || e.Health.IsDead()) continue;
-            e.Health.TakeDamage(TurretDamageCalculator.Compute(stats.Damage * factor, e, GetComponent<TurretSynergy>()));
+            e.Health.TakeDamage(TurretDamageCalculator.Compute(stats.Damage * factor, e, Turret.SynergyOf(Host)));
         }
         LastHitCount = hits.Count;
 

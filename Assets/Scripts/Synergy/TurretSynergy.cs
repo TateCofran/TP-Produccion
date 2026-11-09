@@ -4,6 +4,12 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class TurretSynergy : MonoBehaviour, ITurretInfoProvider
 {
+    private void Awake()
+    {
+        var host = GetComponent<Turret>();
+        if (host != null) host.Synergy = this;
+    }
+
     private readonly List<SynergyRule> active = new();
     private readonly List<Vector3> sourceCells = new();
 

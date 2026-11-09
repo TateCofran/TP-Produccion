@@ -81,7 +81,7 @@ public sealed class TurretEnergy : MonoBehaviour, IWorldEnergySource
         int level = Mathf.Max(1, stats.UpgradeLevel);
 
         float factor = 1f + perLevelMultiplier * (level - 1);
-        var synergy = GetComponent<TurretSynergy>();
+        var synergy = Turret.SynergyOf(turret);
         float synergyMult = 1f + (synergy != null ? synergy.Get(SynergyStat.EnergyOutput) : 0f);
         return baseEnergyPerSecond * factor * GameModifiersManager.Multiplier(ModifierStat.EnergyOutput) * synergyMult;
     }

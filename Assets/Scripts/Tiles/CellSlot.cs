@@ -110,6 +110,7 @@ public sealed class CellSlot : MonoBehaviour
 
         if (turret.TryGetComponent<Turret>(out var turretComp))
         {
+            turretComp.Slot = this;
             turretComp.SetPlaced(true);
             if (showRangeOnPlace) turretComp.ShowRange();
         }

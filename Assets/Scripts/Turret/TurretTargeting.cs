@@ -5,8 +5,17 @@ public class TurretTargeting : MonoBehaviour, ITargetingBehavior
     public enum TargetingMode { Closest, Farthest, HighestHealth, LowestHealth }
     public TargetingMode mode = TargetingMode.Closest;
 
+    [Header("Performance")]
+    [Tooltip("Seconds between full target searches. The current target is kept while it stays valid.")]
+    [SerializeField, Min(0.02f)] private float retargetInterval = 0.12f;
+
     private ITurretStats stats;
     private TurretShooter shooter;
+    private Enemy current;
+    private float nextRetarget;
+
+    public Enemy CurrentEnemy => current;
+    public int SearchCount { get; private set; }
 
     void Awake()
     {
@@ -14,11 +23,35 @@ public class TurretTargeting : MonoBehaviour, ITargetingBehavior
         shooter = GetComponent<TurretShooter>();
     }
 
+    void OnEnable()
+    {
+        current = null;
+        nextRetarget = Time.time + Random.Range(0f, retargetInterval);
+    }
+
     void Update()
     {
         if (stats == null || shooter == null) return;
 
-        shooter.SetTarget(GetTarget(transform.position, stats.Range));
+        float range = stats.Range;
+        float now = Time.time;
+        bool valid = IsStillValid(current, transform.position, range);
+        if (valid && now < nextRetarget) return;
+        if (!valid && current != null) current = null;
+        if (!valid || now >= nextRetarget)
+        {
+            current = FindBest(transform.position, range);
+            nextRetarget = now + retargetInterval;
+            SearchCount++;
+        }
+        shooter.SetTarget(current != null ? current.transform : null);
+    }
+
+    private bool IsStillValid(Enemy e, Vector3 turretPosition, float range)
+    {
+        if (e == null || !e.gameObject.activeInHierarchy || e.Health == null || e.Health.IsDead() || !e.IsTargetable()) return false;
+        float d2 = (e.transform.position - turretPosition).sqrMagnitude;
+        return d2 <= range * range && IsValidTarget(e, d2);
     }
 
     public void NextMode()
@@ -37,6 +70,12 @@ public class TurretTargeting : MonoBehaviour, ITargetingBehavior
     }
 
     public Transform GetTarget(Vector3 turretPosition, float range)
+    {
+        var best = FindBest(turretPosition, range);
+        return best != null ? best.transform : null;
+    }
+
+    private Enemy FindBest(Vector3 turretPosition, float range)
     {
         float r2 = range * range;
         Enemy best = null;
@@ -68,6 +107,6 @@ public class TurretTargeting : MonoBehaviour, ITargetingBehavior
             }
         }
 
-        return best != null ? best.transform : null;
+        return best;
     }
 }

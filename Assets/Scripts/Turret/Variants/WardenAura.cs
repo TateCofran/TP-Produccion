@@ -50,10 +50,12 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
     [SerializeField, Min(0.1f)] private float radiusInCells = 2.5f;
     [SerializeField, Min(0f)] private float radiusPerLevelCells = 0.25f;
     [SerializeField, Min(0.1f)] private float cellSize = 1f;
-    [SerializeField, Min(0.05f)] private float refreshInterval = 0.5f;
+    [Tooltip("Safety refresh. The aura also refreshes when turrets are placed or removed and when this turret levels up.")]
+    [SerializeField, Min(0.05f)] private float refreshInterval = 2f;
 
     private readonly HashSet<Turret> protectedTurrets = new();
-    private readonly List<Turret> scratch = new();
+    private readonly HashSet<Turret> scratch = new();
+    private readonly List<Turret> toRemove = new();
     private readonly List<Transform> linkTargets = new();
     private Turret turret;
     private TurretStats stats;
@@ -85,8 +87,42 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
         visual.SetColor(new Color(0.4f, 0.95f, 1f, 0.55f));
     }
 
+    private TurretManager subscribedManager;
+    private bool dirty = true;
+
+    public int RefreshCount { get; private set; }
+
+    private void OnEnable()
+    {
+        dirty = true;
+        if (stats != null) stats.OnStatsChanged += MarkDirty;
+    }
+
+    private void Start()
+    {
+        TrySubscribe();
+    }
+
+    private void TrySubscribe()
+    {
+        if (subscribedManager != null || TurretManager.Existing == null) return;
+        subscribedManager = TurretManager.Existing;
+        subscribedManager.OnTurretsChanged += MarkDirty;
+    }
+
+    private void MarkDirty()
+    {
+        dirty = true;
+    }
+
     private void OnDisable()
     {
+        if (stats != null) stats.OnStatsChanged -= MarkDirty;
+        if (subscribedManager != null)
+        {
+            subscribedManager.OnTurretsChanged -= MarkDirty;
+            subscribedManager = null;
+        }
         ClearAll();
     }
 
@@ -98,7 +134,9 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
     private void Update()
     {
         if (turret != null && !turret.IsPlaced) return;
-        if (Time.time < nextRefresh) return;
+        if (subscribedManager == null) TrySubscribe();
+        if (!dirty && Time.time < nextRefresh) return;
+        dirty = false;
         nextRefresh = Time.time + refreshInterval;
         Refresh();
     }
@@ -109,16 +147,20 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
         float r2 = r * r;
         Vector3 c = transform.position;
 
+        RefreshCount++;
         scratch.Clear();
-        foreach (var t in FindObjectsByType<Turret>(FindObjectsSortMode.None))
+        var all = TurretManager.Instance != null ? TurretManager.Instance.GetAllTurrets() : null;
+        int count = all != null ? all.Count : 0;
+        for (int i = 0; i < count; i++)
         {
+            var t = all[i];
             if (t == null || t == turret || !t.IsPlaced) continue;
             Vector3 d = t.transform.position - c;
             d.y = 0f;
             if (d.sqrMagnitude <= r2) scratch.Add(t);
         }
 
-        var toRemove = new List<Turret>();
+        toRemove.Clear();
         foreach (var t in protectedTurrets) if (t == null || !scratch.Contains(t)) toRemove.Add(t);
         foreach (var t in toRemove)
         {

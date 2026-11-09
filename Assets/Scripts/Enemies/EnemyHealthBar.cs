@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 using TMPro;
@@ -30,6 +30,21 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
 
     private Image shieldOverlayFill;
     private float shieldAlpha = 0.35f;
+
+    [Header("Visibility")]
+    [Tooltip("Seconds after the last hit before a full health bar hides again.")]
+    [SerializeField, Min(0f)] private float hideDelayWhenFull = 3f;
+
+    private Transform damageTextTransform;
+    private TextMeshProUGUI damageText;
+    private DamageTextPopup damagePopup;
+    private bool shown;
+    private bool suppressed;
+    private float hideAt = -1f;
+
+    public int BillboardIndex { get; set; } = -1;
+    public Transform BarTransform => healthBarInstance != null ? healthBarInstance.transform : null;
+    public bool IsShown => shown;
 
     public void Initialize(Transform parent, float maxHealth)
     {
@@ -71,21 +86,70 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
                 Quaternion.identity,
                 parent
             );
-            healthBarFill = healthBarInstance.transform.Find("Background/Filled").GetComponent<Image>();
+            CacheParts();
         }
         else
         {
             healthBarInstance.transform.SetParent(parent);
             healthBarInstance.transform.position = barPosition;
-            healthBarInstance.SetActive(true);
-
-            if (healthBarFill == null)
-                healthBarFill = healthBarInstance.transform.Find("Background/Filled").GetComponent<Image>();
+            if (healthBarFill == null) CacheParts();
         }
 
-        UpdateHealthBar(maxHealth, maxHealth);
+        var enemy = parent != null ? parent.GetComponent<Enemy>() : null;
+        suppressed = enemy != null && enemy.IsBoss;
+        Hide();
 
-        healthBarFill.color = new Color(0.26f, 0.54f, 0.27f, 1f);
+        currentFill = 1f;
+        targetFill = 1f;
+        if (healthBarFill != null)
+        {
+            healthBarFill.fillAmount = 1f;
+            healthBarFill.color = new Color(0.26f, 0.54f, 0.27f, 1f);
+        }
+    }
+
+    private void CacheParts()
+    {
+        var fill = healthBarInstance.transform.Find("Background/Filled");
+        healthBarFill = fill != null ? fill.GetComponent<Image>() : null;
+        damageTextTransform = healthBarInstance.transform.Find("DamageText");
+        if (damageTextTransform != null)
+        {
+            damageText = damageTextTransform.GetComponent<TextMeshProUGUI>();
+            damagePopup = damageTextTransform.GetComponent<DamageTextPopup>();
+        }
+    }
+
+    private void Show()
+    {
+        if (suppressed || healthBarInstance == null) return;
+        if (!shown)
+        {
+            shown = true;
+            healthBarInstance.SetActive(true);
+            HealthBarBillboarder.Instance?.Register(this);
+        }
+    }
+
+    private void Hide()
+    {
+        shown = false;
+        hideAt = -1f;
+        if (healthBarInstance != null) healthBarInstance.SetActive(false);
+        var billboarder = HealthBarBillboarder.Existing;
+        if (billboarder != null) billboarder.Unregister(this);
+    }
+
+    public bool TickHide(float now)
+    {
+        if (hideAt < 0f || now < hideAt) return false;
+        Hide();
+        return true;
+    }
+
+    private void OnDisable()
+    {
+        if (shown) Hide();
     }
 
     public void UpdateHealthBar(float currentHealth, float maxHealth)
@@ -93,6 +157,16 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
         if (healthBarFill == null) return;
 
         targetFill = Mathf.Clamp01(currentHealth / maxHealth);
+
+        if (targetFill < 0.999f)
+        {
+            Show();
+            hideAt = -1f;
+        }
+        else if (shown && hideAt < 0f)
+        {
+            hideAt = Time.time + hideDelayWhenFull;
+        }
 
         if (smoothBarRoutine != null)
             StopCoroutine(smoothBarRoutine);
@@ -125,20 +199,17 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
     {
         if (healthBarInstance == null) return;
 
-        Transform damageTextTransform = healthBarInstance.transform.Find("DamageText");
         if (damageTextTransform == null) return;
 
         damageTextTransform.gameObject.SetActive(true);
-        var tmp = damageTextTransform.GetComponent<TextMeshProUGUI>();
-        if (tmp != null)
+        if (damageText != null)
         {
-            tmp.text = "-" + Mathf.RoundToInt(damageValue);
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.raycastTarget = false;
+            damageText.text = "-" + Mathf.RoundToInt(damageValue);
+            damageText.alignment = TextAlignmentOptions.Center;
+            damageText.raycastTarget = false;
         }
 
-        var popup = damageTextTransform.GetComponent<DamageTextPopup>();
-        if (popup != null) popup.Play();
+        if (damagePopup != null) damagePopup.Play();
     }
 
     public void SetShieldOverlay(float normalizedValue)
@@ -172,19 +243,8 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
     {
         if (healthBarInstance != null)
         {
-            healthBarInstance.SetActive(false);
             UpdateHealthBar(1, 1);
+            Hide();
         }
-    }
-
-    private void LateUpdate()
-    {
-        if (healthBarInstance == null) return;
-        if (Camera.main == null) return;
-
-        Transform cam = Camera.main.transform;
-
-        Vector3 dir = (healthBarInstance.transform.position - cam.position).normalized;
-        healthBarInstance.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
     }
 }

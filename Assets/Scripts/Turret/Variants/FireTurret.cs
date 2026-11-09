@@ -44,6 +44,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
     [SerializeField] private bool ensureAudioSource = true;
 
     private ITurretStats stats;
+    private Turret hostTurret;
     private AudioSource audioSource;
     private readonly List<GameObject> activeFireballs = new();
 
@@ -55,6 +56,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
     private void Awake()
     {
         stats = GetComponent<ITurretStats>();
+        hostTurret = GetComponent<Turret>();
         if (!firePoint) Debug.LogWarning("[FireTurret] firePoint is not assigned");
         tickCountdown = 0f;
 
@@ -230,7 +232,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
             return;
         }
 
-        var synergy = GetComponent<TurretSynergy>();
+        var synergy = Turret.SynergyOf(hostTurret);
         float burnCap = stats.Damage * (1f + (synergy != null ? synergy.Get(SynergyStat.BurnDuration) : 0f));
         if (totalDamageApplied >= burnCap)
         {
@@ -273,8 +275,10 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
 
         Enemy closest = null;
         float bestSqr = spreadRadius * spreadRadius;
-        foreach (var enemy in EnemyTracker.Enemies)
+        var tracked = EnemyTracker.Enemies;
+        for (int i = 0; i < tracked.Count; i++)
         {
+            var enemy = tracked[i];
             if (enemy == null || enemy == dead || !enemy.isActiveAndEnabled) continue;
             if (enemy.Health == null || enemy.Health.IsDead() || !enemy.IsTargetable()) continue;
 

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Ability_SpeedAura : MonoBehaviour, IEnemyAbility
@@ -43,7 +43,7 @@ public class Ability_SpeedAura : MonoBehaviour, IEnemyAbility
 
             _tmpInRange.Add(e);
 
-            var eff = e.GetComponent<EnemyEffects>();
+            var eff = e.Effects;
             if (eff == null) continue;
 
             eff.AddSpeedMultiplier(this, speedMultiplier, refreshInterval + 0.05f);
@@ -61,8 +61,8 @@ public class Ability_SpeedAura : MonoBehaviour, IEnemyAbility
         {
             var e = _tmpToRemove[i];
             _affected.Remove(e);
-            var eff = e ? e.GetComponent<EnemyEffects>() : null;
-            eff?.RemoveSpeedMultiplier(this);
+            var eff = e ? e.Effects : null;
+            if (eff != null) eff.RemoveSpeedMultiplier(this);
         }
         _tmpToRemove.Clear();
     }
@@ -86,8 +86,8 @@ public class Ability_SpeedAura : MonoBehaviour, IEnemyAbility
         foreach (var e in _affected)
         {
             if (e == null) continue;
-            var eff = e.GetComponent<EnemyEffects>();
-            eff?.RemoveSpeedMultiplier(this);
+            var eff = e.Effects;
+            if (eff != null) eff.RemoveSpeedMultiplier(this);
         }
         _affected.Clear();
     }

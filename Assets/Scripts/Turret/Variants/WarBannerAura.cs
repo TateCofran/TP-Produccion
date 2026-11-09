@@ -14,10 +14,12 @@ public class WarBannerAura : MonoBehaviour, ITurretInfoProvider
     [Tooltip("Aura radius in cells. The turret data range overrides it when greater than zero.")]
     [SerializeField, Min(0.1f)] private float radiusInCells = 2.5f;
     [SerializeField, Min(0.1f)] private float cellSize = 1f;
-    [SerializeField, Min(0.05f)] private float refreshInterval = 0.5f;
+    [Tooltip("Safety refresh. The aura also refreshes when turrets are placed or removed and when this turret levels up.")]
+    [SerializeField, Min(0.05f)] private float refreshInterval = 2f;
 
     private readonly HashSet<TurretStats> buffed = new();
-    private readonly List<TurretStats> scratch = new();
+    private readonly HashSet<TurretStats> scratch = new();
+    private readonly List<TurretStats> toRemove = new();
     private readonly List<Transform> linkTargets = new();
     private Turret turret;
     private TurretStats stats;
@@ -52,8 +54,42 @@ public class WarBannerAura : MonoBehaviour, ITurretInfoProvider
         visual.SetColor(new Color(1f, 0.75f, 0.25f, 0.6f));
     }
 
+    private TurretManager subscribedManager;
+    private bool dirty = true;
+
+    public int RefreshCount { get; private set; }
+
+    private void OnEnable()
+    {
+        dirty = true;
+        if (stats != null) stats.OnStatsChanged += MarkDirty;
+    }
+
+    private void Start()
+    {
+        TrySubscribe();
+    }
+
+    private void TrySubscribe()
+    {
+        if (subscribedManager != null || TurretManager.Existing == null) return;
+        subscribedManager = TurretManager.Existing;
+        subscribedManager.OnTurretsChanged += MarkDirty;
+    }
+
+    private void MarkDirty()
+    {
+        dirty = true;
+    }
+
     private void OnDisable()
     {
+        if (stats != null) stats.OnStatsChanged -= MarkDirty;
+        if (subscribedManager != null)
+        {
+            subscribedManager.OnTurretsChanged -= MarkDirty;
+            subscribedManager = null;
+        }
         ClearAll();
     }
 
@@ -65,7 +101,9 @@ public class WarBannerAura : MonoBehaviour, ITurretInfoProvider
     private void Update()
     {
         if (turret != null && !turret.IsPlaced) return;
-        if (Time.time < nextRefresh) return;
+        if (subscribedManager == null) TrySubscribe();
+        if (!dirty && Time.time < nextRefresh) return;
+        dirty = false;
         nextRefresh = Time.time + refreshInterval;
         Refresh();
     }
@@ -78,9 +116,13 @@ public class WarBannerAura : MonoBehaviour, ITurretInfoProvider
         float dmg = DamageMultiplier;
         float fr = FireRateMultiplier;
 
+        RefreshCount++;
         scratch.Clear();
-        foreach (var t in FindObjectsByType<Turret>(FindObjectsSortMode.None))
+        var all = TurretManager.Instance != null ? TurretManager.Instance.GetAllTurrets() : null;
+        int count = all != null ? all.Count : 0;
+        for (int i = 0; i < count; i++)
         {
+            var t = all[i];
             if (t == null || t == turret || !t.IsPlaced) continue;
             if (t.GetComponent<WarBannerAura>() != null) continue;
             Vector3 d = t.transform.position - c;
@@ -90,7 +132,7 @@ public class WarBannerAura : MonoBehaviour, ITurretInfoProvider
             if (s != null) scratch.Add(s);
         }
 
-        var toRemove = new List<TurretStats>();
+        toRemove.Clear();
         foreach (var s in buffed) if (s == null || !scratch.Contains(s)) toRemove.Add(s);
         foreach (var s in toRemove)
         {

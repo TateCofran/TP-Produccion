@@ -44,6 +44,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
     [SerializeField] private bool ensureAudioSource = true;
 
     private ITurretStats stats;
+    private Turret hostTurret;
     private AudioSource audioSource;
     private readonly List<GameObject> activeBolts = new();
     private WaitForSeconds chainWait;
@@ -51,6 +52,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
     private void Awake()
     {
         stats = GetComponent<ITurretStats>();
+        hostTurret = GetComponent<Turret>();
         if (!firePoint) Debug.LogWarning("[TeslaTurret] firePoint is not assigned");
 
         if (ensureAudioSource)
@@ -241,7 +243,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
         SpawnImpactVfx(hit, fallbackDir);
 
         if (enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot) && !enemyAtShot.Health.IsDead())
-            enemyAtShot.Health.TakeDamage(TurretDamageCalculator.ComputeInt(stats.Damage, enemyAtShot, GetComponent<TurretSynergy>()));
+            enemyAtShot.Health.TakeDamage(TurretDamageCalculator.ComputeInt(stats.Damage, enemyAtShot, Turret.SynergyOf(hostTurret)));
 
         if (audioSource && impactClip) audioSource.PlayOneShot(impactClip, impactVolume);
     }

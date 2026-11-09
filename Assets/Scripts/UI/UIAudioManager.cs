@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Audio;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(AudioSource))]
@@ -12,8 +12,9 @@ public class UIAudioManager : MonoBehaviour
     [SerializeField] private AudioClip clickSound;
 
     private AudioSource audioSource;
-
-    private readonly HashSet<Button> registeredButtons = new();
+    private PointerEventData pointerData;
+    private EventSystem pointerOwner;
+    private readonly List<RaycastResult> raycastResults = new();
 
     private void Start()
     {
@@ -22,26 +23,22 @@ public class UIAudioManager : MonoBehaviour
 
     private void Update()
     {
-        RegisterActiveButtons();
-    }
+        if (!Input.GetMouseButtonUp(0)) return;
+        var eventSystem = EventSystem.current;
+        if (eventSystem == null) return;
 
-    private void RegisterActiveButtons()
-    {
-        Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-
-        foreach (Button btn in buttons)
+        if (pointerData == null || pointerOwner != eventSystem)
         {
-            if (!registeredButtons.Contains(btn))
-            {
-                btn.onClick.AddListener(PlayClickSound);
-                registeredButtons.Add(btn);
-            }
-            else
-            {
-                btn.onClick.RemoveListener(PlayClickSound);
-                btn.onClick.AddListener(PlayClickSound);
-            }
+            pointerData = new PointerEventData(eventSystem);
+            pointerOwner = eventSystem;
         }
+        pointerData.position = Input.mousePosition;
+        raycastResults.Clear();
+        eventSystem.RaycastAll(pointerData, raycastResults);
+        if (raycastResults.Count == 0) return;
+
+        var button = raycastResults[0].gameObject.GetComponentInParent<Button>();
+        if (button != null && button.IsInteractable()) PlayClickSound();
     }
 
     private void PlayClickSound()

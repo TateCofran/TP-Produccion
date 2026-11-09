@@ -7,6 +7,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 {
     [SerializeField] private EnemyData data;
     public EnemyData Data => data;
+    internal int TrackerIndex = -1;
+    public EnemyEffects Effects => _effects;
     public EnemyType Type => data != null ? data.type : EnemyType.Minion;
 
     private bool hasHitCore = false;

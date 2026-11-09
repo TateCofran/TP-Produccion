@@ -61,8 +61,14 @@ public class SynergyService : MonoBehaviour
 
     public void RefreshAll()
     {
-        foreach (var slot in FindObjectsByType<CellSlot>(FindObjectsSortMode.None))
-            if (slot.IsOccupied) Refresh(slot, slot.GetCurrentTurret());
+        var manager = TurretManager.Instance;
+        if (manager == null) return;
+        var all = manager.GetAllTurrets();
+        for (int i = 0; i < all.Count; i++)
+        {
+            var t = all[i];
+            if (t != null && t.Slot != null && t.Slot.IsOccupied) Refresh(t.Slot, t.gameObject);
+        }
     }
 
     public void Refresh(CellSlot slot, GameObject turret)
