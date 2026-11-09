@@ -42,6 +42,7 @@ public class ResultSceneController : MonoBehaviour
     private IEnumerator Start()
     {
         if (FindFirstObjectByType<ResultProgressionUI>() == null) new GameObject("ResultProgression").AddComponent<ResultProgressionUI>();
+        if (FindFirstObjectByType<RunSummaryUI>() == null) new GameObject("RunSummary").AddComponent<RunSummaryUI>();
         yield return null;
         UpdateUI();
     }

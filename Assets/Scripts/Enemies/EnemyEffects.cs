@@ -10,6 +10,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
     public bool IsStunned => _stunUntil > Time.time;
     public bool IsExposed => _exposedUntil > Time.time;
     public bool IsHealBlocked => _healBlockedUntil > Time.time;
+    public float SlowAmount => _slowUntil > Time.time ? _currentSlow : 0f;
 
     private float _exposedUntil;
     private float _healBlockedUntil;
@@ -140,10 +141,31 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
         _toRemove.Clear();
     }
 
+    private float nextTileTick;
+
+    public float NextTileTick => nextTileTick;
+
     public void ApplyInstantDamage(int amount)
     {
-        if (amount <= 0 || health == null) return;
-        health.TakeDamage(amount);
+        ApplyInstantDamage((float)amount);
+    }
+
+    public void ApplyInstantDamage(float amount)
+    {
+        ApplyInstantDamage(amount, null);
+    }
+
+    public void ApplyInstantDamage(float amount, Component source)
+    {
+        if (amount <= 0f || health == null) return;
+        health.TakeDamage(amount, source);
+    }
+
+    public bool TryConsumeTileTick(float now, float interval)
+    {
+        if (now < nextTileTick) return false;
+        nextTileTick = now + Mathf.Max(0.01f, interval);
+        return true;
     }
 
     public void ApplyDoT(float dps, float duration)

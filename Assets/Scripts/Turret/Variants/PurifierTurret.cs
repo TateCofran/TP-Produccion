@@ -44,7 +44,7 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
             ShieldedHits++;
         }
 
-        health.TakeDamage(TurretDamageCalculator.Compute(tickDamage * multiplier, enemy), flags);
+        health.TakeDamage(TurretDamageCalculator.Compute(tickDamage * multiplier, enemy), flags, this);
 
         beamOrigin = firePoint;
         beamTarget = target;

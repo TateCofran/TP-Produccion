@@ -65,11 +65,17 @@ public static class TurretIconBaker
         return baked;
     }
 
-    private static bool RenderIcon(Scene scene, GameObject prefab, string path)
+    internal static bool RenderIcon(Scene scene, GameObject prefab, string path)
+    {
+        return RenderIcon(scene, prefab, path, null);
+    }
+
+    internal static bool RenderIcon(Scene scene, GameObject prefab, string path, System.Action<GameObject> prepare)
     {
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         if (instance == null) return false;
         instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        prepare?.Invoke(instance);
 
         var lightGo = new GameObject("IconLight");
         SceneManager.MoveGameObjectToScene(lightGo, scene);
@@ -136,13 +142,14 @@ public static class TurretIconBaker
         foreach (var r in renderers)
         {
             if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+            if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
             if (!has) { bounds = r.bounds; has = true; }
             else bounds.Encapsulate(r.bounds);
         }
         return bounds;
     }
 
-    private static void ConfigureImporter(string path)
+    internal static void ConfigureImporter(string path)
     {
         var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null) return;

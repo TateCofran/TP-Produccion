@@ -21,6 +21,25 @@ public class DamageNumbers : MonoBehaviour
     [SerializeField] private Vector3 spawnOffset = new Vector3(0f, 1.8f, 0f);
     [SerializeField, Min(0f)] private float randomSpread = 0.35f;
 
+    [Header("Merge")]
+    [Tooltip("Damage to the same enemy within this window adds to the number already shown.")]
+    [SerializeField, Min(0f)] private float mergeWindow = 0.25f;
+    [SerializeField, Min(1f)] private float mergePunchScale = 1.1f;
+
+    private class Merge
+    {
+        public DamageTextPopup popup;
+        public float total;
+        public float lastTime;
+        public bool big;
+    }
+
+    private readonly Dictionary<EnemyHealth, Merge> merges = new();
+    private readonly Dictionary<DamageTextPopup, EnemyHealth> popupOwner = new();
+    private readonly Stack<Merge> mergePool = new();
+
+    public int MergedHits { get; private set; }
+
     private readonly List<DamageTextPopup> all = new();
     private readonly Queue<DamageTextPopup> free = new();
     private readonly List<DamageTextPopup> active = new();
@@ -40,12 +59,12 @@ public class DamageNumbers : MonoBehaviour
 
     private void OnEnable()
     {
-        HitFlash.OnEnemyHit += HandleHit;
+        EnemyHealth.OnAnyDamageTaken += HandleDamage;
     }
 
     private void OnDisable()
     {
-        HitFlash.OnEnemyHit -= HandleHit;
+        EnemyHealth.OnAnyDamageTaken -= HandleDamage;
     }
 
     private void OnDestroy()
@@ -53,14 +72,55 @@ public class DamageNumbers : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    private void HandleHit(EnemyHealth health, float damage, Vector3 position)
+    private void HandleDamage(EnemyHealth health, float damage, Component source)
     {
-        if (health == null) return;
-        bool big = damage > health.GetMaxHealth() * bigHitThreshold;
-        Show(position, damage, big);
+        if (health == null || damage <= 0f) return;
+        float now = Time.time;
+        float window = mergeWindow;
+        if (source is PathCellEffect)
+        {
+            var man = PathEffectManager.Instance;
+            window += man != null ? man.DamageTickInterval : 0.5f;
+        }
+
+        float threshold = health.GetMaxHealth() * bigHitThreshold;
+        if (merges.TryGetValue(health, out var merge) && merge.popup != null && merge.popup.gameObject.activeSelf && now - merge.lastTime <= window)
+        {
+            merge.total += damage;
+            merge.lastTime = now;
+            merge.popup.SetText(Format(merge.total));
+            if (!merge.big && merge.total > threshold)
+            {
+                merge.big = true;
+                merge.popup.SetStyle(bigHitColor, bigHitScale);
+            }
+            merge.popup.KeepAlive();
+            merge.popup.Punch(mergePunchScale);
+            MergedHits++;
+            return;
+        }
+
+        bool big = damage > threshold;
+        var popup = Show(health.transform.position, damage, big);
+        if (popup == null) return;
+        if (merge == null)
+        {
+            merge = mergePool.Count > 0 ? mergePool.Pop() : new Merge();
+            merges[health] = merge;
+        }
+        merge.popup = popup;
+        merge.total = damage;
+        merge.lastTime = now;
+        merge.big = big;
+        popupOwner[popup] = health;
     }
 
-    public void Show(Vector3 worldPosition, float damage, bool big)
+    private static string Format(float value)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(value)).ToString();
+    }
+
+    public DamageTextPopup Show(Vector3 worldPosition, float damage, bool big)
     {
         int value = Mathf.Max(1, Mathf.RoundToInt(damage));
         if (active.Count >= maxActive)
@@ -82,6 +142,7 @@ public class DamageNumbers : MonoBehaviour
         popup.gameObject.SetActive(true);
         popup.Play();
         active.Add(popup);
+        return popup;
     }
 
     private DamageTextPopup Get()
@@ -113,5 +174,28 @@ public class DamageNumbers : MonoBehaviour
     {
         active.Remove(popup);
         free.Enqueue(popup);
+        if (popupOwner.TryGetValue(popup, out var owner))
+        {
+            popupOwner.Remove(popup);
+            if (owner != null && merges.TryGetValue(owner, out var merge) && merge.popup == popup)
+            {
+                merges.Remove(owner);
+                merge.popup = null;
+                mergePool.Push(merge);
+            }
+            else if (owner == null)
+            {
+                PruneDestroyed();
+            }
+        }
+    }
+
+    private readonly List<EnemyHealth> pruneBuffer = new();
+
+    private void PruneDestroyed()
+    {
+        pruneBuffer.Clear();
+        foreach (var kv in merges) if (kv.Key == null) pruneBuffer.Add(kv.Key);
+        foreach (var k in pruneBuffer) merges.Remove(k);
     }
 }

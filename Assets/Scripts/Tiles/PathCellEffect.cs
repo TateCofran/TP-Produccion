@@ -68,6 +68,24 @@ public class PathCellEffect : MonoBehaviour
     private float _slowMultiplier = 1f;
     private float _stunMultiplier = 1f;
 
+    public float Dps => _baseDamage * _damageMultiplier;
+    public TileLayout SourceLayout
+    {
+        get
+        {
+            if (!layoutResolved)
+            {
+                layoutResolved = true;
+                var applier = GetComponentInParent<TileLevelApplier>();
+                sourceLayout = applier != null ? applier.Layout : null;
+            }
+            return sourceLayout;
+        }
+    }
+
+    private TileLayout sourceLayout;
+    private bool layoutResolved;
+
     public int CachedTargetCount => targets.Count;
     public int CooldownEntryCount => _nextAnyReady.Count + _nextDamageAllowed.Count + _nextSlowRefresh.Count + _nextFlipSlow.Count + _nextStunAllowed.Count + _nextSpecial.Count;
 
@@ -265,25 +283,37 @@ public class PathCellEffect : MonoBehaviour
 
         var man = Manager;
         float strength = WorldStrength;
-        int baseDamage = IsBasicCell
-            ? Mathf.Max(0, Mathf.RoundToInt(GameModifiersManager.Stat(ModifierStat.BasicTileDamage)))
-            : Mathf.RoundToInt(damagePerHit * strength);
+        float dps = IsBasicCell
+            ? Mathf.Max(0f, GameModifiersManager.Stat(ModifierStat.BasicTileDamage))
+            : Dps * strength;
 
-        int effDmg; float effSlow, effStun, dmgCd, stunCd;
-        if (man) man.GetEffective(baseDamage, Mathf.Clamp01(slow * strength), stun * strength, out effDmg, out effSlow, out effStun, out dmgCd, out stunCd);
-        else { effDmg = baseDamage; effSlow = Mathf.Clamp01(slow * strength); effStun = stun * strength; dmgCd = 0.5f; stunCd = 0.5f; }
+        int _; float effSlow, effStun, dmgCd, stunCd;
+        if (man) man.GetEffective(0, Mathf.Clamp01(slow * strength), stun * strength, out _, out effSlow, out effStun, out dmgCd, out stunCd);
+        else { effSlow = Mathf.Clamp01(slow * strength); effStun = stun * strength; dmgCd = 0.5f; stunCd = 0.5f; }
 
         float earliest = now + interval;
 
-        if (effDmg > 0)
+        if (dps > 0f && man != null)
         {
-            if (!_nextDamageAllowed.TryGetValue(t.id, out var tNext) || now >= tNext)
+            float tickDamage = man.GetTileTickDamage(dps);
+            if (tickDamage > 0f)
             {
-                t.affectable.ApplyInstantDamage(effDmg);
-                tNext = now + dmgCd;
-                _nextDamageAllowed[t.id] = tNext;
+                if (t.effects != null)
+                {
+                    if (t.effects.TryConsumeTileTick(now, man.DamageTickInterval)) t.effects.ApplyInstantDamage(tickDamage, this);
+                    earliest = Mathf.Min(earliest, t.effects.NextTileTick);
+                }
+                else
+                {
+                    if (!_nextDamageAllowed.TryGetValue(t.id, out var tNext) || now >= tNext)
+                    {
+                        t.affectable.ApplyInstantDamage(tickDamage);
+                        tNext = now + man.DamageTickInterval;
+                        _nextDamageAllowed[t.id] = tNext;
+                    }
+                    earliest = Mathf.Min(earliest, tNext);
+                }
             }
-            earliest = Mathf.Min(earliest, tNext);
         }
 
         if ((exposure || antiHeal) && t.effects != null)
@@ -310,8 +340,9 @@ public class PathCellEffect : MonoBehaviour
             {
                 if (!_nextFlipSlow.TryGetValue(t.id, out var tNext) || now >= tNext)
                 {
-                    int dmg = Mathf.Max(1, Mathf.CeilToInt(effSlow * man.otherWorldSlowDamage));
-                    t.affectable.ApplyInstantDamage(dmg);
+                    float dmg = man.GetFlipSlowDamage(effSlow);
+                    if (t.effects != null) t.effects.ApplyInstantDamage(dmg, this);
+                    else t.affectable.ApplyInstantDamage(dmg);
                     tNext = now + man.otherWorldSlowDamageInterval;
                     _nextFlipSlow[t.id] = tNext;
                 }

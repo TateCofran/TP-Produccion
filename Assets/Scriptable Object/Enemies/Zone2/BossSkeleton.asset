@@ -20,4 +20,6 @@ MonoBehaviour:
   essenceReward: 50
   abilityDescription: The necromancer has moderate health and a shield that is impenetrable.
     It does not disappear until you eliminate the 5 skeletons it summons.
+  icon: {fileID: 21300000, guid: 13430ac7f8382dd4980b2c939d34ef29, type: 3}
   type: 9
+  vulnerableIn: 0

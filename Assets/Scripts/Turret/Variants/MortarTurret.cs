@@ -34,7 +34,7 @@ public class MortarTurret : MonoBehaviour, IShootingBehavior
 
         var synergy = Turret.SynergyOf(Host);
         float radius = explosionRadius * (1f + (synergy != null ? synergy.Get(SynergyStat.AoeRadius) : 0f));
-        MortarProjectile.Launch(firePoint.position, ground, flight, arcHeight, stats.Damage, radius);
+        MortarProjectile.Launch(firePoint.position, ground, flight, arcHeight, stats.Damage, radius, this);
         TurretShotFeedback.For(this)?.OnShot(firePoint.position);
     }
 }

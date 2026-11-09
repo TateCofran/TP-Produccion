@@ -59,6 +59,46 @@ public class ShiftingWorldMechanic : MonoBehaviour
         }
     }
 
+    public bool LastSwitchUsedSlowMotion { get; private set; }
+
+    public bool SwitchWorld()
+    {
+        if (TutorialManager.Instance != null && !TutorialManager.Instance.AllowWorldSwitch)
+            return false;
+
+        currentWorld = (currentWorld == World.Normal) ? World.Other : World.Normal;
+        isOtherWorld = (currentWorld == World.Other);
+        WorldState.Set(currentWorld);
+
+        if (shiftingWorldAudio != null)
+            shiftingWorldAudio.PlayWorldSound(isOtherWorld);
+
+        if (fogWorld != null)
+            fogWorld.SetWorld(isOtherWorld);
+
+        if (ui != null)
+            ui.SetWorldIcon(currentWorld);
+
+        toggleCooldownLeft = Mathf.Max(0.01f, EffectiveCooldownSeconds);
+
+        if (currentWorld == World.Normal && !normalWaitingChoice)
+        {
+            float charge = GameModifiersManager.Stat(ModifierStat.ShiftChargeTileBar);
+            if (charge > 0f) normalProgress = Mathf.Min(100f, normalProgress + charge);
+        }
+
+        var feedback = FeedbackSettings.Current;
+        LastSwitchUsedSlowMotion = feedback.slowMotionAtHighSpeed || GameTime.Speed <= 1f;
+        if (LastSwitchUsedSlowMotion)
+            SlowMotion.Play(feedback.worldShiftSlowScale, feedback.worldShiftSlowDuration);
+        WorldShiftPostFX.Pulse();
+
+        Log.Info("ShiftingWorldMechanic", $"Switched world to {currentWorld}");
+
+        TutorialEventHub.RaiseWorldSwitched();
+        return true;
+    }
+
     private void Update()
     {
         if (toggleCooldownLeft > 0f)
@@ -81,37 +121,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
         }
         else if (!GameTime.IsPaused && Input.GetKeyDown(toggleKey) && toggleCooldownLeft <= 0f)
         {
-            if (TutorialManager.Instance != null && !TutorialManager.Instance.AllowWorldSwitch)
-                return;
-
-            currentWorld = (currentWorld == World.Normal) ? World.Other : World.Normal;
-            isOtherWorld = (currentWorld == World.Other);
-            WorldState.Set(currentWorld);
-
-            if (shiftingWorldAudio != null)
-                shiftingWorldAudio.PlayWorldSound(isOtherWorld);
-
-            if (fogWorld != null)
-                fogWorld.SetWorld(isOtherWorld);
-
-            if (ui != null)
-                ui.SetWorldIcon(currentWorld);
-
-            toggleCooldownLeft = Mathf.Max(0.01f, EffectiveCooldownSeconds);
-
-            if (currentWorld == World.Normal && !normalWaitingChoice)
-            {
-                float charge = GameModifiersManager.Stat(ModifierStat.ShiftChargeTileBar);
-                if (charge > 0f) normalProgress = Mathf.Min(100f, normalProgress + charge);
-            }
-
-            var feedback = FeedbackSettings.Current;
-            SlowMotion.Play(feedback.worldShiftSlowScale, feedback.worldShiftSlowDuration);
-            WorldShiftPostFX.Pulse();
-
-            Log.Info("ShiftingWorldMechanic", $"Switched world to {currentWorld}");
-
-            TutorialEventHub.RaiseWorldSwitched();
+            if (!SwitchWorld()) return;
         }
 
         float dt = Time.deltaTime;

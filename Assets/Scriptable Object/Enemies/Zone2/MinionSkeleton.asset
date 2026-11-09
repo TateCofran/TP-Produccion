@@ -19,4 +19,6 @@ MonoBehaviour:
   damageToCore: 1
   essenceReward: 1
   abilityDescription: The skeleton is the normal enemy, it has no abilities.
+  icon: {fileID: 21300000, guid: 37e858b67c031b441b834085c4b3526d, type: 3}
   type: 5
+  vulnerableIn: 0

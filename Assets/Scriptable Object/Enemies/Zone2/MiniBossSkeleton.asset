@@ -20,4 +20,6 @@ MonoBehaviour:
   essenceReward: 15
   abilityDescription: The Black Knight has a lot of health and moves slowly. When
     it dies, it transforms into a ghost that has only 50% HP but moves much faster.
+  icon: {fileID: 21300000, guid: 8f82e0c397ef6e747ae007184cee5de8, type: 3}
   type: 8
+  vulnerableIn: 0

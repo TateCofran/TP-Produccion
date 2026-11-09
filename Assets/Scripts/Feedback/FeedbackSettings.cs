@@ -48,6 +48,16 @@ public class FeedbackSettings : ScriptableObject
     [Min(0f)] public float hitPunchDuration = 0.08f;
     [Min(0f)] public float hitMinInterval = 0.05f;
 
+    [Header("Sfx Limiter")]
+    [Min(1)] public int sfxMaxInstancesPerClip = 5;
+    [Min(0f)] public float sfxMinInterval = 0.04f;
+    [Range(0f, 0.5f)] public float sfxPitchVariation = 0.06f;
+    [Range(0f, 0.5f)] public float sfxVolumeVariation = 0.1f;
+
+    [Header("Slow Motion At High Speed")]
+    [Tooltip("When off, the world shift slow motion is skipped and the boss death slow motion is halved at x2 and x3.")]
+    public bool slowMotionAtHighSpeed = false;
+
     [Header("Build")]
     [Tooltip("Materials that keep shader variants enabled at runtime (for example URP Lit with _EMISSION for the hit flash) included in builds.")]
     public Material[] shaderVariantMaterials;

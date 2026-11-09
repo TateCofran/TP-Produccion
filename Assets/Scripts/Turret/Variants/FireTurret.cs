@@ -248,7 +248,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         float before = burningTarget.Health.GetCurrentHealth();
         Vector3 burnPosition = burningTarget.transform.position;
         Enemy burnedEnemy = burningTarget;
-        burningTarget.Health.TakeDamage(damage);
+        burningTarget.Health.TakeDamage(damage, this);
         float after = burningTarget != null && burningTarget.Health != null ? burningTarget.Health.GetCurrentHealth() : 0f;
 
         totalDamageApplied += Mathf.Max(0f, before - after);
@@ -303,7 +303,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
             VfxPool.Spawn(impactVfxPrefab, pos, Quaternion.LookRotation(normal), impactVfxLifetime, follow);
         }
 
-        if (audioSource && impactClip) audioSource.PlayOneShot(impactClip, impactVolume);
+        if (impactClip) SfxLimiter.Play(impactClip, transform.position, impactVolume, audioSource);
     }
 
     private static bool TryGetEnemy(Transform t, out Enemy enemy)

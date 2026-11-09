@@ -40,7 +40,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
         float percent = TurretDamageCalculator.IsBossType(enemy.Type) ? BossPercent : NormalPercent;
         float raw = enemy.Health.GetMaxHealth() * percent / 100f;
         LastDamage = TurretDamageCalculator.Compute(raw, enemy);
-        enemy.Health.TakeDamage(LastDamage);
+        enemy.Health.TakeDamage(LastDamage, this);
 
         Vector3 p = target.position;
         FeedbackFxPool.Tracer(p + Vector3.up * bladeHeight, p + Vector3.up * 0.2f, bladeColor, 0.35f, 0.12f);

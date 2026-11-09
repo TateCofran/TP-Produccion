@@ -15,7 +15,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [SerializeField] private TMP_Text levelLabel;
     [SerializeField] private TileDupeBarUI dupeBar;
     [SerializeField] private GameObject levelUpBadge;
-    [Tooltip("Optional. Shows how many cells the layout adds to the longest path.")]
+    [Tooltip("Optional. Shows how many path cells the layout has.")]
     [SerializeField] private TMP_Text pathLengthLabel;
 
     private TileLayout layout;
@@ -58,7 +58,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (dupeBar != null && layout != null) dupeBar.SetLayout(layout);
         if (levelLabel != null) levelLabel.text = level != null ? $"Lv {level.currentLevel}" : "Lv 1";
         if (levelUpBadge != null) levelUpBadge.SetActive(WillLevelUp(level));
-        if (pathLengthLabel != null) pathLengthLabel.text = layout != null ? $"+{GetAddedPathCells(layout)} cells" : string.Empty;
+        if (pathLengthLabel != null) pathLengthLabel.text = layout != null ? $"{CountPathCells(layout)} cells" : string.Empty;
     }
 
     public static int GetAddedPathCells(TileLayout layout)
@@ -91,7 +91,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         visited.Remove(cell);
     }
 
-    private static int CountPathCells(TileLayout layout)
+    public static int CountPathCells(TileLayout layout)
     {
         int count = 0;
         for (int y = 0; y < layout.gridHeight; y++)

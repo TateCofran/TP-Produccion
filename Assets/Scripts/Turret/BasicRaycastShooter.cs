@@ -102,7 +102,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
             VfxPool.Spawn(impactVfxPrefab, pos, Quaternion.LookRotation(normal), impactVfxLifetime, follow);
         }
 
-        if (audioSource && impactClip) audioSource.PlayOneShot(impactClip, impactVolume);
+        if (impactClip) SfxLimiter.Play(impactClip, transform.position, impactVolume, audioSource);
     }
 
     private bool IsSniper => dataHolder != null && dataHolder.turretDataSO != null && dataHolder.turretDataSO.turretType == TurretType.Sniper;
@@ -130,7 +130,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         int finalDamage = TurretDamageCalculator.ComputeInt(damage, enemy, Turret.SynergyOf(hostTurret));
 
         var enemyHealth = enemy != null && enemy.Health != null ? enemy.Health : hitTf.GetComponentInParent<EnemyHealth>();
-        if (enemyHealth != null) { enemyHealth.TakeDamage(finalDamage); return true; }
+        if (enemyHealth != null) { enemyHealth.TakeDamage(finalDamage, this); return true; }
 
         var damageable = hitTf.GetComponentInParent<IDamageable>();
         if (damageable != null) { damageable.TakeDamage(finalDamage); return true; }

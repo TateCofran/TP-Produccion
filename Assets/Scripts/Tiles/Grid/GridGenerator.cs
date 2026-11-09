@@ -853,6 +853,18 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
         return result;
     }
 
+    public int PeekRoundRobin(int count, List<Vector3> buffer)
+    {
+        if (buffer == null) return 0;
+        buffer.Clear();
+        var pts = GetSpawnPoints();
+        if (pts == null || pts.Count == 0 || count <= 0) return 0;
+        int n = Mathf.Min(count, pts.Count);
+        for (int i = 0; i < n; i++)
+            buffer.Add(ApplySpawnHeight(pts[(_rrIndex + i) % pts.Count]));
+        return buffer.Count;
+    }
+
     public Vector3 GetNextSpawnRoundRobin()
     {
         var pts = GetSpawnPoints();
@@ -902,6 +914,74 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
     {
         route = null;
         return runners != null && runners.TryGetRouteExitToCore(exitWorldPos, out route);
+    }
+
+    public bool TryGetRouteLength(Vector3 worldPos, out int cells)
+    {
+        cells = -1;
+        return runners != null && runners.TryGetRouteLength(worldPos, out cells);
+    }
+
+    public bool TryGetShortestRoute(out int cells)
+    {
+        cells = int.MaxValue;
+        var pts = GetSpawnPoints();
+        if (pts != null)
+            foreach (var p in pts)
+                if (TryGetRouteLength(p, out int c) && c >= 0 && c < cells) cells = c;
+        bool found = cells != int.MaxValue;
+        if (!found) cells = -1;
+        return found;
+    }
+
+    public bool TryPreviewShortestRoute(TilePlacementInfo info, out int currentCells, out int resultingCells)
+    {
+        resultingCells = -1;
+        if (!TryGetShortestRoute(out currentCells)) return false;
+        if (info.layout == null || !TryGetRouteLength(info.exitWorld, out int exitDistance) || exitDistance < 0) return false;
+
+        int best = int.MaxValue;
+        var pts = GetSpawnPoints();
+        if (pts != null)
+            foreach (var p in pts)
+            {
+                Vector3 a = p; a.y = 0f;
+                Vector3 b = info.exitWorld; b.y = 0f;
+                if ((a - b).sqrMagnitude < 0.01f) continue;
+                if (TryGetRouteLength(p, out int c) && c >= 0 && c < best) best = c;
+            }
+
+        foreach (int internalDistance in LayoutExitDistances(info.layout))
+            best = Mathf.Min(best, exitDistance + internalDistance + 1);
+
+        if (best == int.MaxValue) best = currentCells;
+        resultingCells = best;
+        return true;
+    }
+
+    public static List<int> LayoutExitDistances(TileLayout layout)
+    {
+        var result = new List<int>();
+        if (layout == null || layout.exits == null || !layout.IsInside(layout.entry) || !layout.IsPath(layout.entry)) return result;
+
+        var dist = new Dictionary<Vector2Int, int> { [layout.entry] = 0 };
+        var queue = new Queue<Vector2Int>();
+        queue.Enqueue(layout.entry);
+        while (queue.Count > 0)
+        {
+            var cell = queue.Dequeue();
+            foreach (var dir in TileLayout.OrthoDirs)
+            {
+                var next = cell + dir;
+                if (dist.ContainsKey(next) || !layout.IsInside(next) || !layout.IsPath(next)) continue;
+                dist[next] = dist[cell] + 1;
+                queue.Enqueue(next);
+            }
+        }
+
+        foreach (var exit in layout.exits)
+            if (dist.TryGetValue(exit, out int d)) result.Add(d);
+        return result;
     }
 
     public bool HasCore()

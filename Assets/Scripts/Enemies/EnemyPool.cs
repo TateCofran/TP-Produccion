@@ -99,6 +99,7 @@ public class EnemyPool : MonoBehaviour
         if (!go.TryGetComponent<EnemyHealth>(out _)) go.AddComponent<EnemyHealth>();
         if (!go.TryGetComponent<EnemyHealthBar>(out _)) go.AddComponent<EnemyHealthBar>();
         if (!go.TryGetComponent<EliteController>(out _)) go.AddComponent<EliteController>();
+        if (!go.TryGetComponent<EnemyStatusVisuals>(out _)) go.AddComponent<EnemyStatusVisuals>();
 
         go.SetActive(false);
         return go;

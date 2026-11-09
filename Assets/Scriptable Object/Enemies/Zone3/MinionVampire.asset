@@ -19,4 +19,6 @@ MonoBehaviour:
   damageToCore: 1
   essenceReward: 1
   abilityDescription: The vampire is the normal enemy, it has no abilities.
+  icon: {fileID: 21300000, guid: 09ee65731a2a42f40a22b93e4fc45384, type: 3}
   type: 10
+  vulnerableIn: 0

@@ -49,6 +49,11 @@ public class TileGhostPreview : MonoBehaviour
     private Transform labelRoot;
     private TextMeshPro rewardLabel;
     private TextMeshPro fogLabel;
+    private TextMeshPro pathLabel;
+
+    public string LastPathText { get; private set; }
+    public int LastCurrentCells { get; private set; } = -1;
+    public int LastResultingCells { get; private set; } = -1;
     private SpriteRenderer rewardIcon;
 
     public bool IsShowing => current != null && current.root != null && current.root.gameObject.activeSelf;
@@ -202,11 +207,32 @@ public class TileGhostPreview : MonoBehaviour
         bool showReward = zone != null;
         bool showFog = fogCount > 0;
 
+        bool showPath = false;
+        LastPathText = string.Empty;
+        LastCurrentCells = -1;
+        LastResultingCells = -1;
+        if (grid != null && grid.TryPreviewShortestRoute(info, out int currentCells, out int resultingCells))
+        {
+            int diff = resultingCells - currentCells;
+            float cellSize = info.layout != null ? info.layout.cellSize : 1f;
+            float seconds = resultingCells * cellSize;
+            LastPathText = $"Path {resultingCells} cells ({(diff >= 0 ? "+" : "")}{diff})  {seconds:0}s";
+            LastCurrentCells = currentCells;
+            LastResultingCells = resultingCells;
+            showPath = true;
+        }
+
         if (labelRoot == null) return;
-        labelRoot.gameObject.SetActive(showReward || showFog);
-        if (!showReward && !showFog) return;
+        labelRoot.gameObject.SetActive(showReward || showFog || showPath);
+        if (!showReward && !showFog && !showPath) return;
 
         labelRoot.position = center + Vector3.up * labelHeight;
+
+        if (pathLabel != null)
+        {
+            pathLabel.gameObject.SetActive(showPath);
+            pathLabel.text = LastPathText;
+        }
 
         rewardLabel.gameObject.SetActive(showReward);
         rewardIcon.gameObject.SetActive(showReward && rewardIcon.sprite != null);
@@ -245,6 +271,8 @@ public class TileGhostPreview : MonoBehaviour
 
         rewardLabel = CreateLabel("RewardLabel", new Vector3(0f, 0f, 0f), rewardLabelColor);
         fogLabel = CreateLabel("FogLabel", new Vector3(0f, -0.9f, 0f), fogLabelColor);
+        pathLabel = CreateLabel("PathLabel", new Vector3(0f, 0.9f, 0f), Color.white);
+        pathLabel.fontSize = labelFontSize * 0.8f;
 
         GhostVisuals.SetLayerRecursive(labelRoot, ghostLayer);
         labelRoot.gameObject.SetActive(false);

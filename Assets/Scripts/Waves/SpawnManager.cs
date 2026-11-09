@@ -60,6 +60,8 @@ public class SpawnManager : MonoBehaviour
         Enemy.OnAnyEnemyKilled -= HandleAnyEnemyKilled;
     }
 
+    public EnemyData GetData(EnemyType type) => GetDataFromType(type);
+
     private EnemyData GetDataFromType(EnemyType type)
     {
         return enemyDatabase.FirstOrDefault(e => e.type == type);
@@ -114,11 +116,20 @@ public class SpawnManager : MonoBehaviour
             yield break;
         }
 
-        foreach (var step in recipe.steps)
+        var steps = recipe.steps;
+        if (steps != null && steps.Count > 0 && warningLeadSeconds > 0f)
         {
+            ShowSpawnWarning(steps[0]);
+            yield return new WaitForSeconds(warningLeadSeconds);
+        }
+
+        for (int s = 0; s < (steps != null ? steps.Count : 0); s++)
+        {
+            var step = steps[s];
             int toSpawn = Mathf.Max(0, Mathf.CeilToInt(step.count * (waveManager ? waveManager.EnemyCountMultiplier : 1f)));
             float interval = Mathf.Max(0f, step.interval);
             float waitAfter = Mathf.Max(0f, step.waitAfterStep);
+            bool hasNext = s + 1 < steps.Count;
 
             for (int i = 0; i < toSpawn; i++)
             {
@@ -129,11 +140,57 @@ public class SpawnManager : MonoBehaviour
                 else yield return null;
             }
 
-            if (waitAfter > 0f) yield return new WaitForSeconds(waitAfter);
+            if (hasNext && warningLeadSeconds > 0f)
+            {
+                float before = Mathf.Max(0f, waitAfter - warningLeadSeconds);
+                if (before > 0f) yield return new WaitForSeconds(before);
+                ShowSpawnWarning(steps[s + 1]);
+                yield return new WaitForSeconds(warningLeadSeconds);
+            }
+            else if (waitAfter > 0f)
+            {
+                yield return new WaitForSeconds(waitAfter);
+            }
             if (yieldBetweenSteps) yield return null;
         }
 
         runningWaveCo = null;
+    }
+
+    [Header("Spawn Warning")]
+    [Tooltip("Seconds of warning shown at the exit before each group. 0 disables it.")]
+    [SerializeField, Min(0f)] private float warningLeadSeconds = 1f;
+
+    private readonly List<Vector3> warningPoints = new List<Vector3>();
+
+    public int WarningsShown { get; private set; }
+    public IReadOnlyList<Vector3> LastWarningPoints => warningPoints;
+
+    private void ShowSpawnWarning(WaveStep step)
+    {
+        if (grid == null || step == null) return;
+        int count = Mathf.Max(1, Mathf.CeilToInt(step.count * (waveManager ? waveManager.EnemyCountMultiplier : 1f)));
+        bool big = IsBossType(step.enemyType);
+        bool useFarthest = farthestSpawnTypes != null && farthestSpawnTypes.Contains(step.enemyType);
+        warningPoints.Clear();
+        if (useFarthest)
+        {
+            var p = grid.GetFarthestSpawnPoint();
+            if (p != Vector3.zero) warningPoints.Add(p);
+        }
+        else
+        {
+            grid.PeekRoundRobin(count, warningPoints);
+        }
+        for (int i = 0; i < warningPoints.Count; i++)
+            SpawnWarningPulse.Show(warningPoints[i], big, warningLeadSeconds);
+        WarningsShown++;
+    }
+
+    private static bool IsBossType(EnemyType type)
+    {
+        string n = type.ToString();
+        return n.StartsWith("Boss") || n.StartsWith("MiniBoss");
     }
 
     private void SpawnOne(EnemyType type)

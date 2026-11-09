@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System;
 
 [DisallowMultipleComponent]
@@ -9,10 +9,16 @@ public class PathEffectManager : MonoBehaviour
     [Header("Master")]
     public bool enableAll = true;
 
-    [Header("Fixed Damage (hit)")]
+    [Header("Damage Over Time")]
     public bool enableDamage = true;
     [Min(0)] public int damagePerHit = 1;
-    [Min(0.05f)] public float damageCooldown = 10f;
+    [Tooltip("Seconds between two damage ticks on the same enemy, shared by every damage cell.")]
+    [SerializeField, Min(0.05f)] private float damageTickInterval = 0.5f;
+    [Tooltip("Scales the dps value of the tiles without editing the layout assets.")]
+    [SerializeField, Min(0f)] private float tileDpsScale = 0.4f;
+
+    public float DamageTickInterval => damageTickInterval;
+    public float TileDpsScale => tileDpsScale;
 
     [Header("Slow (speed reduction)")]
     public bool enableSlow = true;
@@ -65,7 +71,7 @@ public class PathEffectManager : MonoBehaviour
             outDamagePerHit = 0;
             outSlow = 0;
             outStun = 0;
-            outDamageCd = Mathf.Max(0.05f, damageCooldown);
+            outDamageCd = Mathf.Max(0.05f, damageTickInterval);
             outStunCd = Mathf.Max(0.05f, stunCooldown);
             return;
         }
@@ -97,11 +103,24 @@ public class PathEffectManager : MonoBehaviour
         outSlow = Mathf.Min(outSlow, slowMax);
         outStun = Mathf.Min(outStun, stunMax);
 
-        outDamageCd = Mathf.Max(0.05f, damageCooldown);
+        outDamageCd = Mathf.Max(0.05f, damageTickInterval);
         outStunCd = Mathf.Max(0.05f, stunCooldown);
     }
 
     public float GetApplyIntervalOverride() => globalApplyIntervalOverride;
+
+    public float GetTileTickDamage(float dps)
+    {
+        if (!enableAll || !enableDamage || dps <= 0f) return 0f;
+        float tick = dps * tileDpsScale * damageTickInterval;
+        return tick * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TileDamage));
+    }
+
+    public float GetFlipSlowDamage(float effSlow)
+    {
+        if (!enableAll || effSlow <= 0f) return 0f;
+        return effSlow * otherWorldSlowDamage * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TileDamage));
+    }
 
     public void ToggleAll(bool on) { enableAll = on; OnValuesChanged?.Invoke(); }
     public void ToggleDamage(bool on) { enableDamage = on; OnValuesChanged?.Invoke(); }

@@ -19,4 +19,6 @@ MonoBehaviour:
   damageToCore: 1
   essenceReward: 1
   abilityDescription: The goblin is the normal enemy, it has no abilities.
+  icon: {fileID: 21300000, guid: 1fb6b041ea630994589af22cacbffc2b, type: 3}
   type: 0
+  vulnerableIn: 0

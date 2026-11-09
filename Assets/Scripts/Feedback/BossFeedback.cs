@@ -101,7 +101,9 @@ public class BossFeedback : MonoBehaviour
         if (!enemy.ReachedCore)
         {
             var settings = FeedbackSettings.Current;
-            SlowMotion.Play(settings.bossDeathSlowScale, settings.bossDeathSlowDuration);
+            float duration = settings.bossDeathSlowDuration;
+            if (!settings.slowMotionAtHighSpeed && GameTime.Speed > 1f) duration *= 0.5f;
+            SlowMotion.Play(settings.bossDeathSlowScale, duration);
             CameraShake.AddTrauma(deathTrauma);
         }
     }

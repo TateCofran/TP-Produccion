@@ -42,7 +42,7 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
         }
 
         enemy.LastHitSource = this;
-        enemy.Health.TakeDamage(TurretDamageCalculator.Compute(turretStats.Damage, enemy));
+        enemy.Health.TakeDamage(TurretDamageCalculator.Compute(turretStats.Damage, enemy), this);
         if (enemy.Health.IsDead())
         {
             Kills++;

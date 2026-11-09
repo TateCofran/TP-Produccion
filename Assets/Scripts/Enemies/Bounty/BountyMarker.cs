@@ -27,6 +27,7 @@ public class BountyMarker : MonoBehaviour
     private bool emissionPrepared;
 
     public bool IsActive { get; private set; }
+    public Color GoldColor => gold;
     public static event System.Action<BountyMarker> OnBountyStarted;
     public static event System.Action<BountyMarker> OnBountyEnded;
 

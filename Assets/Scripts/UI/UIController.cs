@@ -6,6 +6,15 @@ public class UIController : MonoBehaviour
 {
     public static UIController Instance { get; private set; }
 
+    public Canvas HudCanvas
+    {
+        get
+        {
+            var text = waveText != null ? waveText : coreHealthText;
+            return text != null && text.canvas != null ? text.canvas.rootCanvas : null;
+        }
+    }
+
     [Header("Refs - Core/Waves/Enemies")]
     [SerializeField] private TextMeshProUGUI coreHealthText;
     [SerializeField] private TextMeshProUGUI waveText;
@@ -50,6 +59,7 @@ public class UIController : MonoBehaviour
             return;
         }
         Instance = this;
+        if (GetComponent<WavePreviewUI>() == null) gameObject.AddComponent<WavePreviewUI>();
 
         if (nextWaveButton != null)
         {

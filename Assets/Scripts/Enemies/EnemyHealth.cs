@@ -129,12 +129,24 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         healthBarDisplay?.UpdateHealthBar(currentHealth, maxHealth);
     }
 
+    public static event System.Action<EnemyHealth, float, Component> OnAnyDamageTaken;
+
     public void TakeDamage(float amount)
     {
-        TakeDamage(amount, DamageFlags.None);
+        TakeDamage(amount, DamageFlags.None, null);
+    }
+
+    public void TakeDamage(float amount, Component source)
+    {
+        TakeDamage(amount, DamageFlags.None, source);
     }
 
     public void TakeDamage(float amount, DamageFlags flags)
+    {
+        TakeDamage(amount, flags, null);
+    }
+
+    public void TakeDamage(float amount, DamageFlags flags, Component source)
     {
         if (isDead) return;
 
@@ -153,13 +165,17 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         float realDamage = Mathf.Max(0f, modAmount - defense);
         if (realDamage <= 0f) return;
 
+        float applied = Mathf.Min(realDamage, currentHealth);
         currentHealth -= realDamage;
         if (currentHealth < 0f) currentHealth = 0f;
         if (shieldExtra > 0f) shieldExtra = Mathf.Max(0f, shieldExtra - realDamage);
 
+        if (source != null && enemyReference != null) enemyReference.LastHitSource = source;
+
         healthBarDisplay?.UpdateHealthBar(currentHealth, maxHealth);
 
         OnDamaged?.Invoke(currentHealth, maxHealth);
+        OnAnyDamageTaken?.Invoke(this, applied, source);
 
         if (currentHealth <= 0f)
             Die();

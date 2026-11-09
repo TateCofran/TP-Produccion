@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [CreateAssetMenu(fileName = "NewEnemyData", menuName = "Enemies/Enemy Data")]
 public class EnemyData : ScriptableObject
@@ -10,6 +10,7 @@ public class EnemyData : ScriptableObject
     public int damageToCore;
     public int essenceReward = 1;
     public string abilityDescription;
+    public Sprite icon;
 
     public EnemyType type;
 

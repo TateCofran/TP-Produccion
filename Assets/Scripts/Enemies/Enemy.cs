@@ -62,6 +62,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
     [SerializeField] private float waypointTolerance = 0.03f;
     [SerializeField] private bool faceDirection = true;
     [SerializeField] private Vector3 facingOffsetEuler = Vector3.zero;
+    [Tooltip("How fast the enemy turns toward its movement direction. Frame rate independent.")]
+    [SerializeField, Min(0f)] private float turnSharpness = 12f;
 
     private readonly List<Vector3> _route = new List<Vector3>();
     private int _idx;
@@ -174,7 +176,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
             var finalRotation = look * Quaternion.Euler(facingOffsetEuler);
 
-            transform.rotation = Quaternion.Slerp(transform.rotation, finalRotation, 0.25f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, finalRotation, 1f - Mathf.Exp(-turnSharpness * Time.deltaTime));
         }
 
         float dt = Time.deltaTime;

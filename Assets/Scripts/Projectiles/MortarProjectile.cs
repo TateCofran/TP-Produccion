@@ -19,6 +19,7 @@ public class MortarProjectile : MonoBehaviour
     private float flightTime;
     private float elapsed;
     private float damage;
+    private Component source;
     private float radius;
     private bool flying;
     private LineRenderer marker;
@@ -27,12 +28,18 @@ public class MortarProjectile : MonoBehaviour
 
     public static MortarProjectile Launch(Vector3 from, Vector3 groundTarget, float flight, float arc, float damageValue, float explosionRadius)
     {
+        return Launch(from, groundTarget, flight, arc, damageValue, explosionRadius, null);
+    }
+
+    public static MortarProjectile Launch(Vector3 from, Vector3 groundTarget, float flight, float arc, float damageValue, float explosionRadius, Component damageSource)
+    {
         var shell = Get();
         shell.start = from;
         shell.targetGround = groundTarget;
         shell.flightTime = Mathf.Max(0.1f, flight);
         shell.arcHeight = arc;
         shell.damage = damageValue;
+        shell.source = damageSource;
         shell.radius = Mathf.Max(0.1f, explosionRadius);
         shell.elapsed = 0f;
         shell.flying = true;
@@ -130,7 +137,7 @@ public class MortarProjectile : MonoBehaviour
             Vector3 d = e.transform.position - targetGround;
             d.y = 0f;
             if (d.sqrMagnitude > r2) continue;
-            e.Health.TakeDamage(TurretDamageCalculator.Compute(damage, e));
+            e.Health.TakeDamage(TurretDamageCalculator.Compute(damage, e), source);
         }
 
         FeedbackFxPool.MuzzleFlash(targetGround + Vector3.up * 0.3f, explosionColor, radius * 1.6f, 0.25f);

@@ -252,6 +252,7 @@ public class GameManager : MonoBehaviour
             totalBlueEssences = essences.TotalBlue;
             totalRedEssences = essences.TotalRed;
             ProgressionStore.RecordRun(totalBlueEssences, totalRedEssences);
+            RunStats.CaptureEndOfRun();
         }
         else
         {
