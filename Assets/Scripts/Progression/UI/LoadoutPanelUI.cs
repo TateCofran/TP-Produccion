@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public class LoadoutPanelUI : MonoBehaviour
 {
     private const string HintSeenKey = "Loadout_HintSeen";
+    private const string CollapseKey = "Loadout_Collapse";
 
     [Header("Layout")]
     [SerializeField] private Vector2 boxSize = new Vector2(1500f, 860f);
@@ -21,6 +22,11 @@ public class LoadoutPanelUI : MonoBehaviour
     private RectTransform root;
     private Button startButton;
     private TextMeshProUGUI statusText;
+    private TextMeshProUGUI collapseText;
+    private int collapseLevel;
+
+    public int CollapseLevel => collapseLevel;
+    public bool CollapseSelectorVisible => collapseText != null;
     private Action onStart;
     private Action onBack;
     private bool built;
@@ -106,7 +112,57 @@ public class LoadoutPanelUI : MonoBehaviour
             brt.anchorMin = brt.anchorMax = new Vector2(0.67f, 0.5f);
         }
 
+        BuildCollapseSelector(box);
         RefreshStatus();
+    }
+
+    private void BuildCollapseSelector(RectTransform box)
+    {
+        collapseText = null;
+        int max = ProgressionStore.MaxCollapseUnlocked;
+        collapseLevel = Mathf.Clamp(PlayerPrefs.GetInt(CollapseKey, 0), 0, max);
+        RunLoadout.CollapseLevel = collapseLevel;
+        if (max <= 0) return;
+
+        var holder = UiKit.Rect(box, "CollapseSelector", new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
+        holder.sizeDelta = new Vector2(300f, 50f);
+        holder.pivot = new Vector2(1f, 1f);
+        holder.anchoredPosition = new Vector2(-20f, -14f);
+
+        var left = UiKit.Button(holder, "Prev", "<", new Vector2(46f, 46f), () => ChangeCollapse(-1));
+        var lrt = (RectTransform)left.transform;
+        lrt.anchorMin = lrt.anchorMax = new Vector2(0f, 0.5f);
+        lrt.anchoredPosition = new Vector2(23f, 0f);
+
+        var right = UiKit.Button(holder, "Next", ">", new Vector2(46f, 46f), () => ChangeCollapse(1));
+        var rrt = (RectTransform)right.transform;
+        rrt.anchorMin = rrt.anchorMax = new Vector2(1f, 0.5f);
+        rrt.anchoredPosition = new Vector2(-23f, 0f);
+
+        collapseText = UiKit.Text(holder, "Label", string.Empty, 24f, TextAlignmentOptions.Center, UiKit.OtherColor);
+        collapseText.fontStyle = FontStyles.Bold;
+        var tip = holder.gameObject.AddComponent<TooltipArea>();
+        RefreshCollapse(tip);
+    }
+
+    public void ChangeCollapse(int delta)
+    {
+        int max = ProgressionStore.MaxCollapseUnlocked;
+        collapseLevel = Mathf.Clamp(collapseLevel + delta, 0, max);
+        PlayerPrefs.SetInt(CollapseKey, collapseLevel);
+        RunLoadout.CollapseLevel = collapseLevel;
+        RefreshCollapse(collapseText != null ? collapseText.GetComponentInParent<TooltipArea>() : null);
+    }
+
+    private void RefreshCollapse(TooltipArea tip)
+    {
+        if (collapseText == null) return;
+        collapseText.text = $"Collapse: {collapseLevel}";
+        if (tip != null)
+        {
+            var table = ProgressionStore.CollapseTable;
+            tip.text = table != null ? $"Collapse {collapseLevel}\n{table.Describe(collapseLevel)}" : $"Collapse {collapseLevel}";
+        }
     }
 
     private void BuildColumn(RectTransform box, string label, Vector2 min, Vector2 max, int count, Func<int, TileLayout> tileAt, Func<int, TurretDataSO> turretAt, Color color)
@@ -206,6 +262,7 @@ public class LoadoutPanelUI : MonoBehaviour
         if (!CanStart) return;
         LoadoutStore.Save(selectedTiles, selectedTurrets);
         RunLoadout.Set(selectedTiles, selectedTurrets);
+        RunLoadout.CollapseLevel = collapseLevel;
         Log.Info(nameof(LoadoutPanelUI), $"Loadout saved: {selectedTiles.Count} tiles, {selectedTurrets.Count} turrets");
         OptionTooltip.HideTooltip();
         if (onStart == null) return;

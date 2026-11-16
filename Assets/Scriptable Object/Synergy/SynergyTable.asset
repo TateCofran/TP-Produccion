@@ -56,7 +56,7 @@ MonoBehaviour:
     stat: 1
     value: 0.25
   - turret: 7
-    requiredEffect: 5
+    requiredEffect: 6
     alternativeEffect: 6
     useAlternative: 0
     stat: 7
@@ -68,11 +68,11 @@ MonoBehaviour:
     stat: 8
     value: 1
   - turret: 9
-    requiredEffect: 3
+    requiredEffect: 4
     alternativeEffect: 6
     useAlternative: 0
     stat: 1
-    value: 1
+    value: 0.5
   - turret: 10
     requiredEffect: 2
     alternativeEffect: 6

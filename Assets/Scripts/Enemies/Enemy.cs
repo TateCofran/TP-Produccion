@@ -292,9 +292,10 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
         if (Data != null)
         {
-            health.SetMaxHealth(Data.maxHealth);
+            float maxHealth = Data.maxHealth * (GameModifiersManager.Instance != null ? GameModifiersManager.Instance.enemyHealthMultiplier : 1f);
+            health.SetMaxHealth(maxHealth);
             health.SetDefense(Data.defense);
-            health.SetCurrentHealth(Data.maxHealth);
+            health.SetCurrentHealth(maxHealth);
         }
         else
         {

@@ -30,10 +30,23 @@ public class UnlockedItem
     public bool IsLegendary => kind == Kind.Modifier && modifier != null && GameModifiersManager.IsLegendary(modifier.category);
 }
 
+public class MilestoneReward
+{
+    public string id;
+    public string label;
+    public int xp;
+}
+
 public class RunProgressResult
 {
     public int blueGained;
     public int redGained;
+    public int normalXpAfterEssences;
+    public int otherXpAfterEssences;
+    public List<MilestoneReward> milestones = new List<MilestoneReward>();
+    public int collapseLevel;
+    public bool won;
+    public int collapseUnlocked = -1;
     public int normalXpBefore;
     public int normalXpAfter;
     public int otherXpBefore;
@@ -50,6 +63,14 @@ public static class ProgressionStore
     private const string MigratedKey = "Progress_Migrated";
     private const string LegacyBlueKey = "TotalBlueEssences";
     private const string LegacyRedKey = "TotalRedEssences";
+    private const string MilestonePrefix = "Progress_Milestone_";
+    private const string MaxCollapseKey = "Progress_MaxCollapse";
+    private const string ClampedKey = "Progress_ClampedToTable";
+
+    public const string MilestoneBossZone1 = "first_boss_zone1";
+    public const string MilestoneBossZone2 = "first_boss_zone2";
+    public const string MilestoneVictory = "first_victory";
+    public const int DefaultMaxCollapse = 10;
 
     public static RunProgressResult LastRun { get; private set; }
 
@@ -76,10 +97,55 @@ public static class ProgressionStore
     public static int GetXp(World mode)
     {
         EnsureMigrated();
+        EnsureClampedToTable();
         return PlayerPrefs.GetInt(KeyFor(mode), 0);
     }
 
     public static int GetLevel(World mode) => LevelForXp(GetXp(mode), out _, out _);
+
+    public static int MaxLevel(World mode)
+    {
+        var table = Table;
+        if (table == null) return int.MaxValue;
+        return Mathf.Max(1, mode == World.Normal ? table.MaxNormalLevel : table.MaxOtherLevel);
+    }
+
+    public static int GlobalMaxLevel
+    {
+        get
+        {
+            var table = Table;
+            if (table == null) return int.MaxValue;
+            return Mathf.Max(1, Mathf.Max(table.MaxNormalLevel, table.MaxOtherLevel));
+        }
+    }
+
+    public static int MaxXp(World mode)
+    {
+        var curve = Curve;
+        int max = MaxLevel(mode);
+        if (curve == null || max == int.MaxValue) return int.MaxValue;
+        return curve.TotalXpForLevel(max);
+    }
+
+    public static bool IsMaxLevel(World mode) => GetLevel(mode) >= MaxLevel(mode);
+
+    private static void EnsureClampedToTable()
+    {
+        if (PlayerPrefs.GetInt(ClampedKey, 0) == 1 || Table == null || Curve == null) return;
+        foreach (World mode in new[] { World.Normal, World.Other })
+        {
+            int xp = PlayerPrefs.GetInt(KeyFor(mode), 0);
+            int max = MaxXp(mode);
+            if (xp > max)
+            {
+                PlayerPrefs.SetInt(KeyFor(mode), max);
+                Log.Info(nameof(ProgressionStore), $"{mode} XP clamped from {xp} to {max} (max level {MaxLevel(mode)})");
+            }
+        }
+        PlayerPrefs.SetInt(ClampedKey, 1);
+        PlayerPrefs.Save();
+    }
 
     public static int LevelForXp(int xp, out int into, out int needed)
     {
@@ -90,7 +156,47 @@ public static class ProgressionStore
             needed = 1;
             return 1;
         }
-        return curve.LevelForXp(xp, out into, out needed);
+        int level = curve.LevelForXp(xp, out into, out needed);
+        int max = GlobalMaxLevel;
+        if (level >= max)
+        {
+            level = max;
+            needed = Mathf.Max(1, curve.XpToNext(max));
+            into = needed;
+        }
+        return level;
+    }
+
+    public static bool IsMilestoneDone(string id) => PlayerPrefs.GetInt(MilestonePrefix + id, 0) == 1;
+
+    public static int MilestoneXp => Settings != null ? Settings.milestoneXp : 300;
+
+    public static string MilestoneLabel(string id)
+    {
+        switch (id)
+        {
+            case MilestoneBossZone1: return "First time: Goblin King defeated";
+            case MilestoneBossZone2: return "First time: Necromancer defeated";
+            case MilestoneVictory: return "First time: Victory";
+            default: return "First time: " + id;
+        }
+    }
+
+    public static CollapseTableSO CollapseTable => Settings != null ? Settings.collapseTable : null;
+    public static int CollapseCap => CollapseTable != null ? CollapseTable.maxLevel : DefaultMaxCollapse;
+
+    public static int MaxCollapseUnlocked => Mathf.Clamp(PlayerPrefs.GetInt(MaxCollapseKey, 0), 0, CollapseCap);
+
+    private static int UnlockNextCollapse(int wonAt)
+    {
+        int current = MaxCollapseUnlocked;
+        if (wonAt < current || current >= CollapseCap) return -1;
+        int next = Mathf.Min(CollapseCap, wonAt + 1);
+        if (next <= current) return -1;
+        PlayerPrefs.SetInt(MaxCollapseKey, next);
+        PlayerPrefs.Save();
+        Log.Info(nameof(ProgressionStore), $"Collapse {next} unlocked");
+        return next;
     }
 
     public static List<int> AddXp(World mode, int amount)
@@ -99,7 +205,8 @@ public static class ProgressionStore
         if (amount <= 0) return gained;
         int before = GetXp(mode);
         int levelBefore = LevelForXp(before, out _, out _);
-        int after = before + amount;
+        long sum = (long)before + amount;
+        int after = (int)System.Math.Min(sum, (long)MaxXp(mode));
         PlayerPrefs.SetInt(KeyFor(mode), after);
         PlayerPrefs.Save();
         int levelAfter = LevelForXp(after, out _, out _);
@@ -110,15 +217,42 @@ public static class ProgressionStore
 
     public static RunProgressResult RecordRun(int blue, int red)
     {
+        return RecordRun(blue, red, false, null, 0);
+    }
+
+    public static RunProgressResult RecordRun(int blue, int red, bool won, ICollection<string> reachedMilestones, int collapseLevel)
+    {
         var result = new RunProgressResult
         {
             blueGained = Mathf.Max(0, blue),
             redGained = Mathf.Max(0, red),
             normalXpBefore = GetXp(World.Normal),
-            otherXpBefore = GetXp(World.Other)
+            otherXpBefore = GetXp(World.Other),
+            won = won,
+            collapseLevel = collapseLevel
         };
         result.normalLevelsGained = AddXp(World.Normal, result.blueGained);
         result.otherLevelsGained = AddXp(World.Other, result.redGained);
+        result.normalXpAfterEssences = GetXp(World.Normal);
+        result.otherXpAfterEssences = GetXp(World.Other);
+
+        if (reachedMilestones != null)
+        {
+            foreach (string id in new[] { MilestoneBossZone1, MilestoneBossZone2, MilestoneVictory })
+            {
+                if (!reachedMilestones.Contains(id) || IsMilestoneDone(id)) continue;
+                PlayerPrefs.SetInt(MilestonePrefix + id, 1);
+                int xp = MilestoneXp;
+                result.milestones.Add(new MilestoneReward { id = id, label = MilestoneLabel(id), xp = xp });
+                result.normalLevelsGained.AddRange(AddXp(World.Normal, xp));
+                result.otherLevelsGained.AddRange(AddXp(World.Other, xp));
+                Log.Info(nameof(ProgressionStore), $"Milestone {id} reached: +{xp} XP to both bars");
+            }
+            PlayerPrefs.Save();
+        }
+
+        if (won) result.collapseUnlocked = UnlockNextCollapse(collapseLevel);
+
         result.normalXpAfter = GetXp(World.Normal);
         result.otherXpAfter = GetXp(World.Other);
 
@@ -207,6 +341,9 @@ public static class ProgressionStore
     {
         PlayerPrefs.DeleteKey(NormalXpKey);
         PlayerPrefs.DeleteKey(OtherXpKey);
+        PlayerPrefs.DeleteKey(MaxCollapseKey);
+        foreach (string id in new[] { MilestoneBossZone1, MilestoneBossZone2, MilestoneVictory })
+            PlayerPrefs.DeleteKey(MilestonePrefix + id);
         PlayerPrefs.SetInt(MigratedKey, 1);
         LoadoutStore.Clear();
         PlayerPrefs.Save();

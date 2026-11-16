@@ -27,6 +27,18 @@ public class GameModifiersManager : MonoBehaviour
     public float enemyCountMultiplier => Mathf.Max(0f, GetMultiplier(ModifierStat.EnemyCount));
     public float enemySpeedMultiplier => Mathf.Max(0f, GetMultiplier(ModifierStat.EnemySpeed));
     public float enemyDamageTakenMultiplier => Mathf.Max(0f, GetMultiplier(ModifierStat.EnemyDamageTaken));
+    public float enemyHealthMultiplier => Mathf.Max(0.01f, GetMultiplier(ModifierStat.EnemyHealth));
+
+    public int CollapseLevel { get; private set; }
+
+    private int pendingCoreHealthLoss;
+
+    public int ConsumeCollapseCoreLoss()
+    {
+        int loss = pendingCoreHealthLoss;
+        pendingCoreHealthLoss = 0;
+        return loss;
+    }
 
     public float blueEssenceMultiplier => Mathf.Max(0f, GetMultiplier(ModifierStat.BlueEssence));
     public float redEssenceMultiplier => Mathf.Max(0f, GetMultiplier(ModifierStat.RedEssence));
@@ -57,6 +69,38 @@ public class GameModifiersManager : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+    }
+
+    private void Start()
+    {
+        if (Instance == this) ApplyCollapse(RunLoadout.CollapseLevel);
+    }
+
+    public void ApplyCollapse(int level)
+    {
+        var table = ProgressionStore.CollapseTable;
+        var spawns = FindFirstObjectByType<SpawnManager>();
+        if (spawns != null && spawns.EliteRules != null) spawns.EliteRules.bonusChance = 0f;
+
+        CollapseLevel = 0;
+        if (table == null || level <= 0)
+        {
+            if (level > 0) Debug.LogWarning("[GameModifiersManager] CollapseTable is not assigned. Collapse level ignored");
+            return;
+        }
+
+        CollapseLevel = table.Clamp(level);
+        AddStat(ModifierStat.EnemyHealth, table.EnemyHealthBonus(CollapseLevel));
+        AddStat(ModifierStat.EnemySpeed, table.EnemySpeedBonus(CollapseLevel));
+        AddStat(ModifierStat.BlueEssence, table.EssenceBonus(CollapseLevel));
+        AddStat(ModifierStat.RedEssence, table.EssenceBonus(CollapseLevel));
+
+        if (spawns != null && spawns.EliteRules != null) spawns.EliteRules.bonusChance = table.EliteChanceBonus(CollapseLevel);
+
+        pendingCoreHealthLoss = table.CoreHealthLoss(CollapseLevel);
+        if (pendingCoreHealthLoss > 0 && Core.Active != null) Core.Active.ModifyMaxHealth(-ConsumeCollapseCoreLoss());
+
+        Log.Info(nameof(GameModifiersManager), $"Collapse {CollapseLevel} applied");
     }
 
     public void ResetRun()

@@ -12,7 +12,7 @@ public static class ProgressionAssetCreator
 
     private static readonly List<string> missing = new List<string>();
 
-    [MenuItem("Tools/Shadow Realms/Create Progression Assets (MD 13)")]
+    [MenuItem("Tools/Shadow Realms/Create Progression Assets (MD 15)")]
     public static void Create()
     {
         missing.Clear();
@@ -65,38 +65,28 @@ public static class ProgressionAssetCreator
 
         table.normalLevels = new List<UnlockLevel>
         {
-            N(2, new[] { "Tile-UpSlow" }, "N05"),
-            N(3, new[] { "Tile-Up-Left", "Tile-LeftDPS" }),
-            N(4, new[] { "Tile-UpStun" }, "N06"),
-            N(5, new[] { "Tile-Serpent" }, "N03"),
-            N(6, new[] { "Tile-LeftSlow", "Tile-LeftStun" }),
-            N(7, new[] { "Tile-Plaza" }, "N10"),
-            N(8, new[] { "Tile-DeadEnd" }, "N14"),
-            N(9, new[] { "Tile-Hybrid-SlowDps", "Tile-ForkT" }, "N07"),
-            N(10, new string[0], "LN1"),
-            N(11, new[] { "Tile-UpDPS-Normal", "Tile-Up-LeftDPS" }, "N08"),
-            N(12, new[] { "Tile-UpExposure", "Tile-Up-LeftSlow" }, "N11"),
-            N(13, new[] { "Tile-Hybrid-StunDps", "Tile-Up-LeftStun" }, "N12"),
-            N(14, new[] { "Tile-LeftAntiHeal", "Tile-alldirections" }, "N15"),
-            N(15, new[] { "Tile-alldirectionsDPS", "Tile-alldirectionsSlow" }, "LN2"),
-            N(16, new[] { "Tile-UpSlow-Other", "Tile-alldirectionsStun" }, "LN3"),
+            N(2, new[] { "Tile-UpSlow", "Tile-Up-Left" }, "N05"),
+            N(3, new[] { "Tile-LeftDPS", "Tile-UpStun" }, "N06"),
+            N(4, new[] { "Tile-Serpent", "Tile-LeftSlow" }, "N03"),
+            N(5, new[] { "Tile-Plaza", "Tile-LeftStun" }, "N10"),
+            N(6, new[] { "Tile-DeadEnd", "Tile-ForkT" }, "N14"),
+            N(7, new[] { "Tile-Hybrid-SlowDps", "Tile-Up-LeftDPS", "Tile-Up-LeftSlow" }, "N07", "LN1"),
+            N(8, new[] { "Tile-Hybrid-StunDps", "Tile-Up-LeftStun", "Tile-LeftAntiHeal" }, "N08", "N11"),
+            N(9, new[] { "Tile-alldirections", "Tile-alldirectionsDPS" }, "N12", "LN2"),
+            N(10, new[] { "Tile-alldirectionsSlow", "Tile-alldirectionsStun" }, "N15", "LN3"),
         };
 
         table.otherLevels = new List<UnlockLevel>
         {
             O(2, TurretType.Sniper, "O05"),
-            O(3, TurretType.Mortar),
-            O(4, TurretType.Ballista, "O11"),
-            O(5, TurretType.Energy, "O13"),
+            O(3, TurretType.Mortar, "O11"),
+            O(4, TurretType.Ballista, "O13"),
+            O(5, TurretType.Energy, "O09"),
             O(6, TurretType.WarBanner, "O06"),
-            O(7, TurretType.Guillotine, "O07"),
-            O(8, TurretType.Purifier, "O08"),
-            O(9, TurretType.RiftCannon, "O12"),
-            O(10, null, "LO1"),
-            O(11, TurretType.Reaper, "O09"),
-            O(12, TurretType.Warden, "O14"),
-            O(13, null, "O15", "LO2"),
-            O(14, null, "LO3"),
+            O(7, TurretType.Guillotine, "O07", "LO1"),
+            O(8, TurretType.Purifier, "O08", "O12"),
+            O(9, TurretType.RiftCannon, "O14", "LO2"),
+            O(10, null, "O15", "LO3"),
         };
     }
 

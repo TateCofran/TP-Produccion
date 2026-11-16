@@ -85,8 +85,26 @@ public class ResultProgressionUI : MonoBehaviour
             yield return null;
         }
 
+        BuildRunNotes(result);
         BuildUnlockCards(result);
         Finished = true;
+    }
+
+    public string NotesText { get; private set; }
+
+    private void BuildRunNotes(RunProgressResult result)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        foreach (var m in result.milestones)
+            if (m != null) lines.Add($"{m.label}  +{m.xp} XP");
+        if (result.collapseLevel > 0) lines.Add($"Collapse {result.collapseLevel}");
+        if (result.collapseUnlocked > 0) lines.Add($"Collapse {result.collapseUnlocked} unlocked");
+        if (lines.Count == 0) return;
+
+        NotesText = string.Join("\n", lines);
+        var area = UiKit.Rect(root, "RunNotes", new Vector2(0.02f, 0.5f), new Vector2(0.98f, 0.62f), Vector2.zero, Vector2.zero);
+        var text = UiKit.Text(area, "Notes", NotesText, 18f, TextAlignmentOptions.Center, UiKit.Gold);
+        text.fontStyle = FontStyles.Bold;
     }
 
     private int Step(int before, int after, float eased, int gained, string label, RectTransform holder, RectTransform fill, TextMeshProUGUI text, int lastLevel)
@@ -121,7 +139,8 @@ public class ResultProgressionUI : MonoBehaviour
     private void BuildUnlockCards(RunProgressResult result)
     {
         if (result.unlocked.Count == 0) return;
-        var area = UiKit.Rect(root, "Unlocks", new Vector2(0f, 0f), new Vector2(1f, 0.58f), new Vector2(10f, 6f), new Vector2(-10f, -6f));
+        float top = string.IsNullOrEmpty(NotesText) ? 0.58f : 0.5f;
+        var area = UiKit.Rect(root, "Unlocks", new Vector2(0f, 0f), new Vector2(1f, top), new Vector2(10f, 6f), new Vector2(-10f, -6f));
         var layout = area.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = 8f;
         layout.childAlignment = TextAnchor.MiddleCenter;

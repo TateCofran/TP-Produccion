@@ -42,6 +42,8 @@ public class Core : MonoBehaviour
 
     private void Start()
     {
+        int collapseLoss = GameModifiersManager.Instance != null ? GameModifiersManager.Instance.ConsumeCollapseCoreLoss() : 0;
+        if (collapseLoss > 0) maxHealth = Mathf.Max(1, maxHealth - collapseLoss);
         currentHealth = maxHealth;
         UIController.Instance?.UpdateCoreHealth(currentHealth, maxHealth);
 

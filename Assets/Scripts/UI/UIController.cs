@@ -189,7 +189,10 @@ public class UIController : MonoBehaviour
     public void UpdateWave(int currentWave, int _maxWaves)
     {
         if (waveText != null)
-            waveText.text = $"Wave: {currentWave}";
+        {
+            int collapse = GameModifiersManager.Instance != null ? GameModifiersManager.Instance.CollapseLevel : 0;
+            waveText.text = collapse > 0 ? $"Wave: {currentWave}  <size=75%>Collapse {collapse}</size>" : $"Wave: {currentWave}";
+        }
     }
 
     public void UpdateEnemiesRemaining(int count)

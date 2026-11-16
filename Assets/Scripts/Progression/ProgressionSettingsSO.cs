@@ -10,6 +10,13 @@ public class ProgressionSettingsSO : ScriptableObject
     [Tooltip("Used by the menu tooltips, where there is no SynergyService.")]
     public SynergyTableSO synergyTable;
 
+    [Header("Milestones")]
+    [Tooltip("XP added to both bars the first time each milestone is reached.")]
+    [Min(0)] public int milestoneXp = 300;
+
+    [Header("Collapse")]
+    public CollapseTableSO collapseTable;
+
     [Header("Loadout")]
     [Min(1)] public int minPerColumn = 3;
     [Min(1)] public int maxPerColumn = 5;

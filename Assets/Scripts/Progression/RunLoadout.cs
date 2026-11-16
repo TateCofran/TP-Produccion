@@ -6,6 +6,8 @@ public static class RunLoadout
     private static readonly List<TurretDataSO> turrets = new List<TurretDataSO>();
     private static bool initialized;
 
+    public static int CollapseLevel { get; set; }
+
     public static IReadOnlyList<TileLayout> Tiles
     {
         get

@@ -23,6 +23,7 @@ public static class RunStats
     private static bool subscribed;
 
     public static int WaveReached { get; private set; }
+    public static readonly HashSet<string> Milestones = new HashSet<string>();
     public static int MaxWaves { get; private set; } = 30;
     public static float TotalTurretDamage { get; private set; }
     public static float TotalTileDamage { get; private set; }
@@ -59,6 +60,7 @@ public static class RunStats
         tiles.Clear();
         sourceCache.Clear();
         WaveReached = 0;
+        Milestones.Clear();
         MaxWaves = WaveManager.Instance != null ? WaveManager.Instance.MaxWaves : 30;
         TotalTurretDamage = 0f;
         TotalTileDamage = 0f;
@@ -76,6 +78,12 @@ public static class RunStats
 
     private static void HandleKilled(Enemy enemy)
     {
+        if (enemy != null && !enemy.ReachedCore)
+        {
+            if (enemy.Type == EnemyType.Boss) Milestones.Add(ProgressionStore.MilestoneBossZone1);
+            else if (enemy.Type == EnemyType.Boss2) Milestones.Add(ProgressionStore.MilestoneBossZone2);
+        }
+
         if (enemy == null || enemy.ReachedCore || enemy.LastHitSource == null) return;
         var entry = Resolve(enemy.LastHitSource);
         if (entry != null) entry.kills++;

@@ -36,5 +36,6 @@ public enum ModifierStat
     PrimalGround,
     Worldless,
     ShiftCooldownReduction,
-    Arsenal
+    Arsenal,
+    EnemyHealth
 }

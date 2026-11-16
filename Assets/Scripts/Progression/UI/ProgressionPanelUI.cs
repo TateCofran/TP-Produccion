@@ -43,7 +43,7 @@ public class ProgressionPanelUI : MonoBehaviour
 
         int xp = ProgressionStore.GetXp(mode);
         int level = ProgressionStore.LevelForXp(xp, out int into, out int needed);
-        string label = $"Lv {level} — {into} / {needed}";
+        string label = level >= ProgressionStore.MaxLevel(mode) ? $"Lv {level} — MAX" : $"Lv {level} — {into} / {needed}";
         if (normal) NormalLabel = label; else OtherLabel = label;
 
         var levelText = UiKit.Text(col, "Level", label, 24f, TextAlignmentOptions.Top, Color.white);

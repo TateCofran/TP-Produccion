@@ -15,6 +15,8 @@ MonoBehaviour:
   unlockTable: {fileID: 11400000, guid: 16cdc3a29caf3724ab75e0b9be82f4ea, type: 2}
   xpCurve: {fileID: 11400000, guid: 92ae1f0fd363f634b81059ebc429144d, type: 2}
   synergyTable: {fileID: 11400000, guid: 0c51af01089fecf4597c220ceefbf60e, type: 2}
+  milestoneXp: 300
+  collapseTable: {fileID: 11400000, guid: 90e6a2c096dc4aa18cfe61600a5ff633, type: 2}
   minPerColumn: 3
   maxPerColumn: 5
   fallbackTiles:
