@@ -382,6 +382,7 @@ public class ShiftingWorldUI : MonoBehaviour
         if (tileDupeSystem == null) tileDupeSystem = FindFirstObjectByType<TileDupeSystem>();
         if (tileDupeSystem == null) return layout.name;
 
+        if (!TileDupeSystem.IsLevelable(layout)) return layout.name;
         var data = tileDupeSystem.GetTileLevelData(layout);
         return $"{layout.name}  {data.GetStatusText()}";
     }

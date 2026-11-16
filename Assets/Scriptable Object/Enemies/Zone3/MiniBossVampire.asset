@@ -15,7 +15,7 @@ MonoBehaviour:
   enemyName: MiniBossVampire
   maxHealth: 1500
   defense: 0
-  moveSpeed: 1.7
+  moveSpeed: 1
   damageToCore: 5
   essenceReward: 15
   abilityDescription: The Progenitor has a lot of health and moves slowly. It heals

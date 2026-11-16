@@ -44,8 +44,29 @@ public class TurretLevelData
 
     public static (float damage, float range, float fireRate) GetLevelBonus(int level)
     {
-        return (0.2f, 0.1f, 0.15f);
+        float bonus = LevelCurve.StepBonus(level);
+        return (bonus, bonus, bonus);
     }
 
     public string GetStatusText() => progression.GetStatusText();
+}
+
+public static class LevelCurve
+{
+    public const float DefaultFactor = 0.35f;
+    public const float MaxSlow = 0.9f;
+
+    public static float Factor { get; set; } = DefaultFactor;
+
+    public static float Multiplier(int level)
+    {
+        if (level <= 1) return 1f;
+        return 1f + Factor * Mathf.Log(level, 2f);
+    }
+
+    public static float StepBonus(int level)
+    {
+        if (level <= 1) return 0f;
+        return Multiplier(level) - Multiplier(level - 1);
+    }
 }

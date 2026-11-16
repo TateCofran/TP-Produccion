@@ -55,6 +55,8 @@ public sealed class TileDupeSystem : MonoBehaviour, ITileDupeSystem
             return;
         }
 
+        if (!IsLevelable(layout)) return;
+
         layout = KeyOf(layout);
         var data = GetTileLevelData(layout);
         bool leveledUp = data.AddDupe();
@@ -83,6 +85,7 @@ public sealed class TileDupeSystem : MonoBehaviour, ITileDupeSystem
         var groups = new Dictionary<TileLayout, List<KeyValuePair<TileLayout, TileLevelData>>>();
         foreach (var kv in tileLevels)
         {
+            if (!IsLevelable(kv.Key)) continue;
             var canonical = KeyOf(kv.Key);
             if (!groups.TryGetValue(canonical, out var list))
             {
@@ -130,12 +133,20 @@ public sealed class TileDupeSystem : MonoBehaviour, ITileDupeSystem
         if (!UnifiedActive) return key;
 
         string effect = EffectKeyOf(key);
+        if (effect == BasicEffectKey) return key;
         if (!unifiedKeys.TryGetValue(effect, out var canonical) || canonical == null)
         {
             canonical = key;
             unifiedKeys[effect] = canonical;
         }
         return canonical;
+    }
+
+    public const string BasicEffectKey = "Basic";
+
+    public static bool IsLevelable(TileLayout layout)
+    {
+        return layout != null && EffectKeyOf(layout) != BasicEffectKey;
     }
 
     public static string EffectKeyOf(TileLayout layout)

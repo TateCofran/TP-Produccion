@@ -13,10 +13,12 @@ public class TileDupeBarUI : MonoBehaviour
 
     private readonly List<GameObject> activeDupes = new();
     private string layoutKey;
+    private bool levelable = true;
 
     public void SetLayout(TileLayout layout)
     {
         layoutKey = TileDupeUI.GetTileTypeName(layout);
+        levelable = TileDupeSystem.IsLevelable(layout);
         UpdateDupeBar();
     }
 
@@ -50,6 +52,12 @@ public class TileDupeBarUI : MonoBehaviour
                 Destroy(dupe);
         }
         activeDupes.Clear();
+
+        if (!levelable)
+        {
+            if (tileLevelText != null) tileLevelText.text = string.Empty;
+            return;
+        }
 
         string typeName = GetTileTypeName();
         var data = TileDupeUI.Instance.GetTileData(typeName);

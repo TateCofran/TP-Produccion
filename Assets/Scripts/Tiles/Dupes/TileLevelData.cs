@@ -22,10 +22,10 @@ public class TileLevelData
 
     private void RecalculateMultipliers()
     {
-        int steps = Mathf.Max(0, currentLevel - 1);
-        damageMultiplier = 1f + 0.2f * steps;
-        slowMultiplier = 1f + 0.1f * steps;
-        stunMultiplier = 1f + 0.1f * steps;
+        float multiplier = LevelCurve.Multiplier(currentLevel);
+        damageMultiplier = multiplier;
+        slowMultiplier = multiplier;
+        stunMultiplier = multiplier;
     }
 
     public string GetStatusText() => progression.GetStatusText();

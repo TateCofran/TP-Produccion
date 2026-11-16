@@ -15,7 +15,7 @@ MonoBehaviour:
   enemyName: FastGoblin
   maxHealth: 15
   defense: 0
-  moveSpeed: 1
+  moveSpeed: 2
   damageToCore: 1
   essenceReward: 1
   abilityDescription: When its health reaches 50%, it doubles its movement speed.

@@ -214,7 +214,7 @@ public class PathCellEffect : MonoBehaviour
     private void RecalculateEffective()
     {
         damagePerHit = Mathf.Max(0, Mathf.RoundToInt(_baseDamage * _damageMultiplier));
-        slow = Mathf.Clamp01(_baseSlow * _slowMultiplier);
+        slow = Mathf.Min(LevelCurve.MaxSlow, Mathf.Clamp01(_baseSlow * _slowMultiplier));
         stun = Mathf.Max(0f, _baseStun * _stunMultiplier);
     }
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossGoblin
   m_EditorClassIdentifier: 
   enemyName: BossGoblin
-  maxHealth: 1000
+  maxHealth: 2500
   defense: 0
   moveSpeed: 0.5
   damageToCore: 100

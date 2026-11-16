@@ -118,6 +118,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     public void SetDefense(float value) => defense = Mathf.Max(0f, value);
 
+    private float damageTakenMultiplier = 1f;
+    public float DamageTakenMultiplier => damageTakenMultiplier;
+    public void SetDamageTakenMultiplier(float value) => damageTakenMultiplier = Mathf.Max(0f, value);
+
     public void ReviveFull()
     {
         isDead = false;
@@ -158,7 +162,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         if (enemyReference != null && !enemyReference.IsTargetable()) return;
 
-        float modAmount = amount;
+        float modAmount = amount * damageTakenMultiplier;
         if (GameModifiersManager.Instance != null)
             modAmount *= GameModifiersManager.Instance.enemyDamageTakenMultiplier;
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   enemyName: MiniBossGoblin
   maxHealth: 250
   defense: 0
-  moveSpeed: 1.5
+  moveSpeed: 0.8
   damageToCore: 5
   essenceReward: 15
   abilityDescription: The orc has a lot of health and moves slowly. Its ability grants

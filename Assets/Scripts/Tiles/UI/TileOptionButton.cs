@@ -56,8 +56,9 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
         if (nameLabel != null) nameLabel.text = layout != null ? layout.name : string.Empty;
         if (dupeBar != null && layout != null) dupeBar.SetLayout(layout);
-        if (levelLabel != null) levelLabel.text = level != null ? $"Lv {level.currentLevel}" : "Lv 1";
-        if (levelUpBadge != null) levelUpBadge.SetActive(WillLevelUp(level));
+        bool levelable = TileDupeSystem.IsLevelable(layout);
+        if (levelLabel != null) levelLabel.text = !levelable ? string.Empty : level != null ? $"Lv {level.currentLevel}" : "Lv 1";
+        if (levelUpBadge != null) levelUpBadge.SetActive(levelable && WillLevelUp(level));
         if (pathLengthLabel != null) pathLengthLabel.text = layout != null ? $"{CountPathCells(layout)} cells" : string.Empty;
     }
 
@@ -144,7 +145,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
             sb.Append($"Only in {(layout.activeIn == WorldAffinity.Normal ? "Normal" : "Other")} World (x{layout.lockedStrengthMultiplier:0.#})\n");
         if (layout.ExtraLanes > 0) sb.Append($"+{layout.ExtraLanes} enemy lane{(layout.ExtraLanes > 1 ? "s" : "")}\n");
         if (layout.IsDeadEnd) sb.Append($"Closes this lane, +{layout.onPlaceEssenceReward} essences\n");
-        if (data != null) sb.Append($"Lv {data.currentLevel} ({data.currentDupes}/{data.dupesRequiredForNextLevel})");
+        if (data != null && TileDupeSystem.IsLevelable(layout)) sb.Append($"Lv {data.currentLevel} ({data.currentDupes}/{data.dupesRequiredForNextLevel})");
         return sb.ToString().TrimEnd();
     }
 

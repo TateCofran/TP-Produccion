@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: MinionVampire
   m_EditorClassIdentifier: 
   enemyName: Vampire
-  maxHealth: 50
+  maxHealth: 80
   defense: 0
   moveSpeed: 1.25
   damageToCore: 1
   essenceReward: 1
-  abilityDescription: The vampire is the normal enemy, it has no abilities.
+  abilityDescription: Heals 15% of its health when a nearby enemy dies.
   icon: {fileID: 21300000, guid: 09ee65731a2a42f40a22b93e4fc45384, type: 3}
   type: 10
   vulnerableIn: 0

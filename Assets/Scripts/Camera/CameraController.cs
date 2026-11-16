@@ -8,29 +8,41 @@ public class CameraController : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed = 10f;
+    [Tooltip("Pan speed scales with height: speed = moveSpeed * height / minHeight.")]
+    public bool scalePanWithHeight = true;
 
     [Header("Zoom")]
-    [Tooltip("FOV change speed.")]
+    [Tooltip("Height change per scroll step.")]
     public float zoomSpeed = 5f;
-    [Tooltip("Minimum FOV (closest).")]
-    public float minZoom = 5f;
-    [Tooltip("Maximum FOV (farthest).")]
-    public float maxZoom = 40f;
-    [Tooltip("How fast the FOV reaches the target. Higher is snappier.")]
+    [Tooltip("Lowest camera height (closest).")]
+    public float minHeight = 10f;
+    [Tooltip("Highest camera height (farthest).")]
+    public float maxHeight = 32f;
+    [Tooltip("Fixed field of view. The wheel moves the camera along its view axis instead of changing the FOV.")]
+    [Range(10f, 90f)] public float fixedFov = 60f;
+    [Tooltip("How fast the height reaches the target. Higher is snappier.")]
     [Min(0.01f)] public float zoomSmoothing = 10f;
     [Tooltip("Normalized zoom above which the camera counts as zoomed out (tutorial event).")]
     [Range(0f, 1f)] public float zoomedOutThreshold = 0.8f;
 
+    [Header("Fog Fit")]
+    [Tooltip("Raises the max height when needed so the whole initial fog grid fits on screen at max zoom, centered on the core.")]
+    public bool fitFogAtMaxZoom = true;
+    [SerializeField] private FogOfWarSystem fog;
+    [SerializeField, Min(0f)] private float fogFitMargin = 1f;
+
     public event Action<float> OnZoomChanged;
 
-    public float ZoomNormalized => Mathf.Approximately(maxZoom, minZoom) ? 0f : Mathf.InverseLerp(minZoom, maxZoom, currentFov);
+    public float ZoomNormalized => Mathf.Approximately(maxHeight, minHeight) ? 0f : Mathf.InverseLerp(minHeight, maxHeight, currentHeight);
+    public float CurrentHeight => currentHeight;
 
     private Camera cam;
     private CinemachineCamera cinemachineCamera;
-    private float targetFov;
-    private float currentFov;
+    private float targetHeight;
+    private float currentHeight;
     private float lastNotifiedZoom = -1f;
     private bool zoomedOut;
+    private bool initialized;
 
     private void Start()
     {
@@ -44,13 +56,31 @@ public class CameraController : MonoBehaviour
             return;
         }
 
-        currentFov = ReadFov();
-        targetFov = Mathf.Clamp(currentFov, minZoom, maxZoom);
+        WriteFov(fixedFov);
+
+        currentHeight = Mathf.Clamp(transform.position.y, minHeight, maxHeight);
+        targetHeight = currentHeight;
+        ApplyHeight(currentHeight);
+        initialized = true;
+
+        if (fog == null) fog = FindFirstObjectByType<FogOfWarSystem>();
+        if (fitFogAtMaxZoom && fog != null)
+        {
+            if (fog.IsInitialized) FitFog();
+            else fog.OnGridInitialized += FitFog;
+        }
+
         NotifyZoom();
+    }
+
+    private void OnDestroy()
+    {
+        if (fog != null) fog.OnGridInitialized -= FitFog;
     }
 
     private void Update()
     {
+        if (!initialized) return;
         HandleMovement();
         HandleZoom();
     }
@@ -60,48 +90,100 @@ public class CameraController : MonoBehaviour
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
 
-        Vector3 direction = new Vector3(horizontal, 0f, vertical);
-        Vector3 movement = direction * moveSpeed * Time.deltaTime;
+        float speed = moveSpeed;
+        if (scalePanWithHeight && minHeight > 0.01f) speed *= Mathf.Max(1f, currentHeight / minHeight);
 
-        transform.Translate(movement, Space.World);
+        Vector3 direction = new Vector3(horizontal, 0f, vertical);
+        transform.Translate(direction * speed * Time.deltaTime, Space.World);
     }
 
     private void HandleZoom()
     {
-        if (cam == null && cinemachineCamera == null)
-            return;
-
         float dt = Time.unscaledDeltaTime;
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
         if (Mathf.Abs(scroll) > 0.0001f && !IsPointerOverUI())
-            targetFov -= scroll * zoomSpeed * 10f;
+            targetHeight -= scroll * zoomSpeed * 10f;
 
         if (Input.GetKey(KeyCode.Q))
-            targetFov -= zoomSpeed * dt;
+            targetHeight -= zoomSpeed * dt;
 
         if (Input.GetKey(KeyCode.R))
-            targetFov += zoomSpeed * dt;
+            targetHeight += zoomSpeed * dt;
 
-        targetFov = Mathf.Clamp(targetFov, minZoom, maxZoom);
+        targetHeight = Mathf.Clamp(targetHeight, minHeight, maxHeight);
 
         float t = 1f - Mathf.Exp(-zoomSmoothing * dt);
-        currentFov = Mathf.Lerp(currentFov, targetFov, t);
-        if (Mathf.Abs(currentFov - targetFov) < 0.01f) currentFov = targetFov;
+        float next = Mathf.Lerp(currentHeight, targetHeight, t);
+        if (Mathf.Abs(next - targetHeight) < 0.01f) next = targetHeight;
 
-        WriteFov(currentFov);
+        if (!Mathf.Approximately(next, currentHeight))
+        {
+            ApplyHeight(next);
+            currentHeight = next;
+        }
+
         NotifyZoom();
+    }
+
+    private void ApplyHeight(float height)
+    {
+        Vector3 forward = transform.forward;
+        float dy = height - transform.position.y;
+        if (Mathf.Abs(dy) < 0.0001f) return;
+
+        if (forward.y < -0.01f)
+            transform.position -= forward * (dy / -forward.y);
+        else
+            transform.position += Vector3.up * dy;
+    }
+
+    private void FitFog()
+    {
+        if (fog == null || !fog.IsInitialized) return;
+
+        float halfExtent = (fog.RadiusInTiles + 0.5f) * fog.Step + fogFitMargin;
+        float required = RequiredHeightForSquare(halfExtent);
+        if (required > maxHeight)
+        {
+            Debug.Log($"[CameraController] Max height raised from {maxHeight:0.#} to {required:0.#} to fit the fog grid");
+            maxHeight = required;
+        }
+    }
+
+    private float RequiredHeightForSquare(float halfExtent)
+    {
+        float pitch = Vector3.Angle(Vector3.ProjectOnPlane(transform.forward, Vector3.up), transform.forward) * Mathf.Deg2Rad;
+        if (pitch < 0.05f) return maxHeight;
+
+        float vHalf = fixedFov * 0.5f * Mathf.Deg2Rad;
+        float aspect = cam != null ? cam.aspect : 16f / 9f;
+        float hTan = Mathf.Tan(vHalf) * aspect;
+
+        float nearAngle = Mathf.Min(pitch + vHalf, Mathf.PI * 0.5f - 0.001f);
+        float farAngle = pitch - vHalf;
+
+        float best = maxHeight;
+        for (float h = minHeight; h <= 400f; h += 0.5f)
+        {
+            float centerDist = h / Mathf.Tan(pitch);
+            float nearReach = centerDist - h / Mathf.Tan(nearAngle);
+            bool farOk = farAngle <= 0f || h / Mathf.Tan(farAngle) - centerDist >= halfExtent;
+            if (nearReach < halfExtent || !farOk) continue;
+
+            float nearGround = centerDist - halfExtent;
+            float nearDepth = nearGround * Mathf.Cos(pitch) + h * Mathf.Sin(pitch);
+            if (nearDepth * hTan < halfExtent) continue;
+
+            best = h;
+            break;
+        }
+        return best;
     }
 
     private static bool IsPointerOverUI()
     {
         return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-    }
-
-    private float ReadFov()
-    {
-        if (cinemachineCamera != null) return cinemachineCamera.Lens.FieldOfView;
-        return cam != null ? cam.fieldOfView : minZoom;
     }
 
     private void WriteFov(float fov)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossVampire
   m_EditorClassIdentifier: 
   enemyName: BossVampire
-  maxHealth: 5000
+  maxHealth: 15000
   defense: 0
   moveSpeed: 1
   damageToCore: 100

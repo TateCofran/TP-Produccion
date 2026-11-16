@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
 public class EliteController : MonoBehaviour
@@ -8,7 +9,9 @@ public class EliteController : MonoBehaviour
     [Header("Hasted")]
     [SerializeField] private float hastedSpeedMultiplier = 1.35f;
     [Header("Armored")]
-    [SerializeField] private float armoredDefenseBonus = 3f;
+    [Tooltip("Fraction of incoming damage removed while Armored (0.3 = takes 30% less damage).")]
+    [FormerlySerializedAs("armoredDefenseBonus")]
+    [SerializeField, Range(0f, 0.95f)] private float armoredDamageReduction = 0.3f;
     [Header("Regenerating")]
     [Tooltip("Fraction of max health healed per second.")]
     [SerializeField] private float regenPerSecond = 0.02f;
@@ -69,6 +72,21 @@ public class EliteController : MonoBehaviour
         }
     }
 
+    public string Description => IsElite ? DescriptionFor(Affix, armoredDamageReduction) : string.Empty;
+
+    public static string DescriptionFor(EliteAffix affix, float armoredReduction = 0.3f)
+    {
+        switch (affix)
+        {
+            case EliteAffix.Hasted: return "Hasted: moves faster";
+            case EliteAffix.Armored: return $"Armored: takes {armoredReduction * 100f:0}% less damage";
+            case EliteAffix.Regenerating: return "Regenerating: heals over time";
+            case EliteAffix.Shielded: return "Shielded: extra shield health";
+            case EliteAffix.Splitter: return "Splitter: splits on death";
+            default: return affix.ToString();
+        }
+    }
+
     public void Apply(EliteAffix affix)
     {
         Clear();
@@ -84,7 +102,7 @@ public class EliteController : MonoBehaviour
                 if (effects != null) effects.AddSpeedMultiplier(this, hastedSpeedMultiplier);
                 break;
             case EliteAffix.Armored:
-                health.SetDefense(health.GetDefense() + armoredDefenseBonus);
+                health.SetDamageTakenMultiplier(1f - armoredDamageReduction);
                 break;
             case EliteAffix.Shielded:
                 health.TryApplyShieldAuraBoost(shieldMultiplier);
@@ -105,6 +123,7 @@ public class EliteController : MonoBehaviour
     public void Clear()
     {
         if (effects != null) effects.RemoveSpeedMultiplier(this);
+        if (health != null) health.SetDamageTakenMultiplier(1f);
         IsElite = false;
         regenAccumulator = 0f;
         if (aura != null) aura.enabled = false;
@@ -199,9 +218,9 @@ public class EliteController : MonoBehaviour
             label.alignment = TextAlignmentOptions.Center;
             label.fontStyle = FontStyles.Bold;
             label.outlineWidth = 0.2f;
-            label.rectTransform.sizeDelta = new Vector2(6f, 1f);
+            label.rectTransform.sizeDelta = new Vector2(6f, 1.6f);
         }
-        label.text = DisplayName;
+        label.text = $"{DisplayName}\n<size=60%>{Description}</size>";
         label.color = color;
         label.gameObject.SetActive(true);
     }

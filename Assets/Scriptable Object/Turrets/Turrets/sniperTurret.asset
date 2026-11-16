@@ -19,7 +19,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: c08fc149cd3ace04a9f145fc99a6744f, type: 3}
   damage: 17
   range: 10
-  fireRate: 0.1
+  fireRate: 0.4
   projectileSpeed: 1
   affinity: 1
   affinityBonus: 0.3

@@ -13317,7 +13317,7 @@ MonoBehaviour:
   grid: {fileID: 6620364335412929145}
   fogTilePrefab: {fileID: 0}
   fogRoot: {fileID: 0}
-  radiusInTiles: 8
+  radiusInTiles: 6
   heightOffset: 0.3
   overlapEpsilon: 0.01
   normalWorldMaterial: {fileID: 2100000, guid: 6c95633699f9a1a4baa4703aaabd89d6, type: 2}
@@ -16524,11 +16524,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 10
+  scalePanWithHeight: 1
   zoomSpeed: 5
-  minZoom: 5
-  maxZoom: 70
+  minHeight: 10
+  maxHeight: 32
+  fixedFov: 60
   zoomSmoothing: 10
   zoomedOutThreshold: 0.8
+  fitFogAtMaxZoom: 1
+  fog: {fileID: 0}
+  fogFitMargin: 1
 --- !u!224 &3365173577887334674
 RectTransform:
   m_ObjectHideFlags: 0

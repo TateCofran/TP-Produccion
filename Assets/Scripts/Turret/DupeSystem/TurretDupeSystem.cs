@@ -3,10 +3,19 @@ using UnityEngine;
 
 public class TurretDupeSystem : MonoBehaviour, ITurretDupeSystem
 {
+    [Header("Level Curve")]
+    [Tooltip("Level multiplier = 1 + factor * log2(level). Shared by turrets and tiles.")]
+    [SerializeField, Min(0f)] private float levelCurveFactor = LevelCurve.DefaultFactor;
+
     private Dictionary<string, TurretLevelData> turretLevels = new Dictionary<string, TurretLevelData>();
 
     public event System.Action<TurretDataSO, TurretLevelData> OnTurretLevelUp;
     public event System.Action<TurretDataSO> OnDupeChanged;
+
+    private void Awake()
+    {
+        LevelCurve.Factor = levelCurveFactor;
+    }
 
     public TurretLevelData GetTurretLevelData(TurretDataSO turret)
     {

@@ -8,6 +8,8 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
     [SerializeField, Min(0f)] private float bossPercent = 4f;
     [Tooltip("Percent added per turret level.")]
     [SerializeField, Min(0f)] private float percentPerLevel = 0.5f;
+    [Tooltip("Multiplier applied to the percent damage against final bosses. Mini bosses are not affected.")]
+    [SerializeField, Range(0f, 1f)] private float bossPercentMultiplier = 0.25f;
 
     [Header("Blade")]
     [SerializeField] private Color bladeColor = new Color(0.85f, 0.9f, 1f, 1f);
@@ -30,6 +32,15 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
 
     public float NormalPercent => ((holder != null && holder.turretDataSO != null ? holder.turretDataSO.damage : 8f) + percentPerLevel * (Level - 1)) * percentMultiplier;
     public float BossPercent => (bossPercent + percentPerLevel * (Level - 1)) * percentMultiplier;
+    public float FinalBossPercent => BossPercent * bossPercentMultiplier;
+
+    private float PercentFor(EnemyType type)
+    {
+        if (IsFinalBoss(type)) return FinalBossPercent;
+        return TurretDamageCalculator.IsBossType(type) ? BossPercent : NormalPercent;
+    }
+
+    private static bool IsFinalBoss(EnemyType type) => type == EnemyType.Boss || type == EnemyType.Boss2 || type == EnemyType.Boss3;
 
     public void Shoot(Transform firePoint, Transform target, ITurretStats turretStats)
     {
@@ -37,7 +48,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
         var enemy = target.GetComponentInParent<Enemy>();
         if (enemy == null || enemy.Health == null || enemy.Health.IsDead()) return;
 
-        float percent = TurretDamageCalculator.IsBossType(enemy.Type) ? BossPercent : NormalPercent;
+        float percent = PercentFor(enemy.Type);
         float raw = enemy.Health.GetMaxHealth() * percent / 100f;
         LastDamage = TurretDamageCalculator.Compute(raw, enemy);
         enemy.Health.TakeDamage(LastDamage, this);
@@ -50,6 +61,6 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
 
     public string GetInfoLine()
     {
-        return $"Cut: {NormalPercent:0.#}% max health ({BossPercent:0.#}% vs bosses)";
+        return $"Cut: {NormalPercent:0.#}% max health ({BossPercent:0.#}% vs mini bosses, {FinalBossPercent:0.##}% vs bosses)";
     }
 }

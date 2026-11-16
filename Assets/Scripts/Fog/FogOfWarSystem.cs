@@ -12,7 +12,7 @@ public class FogOfWarSystem : MonoBehaviour
     [SerializeField] private Transform fogRoot;
 
     [Header("Grid")]
-    [SerializeField, Min(1)] private int radiusInTiles = 8;
+    [SerializeField, Min(1)] private int radiusInTiles = 6;
     [SerializeField] private float heightOffset = 0.3f;
     [Tooltip("Small inset so neighbour tiles that only touch at the gap do not count as overlapping.")]
     [SerializeField, Min(0f)] private float overlapEpsilon = 0.01f;
@@ -71,6 +71,7 @@ public class FogOfWarSystem : MonoBehaviour
     public bool IsInitialized => initialized;
     public float Footprint => footprint;
     public float Step => step;
+    public int RadiusInTiles => radiusInTiles;
     public float FogHeight => gridOrigin.y;
     public bool IsFogged(Vector2Int index) => activeTiles.ContainsKey(index);
     public IEnumerable<Vector2Int> FoggedIndices => activeTiles.Keys;
