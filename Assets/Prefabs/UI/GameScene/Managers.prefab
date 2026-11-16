@@ -520,7 +520,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   recipeList: {fileID: 11400000, guid: 3be4ddf80f43dda47aad86d2c2aed467, type: 2}
   enemyCountMultiplier: 1
-  maxWaves: 45
+  maxWaves: 30
+  wavesPerZone: 10
   autoStartOnPlacement: 1
   placementCooldown: 0.15
   nextWaveDelaySeconds: 10

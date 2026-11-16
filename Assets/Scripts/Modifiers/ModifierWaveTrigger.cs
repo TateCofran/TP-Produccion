@@ -7,11 +7,25 @@ public class ModifierWaveTrigger : MonoBehaviour
 
     [Header("Settings")]
     [Tooltip("A modifier choice is offered after every N completed waves.")]
-    [SerializeField, Min(1)] private int everyNWaves = 3;
+    [SerializeField, Min(1)] private int everyNWaves = DefaultInterval;
     [SerializeField, Min(1)] private int optionsCount = 3;
 
     private WaveManager subscribedWaveManager;
     private bool pausedByTrigger;
+
+    public const int DefaultInterval = 5;
+    private static ModifierWaveTrigger instance;
+    public static int Interval => instance != null ? Mathf.Max(1, instance.everyNWaves) : DefaultInterval;
+
+    private void Awake()
+    {
+        instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this) instance = null;
+    }
 
     private void Start()
     {
@@ -54,7 +68,7 @@ public class ModifierWaveTrigger : MonoBehaviour
     {
         var waves = subscribedWaveManager != null ? subscribedWaveManager : WaveManager.Instance;
         if (waves == null || panel == null || GameModifiersManager.Instance == null) return 0;
-        if (GameModifiersManager.Instance.GetAvailable(GameModifiersManager.CategoryForCurrentWorld()).Count == 0) return 0;
+        if (GameModifiersManager.Instance.CountOfferable(GameModifiersManager.CategoryForCurrentWorld()) == 0) return 0;
 
         int current = Mathf.Max(0, waves.GetCurrentWave());
         int completed = waves.WaveInProgress ? current - 1 : current;
@@ -91,7 +105,7 @@ public class ModifierWaveTrigger : MonoBehaviour
         }
 
         var category = GameModifiersManager.CategoryForCurrentWorld();
-        var options = GameModifiersManager.Instance.GetRandomAvailable(category, optionsCount);
+        var options = GameModifiersManager.Instance.GetOfferOptions(category, optionsCount);
         if (options.Count == 0)
         {
             Debug.Log($"[ModifierWaveTrigger] No modifiers left for {category} after wave {wave}");

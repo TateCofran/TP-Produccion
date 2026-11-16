@@ -48,7 +48,7 @@ MonoBehaviour:
   pausePanelTag: PausePanel
   pausePanelName: PausePanel
   resultScene: ResultScene
-  wavesToWin: 20
+  wavesToWin: 30
   mainMenuScene: Menu
   gameplayScene: GameScene
   debugWaveToJump: 16

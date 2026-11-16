@@ -100,6 +100,7 @@ public class GameModifiersManager : MonoBehaviour
             if (mod == null) continue;
             if (appliedModifiers.Contains(mod)) continue;
             if (!ProgressionStore.IsUnlocked(mod)) continue;
+            if (mod.HasLoadoutRequirements && !mod.MeetsLoadout(RunLoadout.Turrets, RunLoadout.Tiles)) continue;
             if (result.Contains(mod)) continue;
             result.Add(mod);
         }
@@ -132,6 +133,43 @@ public class GameModifiersManager : MonoBehaviour
             selected.Add(pool[idx]);
             pool.RemoveAt(idx);
         }
+        return selected;
+    }
+
+    public static ModifierCategory OppositeCategory(ModifierCategory category)
+    {
+        switch (category)
+        {
+            case ModifierCategory.NormalWorld: return ModifierCategory.OtherWorld;
+            case ModifierCategory.OtherWorld: return ModifierCategory.NormalWorld;
+            case ModifierCategory.LegendaryNormal: return ModifierCategory.LegendaryOther;
+            case ModifierCategory.LegendaryOther: return ModifierCategory.LegendaryNormal;
+            default: return category;
+        }
+    }
+
+    public int CountOfferable(ModifierCategory category)
+    {
+        int count = GetAvailable(category).Count;
+        var other = OppositeCategory(category);
+        if (other != category) count += GetAvailable(other).Count;
+        return count;
+    }
+
+    public List<ModifierSO> GetOfferOptions(ModifierCategory category, int count)
+    {
+        var selected = GetRandomAvailable(category, count);
+        if (selected.Count >= count) return selected;
+
+        var other = OppositeCategory(category);
+        if (other == category) return selected;
+
+        var fill = GetRandomAvailable(other, count - selected.Count);
+        foreach (var mod in fill)
+            if (!selected.Contains(mod)) selected.Add(mod);
+
+        if (fill.Count > 0)
+            Log.Info(nameof(GameModifiersManager), $"Pool of {category} had fewer than {count} options, filled {fill.Count} from {other}");
         return selected;
     }
 

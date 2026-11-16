@@ -34,19 +34,24 @@ public class EventUIController : MonoBehaviour
     private string GetEventNameForWave(int wave)
     {
         if (wave <= 0) return "";
-        if (wave % 3 == 0) return "Modifier Selection";
-        if (wave % 5 == 0) return "Mini Boss";
-        if (wave % 15 == 0) return "Boss";
+        if (WaveManager.IsBossWave(wave)) return "Boss";
+        if (WaveManager.Instance != null && WaveManager.Instance.IsMiniBossWave(wave)) return "Mini Boss";
+        if (wave % ModifierWaveTrigger.Interval == 0) return "Modifier Selection";
         return "None";
     }
 
     private int GetNextEventWave(int fromWave)
     {
-        int nextMod = ((fromWave - 1) / 3 + 1) * 3;
-        int nextMini = ((fromWave - 1) / 5 + 1) * 5;
-        int nextBoss = ((fromWave - 1) / 15 + 1) * 15;
+        int interval = ModifierWaveTrigger.Interval;
+        int perZone = WaveManager.WavesPerZone;
+        int nextMod = ((fromWave - 1) / interval + 1) * interval;
+        int nextBoss = ((fromWave - 1) / perZone + 1) * perZone;
+        int nextEventWave = Mathf.Min(nextMod, nextBoss);
 
-        int nextEventWave = Mathf.Min(nextMod, nextMini, nextBoss);
+        var waves = WaveManager.Instance;
+        if (waves != null)
+            for (int w = Mathf.Max(1, fromWave); w < nextEventWave; w++)
+                if (waves.IsMiniBossWave(w)) return w;
         return nextEventWave;
     }
 }

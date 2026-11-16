@@ -11,11 +11,9 @@ public class BountySpawner : MonoBehaviour
 
     [Header("Rules")]
     [SerializeField, Min(1)] private int firstWave = 4;
-    [SerializeField] private List<int> bossWaves = new List<int> { 15, 30, 45 };
     [SerializeField, Range(0f, 1f)] private float chancePerWave = 0.15f;
     [Tooltip("Seconds after the wave starts before the bounty appears.")]
     [SerializeField, Min(0f)] private float spawnDelay = 8f;
-    [SerializeField, Min(1)] private int wavesPerZone = 15;
 
     [Header("Audio")]
     [SerializeField] private AudioClip spottedClip;
@@ -54,7 +52,7 @@ public class BountySpawner : MonoBehaviour
 
     private void HandleWaveStarted(int wave, int enemies)
     {
-        if (wave < firstWave || bossWaves.Contains(wave)) return;
+        if (wave < firstWave || WaveManager.IsBossWave(wave)) return;
         if (Random.value >= chancePerWave) return;
         if (pending != null) StopCoroutine(pending);
         pending = StartCoroutine(SpawnLater(wave));
@@ -99,7 +97,7 @@ public class BountySpawner : MonoBehaviour
 
     private EnemyType SprintForZone(int wave)
     {
-        int zone = Mathf.Max(1, (Mathf.Max(1, wave) - 1) / wavesPerZone + 1);
+        int zone = WaveManager.GetZone(wave);
         return zone >= 3 ? EnemyType.Sprint3 : zone == 2 ? EnemyType.Sprint2 : EnemyType.Sprint;
     }
 }

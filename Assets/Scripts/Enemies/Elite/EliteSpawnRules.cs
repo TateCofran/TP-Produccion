@@ -27,15 +27,15 @@ public class EliteSpawnRules : ScriptableObject
         EnemyType.MiniBoss, EnemyType.MiniBoss2, EnemyType.MiniBoss3,
         EnemyType.Boss, EnemyType.Boss2, EnemyType.Boss3
     };
-    [Min(1)] public int wavesPerZone = 15;
+    [System.NonSerialized] public float bonusChance;
 
-    public int ZoneForWave(int wave) => Mathf.Max(1, (Mathf.Max(1, wave) - 1) / wavesPerZone + 1);
+    public int ZoneForWave(int wave) => WaveManager.GetZone(wave);
 
     public float ChanceForWave(int wave)
     {
         int zone = ZoneForWave(wave);
-        if (chancePerZone == null || chancePerZone.Count == 0) return 0f;
-        return chancePerZone[Mathf.Clamp(zone - 1, 0, chancePerZone.Count - 1)];
+        float baseChance = chancePerZone == null || chancePerZone.Count == 0 ? 0f : chancePerZone[Mathf.Clamp(zone - 1, 0, chancePerZone.Count - 1)];
+        return Mathf.Clamp01(baseChance + bonusChance);
     }
 
     public bool CanBeElite(EnemyType type) => excludedTypes == null || !excludedTypes.Contains(type);

@@ -22,3 +22,6 @@ MonoBehaviour:
     value: -1
   - stat: 0
     value: 0.35
+  requiresAnyTurret: 
+  requiresAnyTileEffect: 
+  requiresBasicTile: 0

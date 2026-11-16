@@ -21,24 +21,6 @@ MonoBehaviour:
       waitAfterStep: 0
   - waveNumber: 2
     steps:
-    - enemyType: 0
-      count: 3
-      interval: 0.5
-      waitAfterStep: 3
-    - enemyType: 0
-      count: 3
-      interval: 0.5
-      waitAfterStep: 3
-    - enemyType: 0
-      count: 3
-      interval: 0.5
-      waitAfterStep: 3
-    - enemyType: 0
-      count: 3
-      interval: 0.5
-      waitAfterStep: 3
-  - waveNumber: 3
-    steps:
     - enemyType: 1
       count: 1
       interval: 1
@@ -51,7 +33,7 @@ MonoBehaviour:
       count: 1
       interval: 1
       waitAfterStep: 1
-  - waveNumber: 4
+  - waveNumber: 3
     steps:
     - enemyType: 1
       count: 2
@@ -73,6 +55,24 @@ MonoBehaviour:
       count: 2
       interval: 0.7
       waitAfterStep: 1.5
+  - waveNumber: 4
+    steps:
+    - enemyType: 1
+      count: 2
+      interval: 1
+      waitAfterStep: 2
+    - enemyType: 0
+      count: 5
+      interval: 1
+      waitAfterStep: 1
+    - enemyType: 0
+      count: 5
+      interval: 1
+      waitAfterStep: 0
+    - enemyType: 1
+      count: 1
+      interval: 1
+      waitAfterStep: 0
   - waveNumber: 5
     steps:
     - enemyType: 0
@@ -89,75 +89,39 @@ MonoBehaviour:
       waitAfterStep: 0.7
   - waveNumber: 6
     steps:
-    - enemyType: 1
-      count: 2
+    - enemyType: 2
+      count: 1
+      interval: 0
+      waitAfterStep: 2
+    - enemyType: 0
+      count: 3
+      interval: 1
+      waitAfterStep: 2
+    - enemyType: 2
+      count: 1
+      interval: 0
+      waitAfterStep: 2
+    - enemyType: 2
+      count: 3
+      interval: 1
+      waitAfterStep: 2
+    - enemyType: 2
+      count: 1
+      interval: 0
+      waitAfterStep: 2
+    - enemyType: 0
+      count: 3
       interval: 1
       waitAfterStep: 2
     - enemyType: 0
-      count: 5
+      count: 3
       interval: 1
-      waitAfterStep: 1
+      waitAfterStep: 2
     - enemyType: 0
-      count: 5
+      count: 3
       interval: 1
-      waitAfterStep: 0
-    - enemyType: 1
-      count: 1
-      interval: 1
-      waitAfterStep: 0
+      waitAfterStep: 2
   - waveNumber: 7
-    steps:
-    - enemyType: 2
-      count: 1
-      interval: 0
-      waitAfterStep: 3
-    - enemyType: 0
-      count: 6
-      interval: 1
-      waitAfterStep: 0
-    - enemyType: 0
-      count: 6
-      interval: 1
-      waitAfterStep: 0
-    - enemyType: 2
-      count: 1
-      interval: 1
-      waitAfterStep: 0
-  - waveNumber: 8
-    steps:
-    - enemyType: 2
-      count: 1
-      interval: 0
-      waitAfterStep: 2
-    - enemyType: 0
-      count: 3
-      interval: 1
-      waitAfterStep: 2
-    - enemyType: 2
-      count: 1
-      interval: 0
-      waitAfterStep: 2
-    - enemyType: 2
-      count: 3
-      interval: 1
-      waitAfterStep: 2
-    - enemyType: 2
-      count: 1
-      interval: 0
-      waitAfterStep: 2
-    - enemyType: 0
-      count: 3
-      interval: 1
-      waitAfterStep: 2
-    - enemyType: 0
-      count: 3
-      interval: 1
-      waitAfterStep: 2
-    - enemyType: 0
-      count: 3
-      interval: 1
-      waitAfterStep: 2
-  - waveNumber: 9
     steps:
     - enemyType: 2
       count: 2
@@ -187,7 +151,25 @@ MonoBehaviour:
       count: 3
       interval: 1
       waitAfterStep: 2
-  - waveNumber: 10
+  - waveNumber: 8
+    steps:
+    - enemyType: 1
+      count: 7
+      interval: 1
+      waitAfterStep: 2
+    - enemyType: 1
+      count: 6
+      interval: 0.7
+      waitAfterStep: 2
+    - enemyType: 1
+      count: 5
+      interval: 0.5
+      waitAfterStep: 1.5
+    - enemyType: 0
+      count: 2
+      interval: 0.3
+      waitAfterStep: 1
+  - waveNumber: 9
     steps:
     - enemyType: 2
       count: 2
@@ -217,67 +199,7 @@ MonoBehaviour:
       count: 2
       interval: 1
       waitAfterStep: 2
-  - waveNumber: 11
-    steps:
-    - enemyType: 2
-      count: 1
-      interval: 0
-      waitAfterStep: 1
-    - enemyType: 0
-      count: 2
-      interval: 0.3
-      waitAfterStep: 1
-    - enemyType: 1
-      count: 2
-      interval: 0.3
-      waitAfterStep: 2
-    - enemyType: 2
-      count: 1
-      interval: 0
-      waitAfterStep: 1
-    - enemyType: 0
-      count: 2
-      interval: 0.3
-      waitAfterStep: 1
-    - enemyType: 1
-      count: 2
-      interval: 0.3
-      waitAfterStep: 2
-  - waveNumber: 12
-    steps:
-    - enemyType: 1
-      count: 7
-      interval: 1
-      waitAfterStep: 2
-    - enemyType: 1
-      count: 6
-      interval: 0.7
-      waitAfterStep: 2
-    - enemyType: 1
-      count: 5
-      interval: 0.5
-      waitAfterStep: 1.5
-    - enemyType: 0
-      count: 2
-      interval: 0.3
-      waitAfterStep: 1
-  - waveNumber: 13
-    steps:
-    - enemyType: 2
-      count: 7
-      interval: 1
-      waitAfterStep: 2
-    - enemyType: 0
-      count: 20
-      interval: 0.7
-      waitAfterStep: 0.5
-  - waveNumber: 14
-    steps:
-    - enemyType: 0
-      count: 40
-      interval: 0.1
-      waitAfterStep: 2
-  - waveNumber: 15
+  - waveNumber: 10
     steps:
     - enemyType: 1
       count: 6
@@ -307,21 +229,7 @@ MonoBehaviour:
       count: 1
       interval: 0.7
       waitAfterStep: 0.5
-  - waveNumber: 16
-    steps:
-    - enemyType: 7
-      count: 2
-      interval: 1.5
-      waitAfterStep: 1
-    - enemyType: 7
-      count: 2
-      interval: 1
-      waitAfterStep: 0.7
-    - enemyType: 7
-      count: 3
-      interval: 0.7
-      waitAfterStep: 0.7
-  - waveNumber: 17
+  - waveNumber: 11
     steps:
     - enemyType: 5
       count: 11
@@ -347,7 +255,7 @@ MonoBehaviour:
       count: 6
       interval: 0.7
       waitAfterStep: 0.5
-  - waveNumber: 18
+  - waveNumber: 12
     steps:
     - enemyType: 7
       count: 1
@@ -493,63 +401,7 @@ MonoBehaviour:
       count: 1
       interval: 0
       waitAfterStep: 0.3
-  - waveNumber: 19
-    steps:
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 7
-      count: 4
-      interval: 0.1
-      waitAfterStep: 2
-  - waveNumber: 20
-    steps:
-    - enemyType: 8
-      count: 2
-      interval: 2
-      waitAfterStep: 4
-    - enemyType: 6
-      count: 6
-      interval: 0.1
-      waitAfterStep: 1
-    - enemyType: 5
-      count: 15
-      interval: 0.2
-      waitAfterStep: 2
-    - enemyType: 5
-      count: 15
-      interval: 0.2
-      waitAfterStep: 2
-    - enemyType: 5
-      count: 15
-      interval: 0.2
-      waitAfterStep: 2
-    - enemyType: 6
-      count: 6
-      interval: 0.1
-      waitAfterStep: 2
-  - waveNumber: 21
+  - waveNumber: 13
     steps:
     - enemyType: 7
       count: 2
@@ -611,51 +463,7 @@ MonoBehaviour:
       count: 3
       interval: 0.1
       waitAfterStep: 0.5
-  - waveNumber: 22
-    steps:
-    - enemyType: 7
-      count: 34
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 6
-      count: 2
-      interval: 0.5
-      waitAfterStep: 0.2
-  - waveNumber: 23
-    steps:
-    - enemyType: 5
-      count: 12
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 7
-      count: 2
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 5
-      count: 12
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 7
-      count: 2
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 5
-      count: 12
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 7
-      count: 2
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 5
-      count: 12
-      interval: 0.2
-      waitAfterStep: 0.2
-    - enemyType: 7
-      count: 2
-      interval: 0.2
-      waitAfterStep: 0.2
-  - waveNumber: 24
+  - waveNumber: 14
     steps:
     - enemyType: 6
       count: 2
@@ -717,51 +525,67 @@ MonoBehaviour:
       count: 13
       interval: 0.1
       waitAfterStep: 1
-  - waveNumber: 25
+  - waveNumber: 15
     steps:
-    - enemyType: 5
-      count: 31
-      interval: 0.1
-      waitAfterStep: 3
-    - enemyType: 7
-      count: 2
-      interval: 0.2
-      waitAfterStep: 0.4
-    - enemyType: 5
-      count: 31
-      interval: 0.1
-      waitAfterStep: 3
-    - enemyType: 7
-      count: 5
-      interval: 0.2
-      waitAfterStep: 0.4
     - enemyType: 8
       count: 2
-      interval: 1
-      waitAfterStep: 3
-  - waveNumber: 26
-    steps:
+      interval: 2
+      waitAfterStep: 4
+    - enemyType: 6
+      count: 6
+      interval: 0.1
+      waitAfterStep: 1
     - enemyType: 5
       count: 15
       interval: 0.2
       waitAfterStep: 2
     - enemyType: 5
-      count: 10
-      interval: 1
+      count: 15
+      interval: 0.2
       waitAfterStep: 2
     - enemyType: 5
       count: 15
+      interval: 0.2
+      waitAfterStep: 2
+    - enemyType: 6
+      count: 6
       interval: 0.1
       waitAfterStep: 2
+  - waveNumber: 16
+    steps:
     - enemyType: 5
-      count: 10
-      interval: 1
-      waitAfterStep: 2
+      count: 12
+      interval: 0.2
+      waitAfterStep: 0.2
+    - enemyType: 7
+      count: 2
+      interval: 0.2
+      waitAfterStep: 0.2
     - enemyType: 5
-      count: 15
-      interval: 0.1
-      waitAfterStep: 2
-  - waveNumber: 27
+      count: 12
+      interval: 0.2
+      waitAfterStep: 0.2
+    - enemyType: 7
+      count: 2
+      interval: 0.2
+      waitAfterStep: 0.2
+    - enemyType: 5
+      count: 12
+      interval: 0.2
+      waitAfterStep: 0.2
+    - enemyType: 7
+      count: 2
+      interval: 0.2
+      waitAfterStep: 0.2
+    - enemyType: 5
+      count: 12
+      interval: 0.2
+      waitAfterStep: 0.2
+    - enemyType: 7
+      count: 2
+      interval: 0.2
+      waitAfterStep: 0.2
+  - waveNumber: 17
     steps:
     - enemyType: 5
       count: 35
@@ -775,21 +599,7 @@ MonoBehaviour:
       count: 20
       interval: 0.7
       waitAfterStep: 2
-  - waveNumber: 28
-    steps:
-    - enemyType: 7
-      count: 11
-      interval: 0
-      waitAfterStep: 5
-    - enemyType: 7
-      count: 16
-      interval: 0
-      waitAfterStep: 5
-    - enemyType: 7
-      count: 26
-      interval: 0
-      waitAfterStep: 5
-  - waveNumber: 29
+  - waveNumber: 18
     steps:
     - enemyType: 5
       count: 26
@@ -815,7 +625,29 @@ MonoBehaviour:
       count: 10
       interval: 0.2
       waitAfterStep: 2
-  - waveNumber: 30
+  - waveNumber: 19
+    steps:
+    - enemyType: 5
+      count: 31
+      interval: 0.1
+      waitAfterStep: 3
+    - enemyType: 7
+      count: 2
+      interval: 0.2
+      waitAfterStep: 0.4
+    - enemyType: 5
+      count: 31
+      interval: 0.1
+      waitAfterStep: 3
+    - enemyType: 7
+      count: 5
+      interval: 0.2
+      waitAfterStep: 0.4
+    - enemyType: 8
+      count: 2
+      interval: 1
+      waitAfterStep: 3
+  - waveNumber: 20
     steps:
     - enemyType: 7
       count: 20
@@ -845,21 +677,7 @@ MonoBehaviour:
       count: 1
       interval: 0.3
       waitAfterStep: 2
-  - waveNumber: 31
-    steps:
-    - enemyType: 12
-      count: 20
-      interval: 1
-      waitAfterStep: 1
-    - enemyType: 12
-      count: 18
-      interval: 0.7
-      waitAfterStep: 0.7
-    - enemyType: 12
-      count: 15
-      interval: 0.5
-      waitAfterStep: 0.5
-  - waveNumber: 32
+  - waveNumber: 21
     steps:
     - enemyType: 12
       count: 15
@@ -881,45 +699,7 @@ MonoBehaviour:
       count: 20
       interval: 0.5
       waitAfterStep: 1.5
-  - waveNumber: 33
-    steps:
-    - enemyType: 11
-      count: 10
-      interval: 0.5
-      waitAfterStep: 1
-    - enemyType: 11
-      count: 15
-      interval: 0.7
-      waitAfterStep: 0.5
-    - enemyType: 11
-      count: 15
-      interval: 0.5
-      waitAfterStep: 1
-    - enemyType: 11
-      count: 15
-      interval: 0.7
-      waitAfterStep: 0.5
-    - enemyType: 11
-      count: 15
-      interval: 0.3
-      waitAfterStep: 0.7
-    - enemyType: 11
-      count: 15
-      interval: 0.5
-      waitAfterStep: 0.5
-    - enemyType: 11
-      count: 10
-      interval: 0.1
-      waitAfterStep: 0.5
-    - enemyType: 11
-      count: 15
-      interval: 0.3
-      waitAfterStep: 0.5
-    - enemyType: 11
-      count: 15
-      interval: 0.1
-      waitAfterStep: 0.5
-  - waveNumber: 34
+  - waveNumber: 22
     steps:
     - enemyType: 12
       count: 6
@@ -977,49 +757,45 @@ MonoBehaviour:
       count: 14
       interval: 0.1
       waitAfterStep: 0.5
-  - waveNumber: 35
+  - waveNumber: 23
     steps:
-    - enemyType: 12
-      count: 10
-      interval: 1
-      waitAfterStep: 1
-    - enemyType: 10
-      count: 30
-      interval: 1
-      waitAfterStep: 1
-    - enemyType: 10
-      count: 25
-      interval: 1
-      waitAfterStep: 1
-    - enemyType: 11
-      count: 30
-      interval: 1
-      waitAfterStep: 1
-    - enemyType: 13
-      count: 3
-      interval: 1
-      waitAfterStep: 1
-  - waveNumber: 36
-    steps:
-    - enemyType: 11
-      count: 40
-      interval: 0.6
-      waitAfterStep: 0.6
-    - enemyType: 11
-      count: 30
-      interval: 0.4
-      waitAfterStep: 0.2
     - enemyType: 11
       count: 10
-      interval: 0.2
-      waitAfterStep: 0
-  - waveNumber: 37
-    steps:
+      interval: 0.5
+      waitAfterStep: 1
     - enemyType: 11
-      count: 40
-      interval: 0.6
-      waitAfterStep: 0.6
-  - waveNumber: 38
+      count: 15
+      interval: 0.7
+      waitAfterStep: 0.5
+    - enemyType: 11
+      count: 15
+      interval: 0.5
+      waitAfterStep: 1
+    - enemyType: 11
+      count: 15
+      interval: 0.7
+      waitAfterStep: 0.5
+    - enemyType: 11
+      count: 15
+      interval: 0.3
+      waitAfterStep: 0.7
+    - enemyType: 11
+      count: 15
+      interval: 0.5
+      waitAfterStep: 0.5
+    - enemyType: 11
+      count: 10
+      interval: 0.1
+      waitAfterStep: 0.5
+    - enemyType: 11
+      count: 15
+      interval: 0.3
+      waitAfterStep: 0.5
+    - enemyType: 11
+      count: 15
+      interval: 0.1
+      waitAfterStep: 0.5
+  - waveNumber: 24
     steps:
     - enemyType: 12
       count: 5
@@ -1049,7 +825,29 @@ MonoBehaviour:
       count: 10
       interval: 0.1
       waitAfterStep: 4
-  - waveNumber: 39
+  - waveNumber: 25
+    steps:
+    - enemyType: 12
+      count: 10
+      interval: 1
+      waitAfterStep: 1
+    - enemyType: 10
+      count: 30
+      interval: 1
+      waitAfterStep: 1
+    - enemyType: 10
+      count: 25
+      interval: 1
+      waitAfterStep: 1
+    - enemyType: 11
+      count: 30
+      interval: 1
+      waitAfterStep: 1
+    - enemyType: 13
+      count: 3
+      interval: 1
+      waitAfterStep: 1
+  - waveNumber: 26
     steps:
     - enemyType: 10
       count: 30
@@ -1075,21 +873,7 @@ MonoBehaviour:
       count: 15
       interval: 0.3
       waitAfterStep: 0
-  - waveNumber: 40
-    steps:
-    - enemyType: 10
-      count: 45
-      interval: 0.2
-      waitAfterStep: 0.5
-    - enemyType: 12
-      count: 30
-      interval: 0.7
-      waitAfterStep: 0.7
-    - enemyType: 13
-      count: 4
-      interval: 0.5
-      waitAfterStep: 1
-  - waveNumber: 41
+  - waveNumber: 27
     steps:
     - enemyType: 10
       count: 40
@@ -1111,21 +895,7 @@ MonoBehaviour:
       count: 50
       interval: 0.5
       waitAfterStep: 0.5
-  - waveNumber: 42
-    steps:
-    - enemyType: 12
-      count: 30
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 12
-      count: 35
-      interval: 0.1
-      waitAfterStep: 2
-    - enemyType: 12
-      count: 40
-      interval: 0.1
-      waitAfterStep: 2
-  - waveNumber: 43
+  - waveNumber: 28
     steps:
     - enemyType: 10
       count: 60
@@ -1139,21 +909,21 @@ MonoBehaviour:
       count: 45
       interval: 0.5
       waitAfterStep: 1
-  - waveNumber: 44
+  - waveNumber: 29
     steps:
     - enemyType: 10
-      count: 60
-      interval: 0.7
-      waitAfterStep: 0.7
-    - enemyType: 12
-      count: 60
-      interval: 0.7
-      waitAfterStep: 0.7
-    - enemyType: 11
       count: 45
+      interval: 0.2
+      waitAfterStep: 0.5
+    - enemyType: 12
+      count: 30
+      interval: 0.7
+      waitAfterStep: 0.7
+    - enemyType: 13
+      count: 4
       interval: 0.5
       waitAfterStep: 1
-  - waveNumber: 45
+  - waveNumber: 30
     steps:
     - enemyType: 10
       count: 30

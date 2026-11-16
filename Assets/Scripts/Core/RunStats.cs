@@ -23,7 +23,7 @@ public static class RunStats
     private static bool subscribed;
 
     public static int WaveReached { get; private set; }
-    public static int MaxWaves { get; private set; } = 45;
+    public static int MaxWaves { get; private set; } = 30;
     public static float TotalTurretDamage { get; private set; }
     public static float TotalTileDamage { get; private set; }
 
@@ -59,7 +59,7 @@ public static class RunStats
         tiles.Clear();
         sourceCache.Clear();
         WaveReached = 0;
-        MaxWaves = 45;
+        MaxWaves = WaveManager.Instance != null ? WaveManager.Instance.MaxWaves : 30;
         TotalTurretDamage = 0f;
         TotalTileDamage = 0f;
     }

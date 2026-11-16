@@ -28,4 +28,3 @@ MonoBehaviour:
   - affix: 4
     weight: 1
   excludedTypes: 03000000080000000d00000004000000090000000e000000
-  wavesPerZone: 15

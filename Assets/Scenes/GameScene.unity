@@ -1457,10 +1457,8 @@ MonoBehaviour:
   grid: {fileID: 6620364335412929145}
   rewards: {fileID: 41648270}
   firstWave: 4
-  bossWaves: 0f0000001e0000002d000000
   chancePerWave: 0.15
   spawnDelay: 8
-  wavesPerZone: 15
   spottedClip: {fileID: 0}
   volume: 0.6
 --- !u!1 &244065469
@@ -17695,7 +17693,7 @@ MonoBehaviour:
   pausePanelTag: PausePanel
   pausePanelName: PausePanel
   resultScene: ResultScene
-  wavesToWin: 45
+  wavesToWin: 30
   mainMenuScene: Menu
   gameplayScene: GameScene
   debugWaveToJump: 31
@@ -20053,7 +20051,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ModifierWaveTrigger
   panel: {fileID: 0}
-  everyNWaves: 3
+  everyNWaves: 5
   optionsCount: 3
 --- !u!114 &6813770304182493645
 MonoBehaviour:
@@ -20070,7 +20068,7 @@ MonoBehaviour:
   panel: {fileID: 0}
   grid: {fileID: 0}
   fog: {fileID: 0}
-  legendaryWaves: 0f0000001e000000
+  legendaryAfterZones: 0100000002000000
   optionsCount: 2
   cartographerRadiusTiles: 2
 --- !u!114 &6829792564838995626
@@ -21012,7 +21010,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   recipeList: {fileID: 11400000, guid: 3be4ddf80f43dda47aad86d2c2aed467, type: 2}
   enemyCountMultiplier: 1
-  maxWaves: 45
+  maxWaves: 30
+  wavesPerZone: 10
   autoStartOnPlacement: 1
   placementCooldown: 0.15
   nextWaveDelaySeconds: 10

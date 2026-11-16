@@ -52,9 +52,10 @@ public class WaveLightingController : MonoBehaviour
 
     private (Color, float) GetLightingForWave(int wave)
     {
-        if (wave <= 15)
+        int zone = WaveManager.GetZone(wave);
+        if (zone <= 1)
             return (dayColor, dayIntensity);
-        if (wave <= 30)
+        if (zone == 2)
             return (sunsetColor, sunsetIntensity);
         return (nightColor, nightIntensity);
     }

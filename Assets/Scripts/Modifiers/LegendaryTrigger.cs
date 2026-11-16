@@ -10,8 +10,8 @@ public class LegendaryTrigger : MonoBehaviour
     [SerializeField] private FogOfWarSystem fog;
 
     [Header("Settings")]
-    [Tooltip("Waves after which a legendary choice is offered (boss waves of zones 1 and 2).")]
-    [SerializeField] private List<int> legendaryWaves = new List<int> { 15, 30 };
+    [Tooltip("Zones whose boss wave is followed by a legendary choice (zones 1 and 2).")]
+    [SerializeField] private List<int> legendaryAfterZones = new List<int> { 1, 2 };
     [SerializeField, Min(1)] private int optionsCount = 2;
 
     [Header("Cartographer")]
@@ -85,7 +85,7 @@ public class LegendaryTrigger : MonoBehaviour
         OfferIfDue(subscribedWaveManager.GetCurrentWave());
     }
 
-    public bool IsLegendaryWave(int wave) => legendaryWaves.Contains(wave);
+    public bool IsLegendaryWave(int wave) => WaveManager.IsBossWave(wave) && legendaryAfterZones.Contains(WaveManager.GetZone(wave));
 
     public void OfferIfDue(int wave)
     {

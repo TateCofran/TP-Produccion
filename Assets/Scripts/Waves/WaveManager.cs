@@ -16,7 +16,30 @@ public class WaveManager : MonoBehaviour
     public float EnemyCountMultiplier => enemyCountMultiplier * (GameModifiersManager.Instance != null ? GameModifiersManager.Instance.enemyCountMultiplier : 1f);
 
     [Header("Settings")]
-    [SerializeField] private int maxWaves = 45;
+    [SerializeField] private int maxWaves = 30;
+    [Tooltip("Waves per zone. The last wave of each zone is the boss wave.")]
+    [SerializeField, Min(1)] private int wavesPerZone = DefaultWavesPerZone;
+
+    public const int DefaultWavesPerZone = 10;
+    public static int WavesPerZone => Instance != null ? Mathf.Max(1, Instance.wavesPerZone) : DefaultWavesPerZone;
+    public static int GetZone(int wave) => Mathf.Max(1, (Mathf.Max(1, wave) - 1) / WavesPerZone + 1);
+    public static bool IsBossWave(int wave) => wave > 0 && wave % WavesPerZone == 0;
+    public static int ZoneCount => Instance != null ? Mathf.Max(1, Mathf.CeilToInt(Instance.maxWaves / (float)WavesPerZone)) : 3;
+
+    public bool IsMiniBossWave(int wave)
+    {
+        var recipe = GetRecipe(wave);
+        if (recipe == null) return false;
+        foreach (var step in recipe.steps)
+            if (step.enemyType == EnemyType.MiniBoss || step.enemyType == EnemyType.MiniBoss2 || step.enemyType == EnemyType.MiniBoss3) return true;
+        return false;
+    }
+
+    public WaveRecipe GetRecipe(int wave)
+    {
+        if (recipeList == null || recipeList.waveRecipes == null) return null;
+        return recipeList.waveRecipes.Find(r => r.waveNumber == wave);
+    }
 
     [Header("Autostart")]
     [Tooltip("If enabled, placing a tile or turret while no wave is running starts the next wave.")]

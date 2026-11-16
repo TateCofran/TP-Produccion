@@ -96,7 +96,7 @@ public class ModifierPanelSelection : MonoBehaviour
         }
 
         var category = GameModifiersManager.CategoryForCurrentWorld();
-        var options = GameModifiersManager.Instance.GetRandomAvailable(category, extraPickOptions);
+        var options = GameModifiersManager.Instance.GetOfferOptions(category, extraPickOptions);
         if (options.Count == 0)
         {
             Debug.Log("[ModifierPanelSelection] No modifiers left for an extra pick");

@@ -14,7 +14,7 @@ public class BenchmarkScenario : MonoBehaviour
 
     [Header("Scenario")]
     [SerializeField] private string gameSceneName = "GameScene";
-    [SerializeField, Min(1)] private int wave = 41;
+    [SerializeField, Min(1)] private int wave = 27;
     [SerializeField, Min(1f)] private float speed = 3f;
     [SerializeField, Min(0)] private int extraTiles = 6;
     [SerializeField, Min(0)] private int turretCount = 12;
