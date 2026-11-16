@@ -66,7 +66,7 @@ public class Ability_HealOnAllyDeath : MonoBehaviour, IEnemyAbility
 
     private void HandleEnemyKilled(Enemy killed)
     {
-        if (!_active || killed == null || killed == _ctx.Enemy) return;
+        if (!_active || killed == null || killed == _ctx.Enemy || killed.ReachedCore) return;
         if (_ctx.Health == null || _ctx.Health.IsDead() || _ctx.Transform == null) return;
         if (_ctx.Effects != null && _ctx.Effects.IsHealBlocked) return;
 
