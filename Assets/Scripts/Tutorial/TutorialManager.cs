@@ -172,7 +172,8 @@ public class TutorialManager : MonoBehaviour
             new TutorialStep(
                 "Reward Zones",
                 "Golden squares inside the fog are reward zones.\n" +
-                "Place a tile over one to claim it: essences or an extra modifier.",
+                "Place a tile over one to claim it: a free copy, a bar surge or an extra modifier.\n" +
+                "Red squares are cursed: two rewards, but the next wave brings an elite pack.",
                 TutorialEventType.Manual,
                 allowTiles:false, allowTurrets:false, allowWave:false, allowWorld:false
             ),
@@ -200,7 +201,7 @@ public class TutorialManager : MonoBehaviour
 
             new TutorialStep(
                 "World Switch",
-                "You can switch between the Normal World and the Other World with the J key.\n",
+                "You can switch between the " + WorldNames.Mortal + " and the " + WorldNames.Shadow + " with the J key.\n",
                 TutorialEventType.Manual,
                 allowTiles:true, allowTurrets:true, allowWave:true, allowWorld:false
             ),
@@ -215,9 +216,10 @@ public class TutorialManager : MonoBehaviour
             new TutorialStep(
                 "Essences Per Kill",
                 "Every enemy you kill gives essences.\n" +
-                "In the Normal World you earn <color=#4FA3FF>blue</color> essences, " +
-                "in the Other World <color=#FF5A4F>red</color> essences.\n" +
-                "They are your XP: blue fills the Normal bar (tiles), red fills the Other World bar (turrets).",
+                "In the " + WorldNames.Mortal + " you earn <color=#4FA3FF>" + WorldNames.MortalEssence + "</color>, " +
+                "in the " + WorldNames.Shadow + " <color=#FF4D6D>" + WorldNames.ShadowEssence + "</color>.\n" +
+                "They also charge the build bar of the realm you are in.\n" +
+                "They are your XP: " + WorldNames.MortalEssence + " fills the " + WorldNames.Mortal + " bar (tiles), " + WorldNames.ShadowEssence + " fills the " + WorldNames.Shadow + " bar (turrets).",
                 TutorialEventType.Manual,
                 allowTiles:true, allowTurrets:true, allowWave:true, allowWorld:true
             ),
@@ -404,7 +406,7 @@ public class TutorialManager : MonoBehaviour
             if (descText != null)
                 descText.text =
                     "You survived the wave.\n\n" +
-                    "You earned <b>10 Normal World essences</b>.\n" +
+                    "You earned <b>10 " + WorldNames.MortalEssence + "</b>.\n" +
                     "Returning to the menu...";
 
             ProgressionStore.AddXp(ShiftingWorldMechanic.World.Normal, 10);

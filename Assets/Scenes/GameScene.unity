@@ -18766,7 +18766,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Other Essences
+  m_text: Shadow Essence
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -18888,7 +18888,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Other Essences
+  m_text: Shadow Essence
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19223,8 +19223,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   counterLabel: {fileID: 7843459497665175295}
   popupLabel: {fileID: 8018247227806509723}
-  normalName: Normal Essences
-  otherName: Other Essences
+  normalName: Mortal Essence
+  otherName: Shadow Essence
   normalCounterColor: {r: 1, g: 0.7372549, b: 0.28627452, a: 1}
   normalPopupColor: {r: 0, g: 0.010046482, b: 1, a: 1}
   otherCounterColor: {r: 1, g: 0.7372549, b: 0.28627452, a: 1}
@@ -20099,8 +20099,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   counterLabel: {fileID: 6147234325914257391}
   popupLabel: {fileID: 6056301650470113810}
-  normalName: Blue Essences
-  otherName: Red Essences
+  normalName: Mortal Essence
+  otherName: Shadow Essence
   normalCounterColor: {r: 0, g: 1, b: 1, a: 1}
   normalPopupColor: {r: 0, g: 1, b: 1, a: 1}
   otherCounterColor: {r: 1, g: 0, b: 0, a: 1}
@@ -21421,7 +21421,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Normal Essences
+  m_text: Mortal Essence
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -21657,7 +21657,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Normal Essences
+  m_text: Mortal Essence
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

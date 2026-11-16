@@ -210,7 +210,7 @@ public class LoadoutPanelUI : MonoBehaviour
             var tip = card.gameObject.AddComponent<TooltipArea>();
             tip.text = unlocked
                 ? (isTiles ? TileOptionButton.BuildTooltip(tile, null) : TurretOptionButton.BuildTooltip(turret, null))
-                : $"Locked. Unlocks at {(isTiles ? "Normal" : "Other World")} Lv {req}";
+                : $"Locked. Unlocks at {(isTiles ? WorldNames.Mortal : WorldNames.Shadow)} Lv {req}";
 
             if (!unlocked) continue;
             var button = card.gameObject.AddComponent<Button>();

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 567319d540df4105bcad7969dd90064d, type: 3}
+  m_Name: EffectPalette
+  m_EditorClassIdentifier: Assembly-CSharp::EffectPaletteSO
+  dps: {r: 1.00000, g: 0.47843, b: 0.10196, a: 1}
+  slow: {r: 0.24706, g: 0.81569, b: 1.00000, a: 1}
+  stun: {r: 0.90980, g: 0.94118, b: 1.00000, a: 1}
+  antiHeal: {r: 0.48235, g: 0.75294, b: 0.26275, a: 1}
+  exposure: {r: 0.65098, g: 0.41961, b: 1.00000, a: 1}
+  reward: {r: 1.00000, g: 0.82353, b: 0.24706, a: 1}
+  threat: {r: 0.89804, g: 0.21961, b: 0.23137, a: 1}
+  mortal: {r: 0.30980, g: 0.63922, b: 1.00000, a: 1}
+  shadow: {r: 1.00000, g: 0.30196, b: 0.42745, a: 1}

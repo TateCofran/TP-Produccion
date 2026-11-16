@@ -218,6 +218,8 @@ public class RewardZoneSystem : MonoBehaviour
 
         var zone = GetZone();
         Vector3 center = fog.IndexToWorld(chosen);
+        var palette = EffectPaletteSO.Current;
+        zone.SetColors(palette.reward, palette.threat);
         zone.Setup(chosen, center, fog.Footprint, fog.FogHeight + heightAboveFog, entry.type, entry.amount, GetIcon(entry.type), kind);
         if (kind == RewardZoneKind.Cursed) Log.Info(nameof(RewardZoneSystem), $"Cursed zone generated at {chosen}");
         zone.gameObject.SetActive(true);
@@ -506,7 +508,7 @@ public class RewardZoneSystem : MonoBehaviour
         if (blue) essences.AddBlueEssence(total);
         else essences.AddRedEssence(total);
 
-        ShowToast(blue ? $"+{total} Normal Essences" : $"+{total} Other World Essences");
+        ShowToast($"+{total} {WorldNames.Essence(blue)}");
     }
 
     private bool TryGrantTurretDupe()

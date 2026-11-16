@@ -15,7 +15,7 @@ public class BountyMarker : MonoBehaviour
     [SerializeField, Min(1)] private int essenceAmount = 30;
 
     [Header("Look")]
-    [SerializeField] private Color gold = new Color(1f, 0.8f, 0.2f, 1f);
+    private Color gold = Color.yellow;
     [SerializeField, Min(0f)] private float glow = 1.5f;
 
     private Enemy enemy;
@@ -33,6 +33,7 @@ public class BountyMarker : MonoBehaviour
 
     private void Awake()
     {
+        gold = EffectPaletteSO.Current.reward;
         enemy = GetComponent<Enemy>();
         health = GetComponent<EnemyHealth>();
         effects = GetComponent<EnemyEffects>();

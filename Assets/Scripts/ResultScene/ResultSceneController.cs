@@ -67,10 +67,10 @@ public class ResultSceneController : MonoBehaviour
         if (totalEnemiesKilledText) totalEnemiesKilledText.text = "Enemies Killed: " + gm.totalEnemiesKilled;
 
         if (blueEssencesText)
-            blueEssencesText.text = $"Normal Essences: {gm.totalBlueEssences}";
+            blueEssencesText.text = $"{WorldNames.MortalEssence}: {gm.totalBlueEssences}";
 
         if (redEssencesText)
-            redEssencesText.text = $"OW Essences: {gm.totalRedEssences}";
+            redEssencesText.text = $"{WorldNames.ShadowEssence}: {gm.totalRedEssences}";
     }
 
     private void WireButtons()

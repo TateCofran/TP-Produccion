@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModifierSO
   id: O13
   displayName: Essence Reaper
-  description: Gain 25% more Other World essences.
+  description: Gain 25% more Shadow Essence.
   icon: {fileID: 0}
   category: 1
   entries:

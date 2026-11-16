@@ -13,8 +13,7 @@ public class WavePreviewUI : MonoBehaviour
 
     [Header("Colors")]
     [SerializeField] private Color miniBossBorder = new Color(1f, 0.6f, 0.15f, 1f);
-    [SerializeField] private Color bossBorder = new Color(1f, 0.15f, 0.15f, 1f);
-    [SerializeField] private Color cursedBorder = new Color(0.9f, 0.22f, 0.23f, 1f);
+
 
     private readonly Dictionary<EnemyType, int> counts = new();
     private readonly List<EnemyType> order = new();
@@ -28,6 +27,7 @@ public class WavePreviewUI : MonoBehaviour
     public int ShownWave => shownWave;
     public bool IsVisible => root != null && root.gameObject.activeSelf;
     public IReadOnlyDictionary<EnemyType, int> Counts => counts;
+    public int VulnerableMarks { get; private set; }
 
     private void Start()
     {
@@ -114,6 +114,7 @@ public class WavePreviewUI : MonoBehaviour
         }
 
         for (int i = row.childCount - 1; i >= 0; i--) Destroy(row.GetChild(i).gameObject);
+        VulnerableMarks = 0;
         foreach (var type in order) BuildIcon(type, counts[type]);
         if (spawns != null && spawns.PendingCursedPackSize > 0)
             BuildIcon(spawns.PendingCursedPackType, spawns.PendingCursedPackSize, true);
@@ -140,7 +141,7 @@ public class WavePreviewUI : MonoBehaviour
         if (boss || miniBoss || cursed)
         {
             var frame = cell.gameObject.AddComponent<Outline>();
-            frame.effectColor = cursed ? cursedBorder : boss ? bossBorder : miniBossBorder;
+            frame.effectColor = cursed || boss ? EffectPaletteSO.Current.threat : miniBossBorder;
             frame.effectDistance = new Vector2(3f, 3f);
         }
 
@@ -157,13 +158,25 @@ public class WavePreviewUI : MonoBehaviour
             UiKit.Text(iconRect, "Letter", label, iconSize * 0.45f, TextAlignmentOptions.Center, Color.white);
         }
 
+        string vulnerableLine = string.Empty;
+        if (data != null && data.vulnerableIn != WorldAffinity.Neutral)
+        {
+            var dot = UiKit.Rect(cell, "VulnerableDot", new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
+            dot.sizeDelta = new Vector2(iconSize * 0.26f, iconSize * 0.26f);
+            dot.pivot = new Vector2(1f, 1f);
+            dot.anchoredPosition = new Vector2(-2f, -2f);
+            UiKit.Image(dot, EffectPaletteSO.Current.Realm(data.vulnerableIn));
+            vulnerableLine = $"\nVulnerable in: {WorldNames.For(data.vulnerableIn)}";
+            VulnerableMarks++;
+        }
+
         var countText = UiKit.Text(cell, "Count", "x" + count, 15f, TextAlignmentOptions.BottomRight, Color.white);
         countText.fontStyle = FontStyles.Bold;
 
         var tip = cell.gameObject.AddComponent<TooltipArea>();
         string name = data != null && !string.IsNullOrEmpty(data.enemyName) ? data.enemyName : n;
         string ability = data != null && !string.IsNullOrEmpty(data.abilityDescription) ? data.abilityDescription : "No special ability";
-        tip.text = cursed ? $"Cursed elite pack: {name} x{count}\n{ability}" : $"{name} x{count}\n{ability}";
+        tip.text = (cursed ? $"Cursed elite pack: {name} x{count}\n{ability}" : $"{name} x{count}\n{ability}") + vulnerableLine;
         bg.raycastTarget = true;
     }
 }

@@ -142,6 +142,7 @@ public class TurretGhostPreview : MonoBehaviour
         }
         LastSynergyText = sb.ToString();
         LastSynergyCells = cells.Count;
+        Color color = SynergyColor(rules[0]);
 
         if (synergyLabel == null)
         {
@@ -155,7 +156,7 @@ public class TurretGhostPreview : MonoBehaviour
             go.layer = ghostLayer;
         }
         synergyLabel.fontSize = synergyLabelSize;
-        synergyLabel.color = synergyColor;
+        synergyLabel.color = color;
         synergyLabel.text = "Synergy\n" + LastSynergyText;
         synergyLabel.transform.position = ghostPosition + Vector3.up * 2.2f;
         var c = cam ? cam : Camera.main;
@@ -172,8 +173,17 @@ public class TurretGhostPreview : MonoBehaviour
             m.SetPosition(1, p + new Vector3(-h, 0f, h));
             m.SetPosition(2, p + new Vector3(h, 0f, h));
             m.SetPosition(3, p + new Vector3(h, 0f, -h));
+            m.startColor = color;
+            m.endColor = color;
             m.enabled = true;
         }
+    }
+
+    public static Color SynergyColor(SynergyRule rule)
+    {
+        var palette = EffectPaletteSO.Current;
+        if (rule == null || rule.requiredEffect == TileEffectKind.Any) return palette.reward;
+        return palette.For(rule.requiredEffect);
     }
 
     private LineRenderer CreateMarker()

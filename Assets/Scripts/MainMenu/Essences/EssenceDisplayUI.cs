@@ -21,12 +21,12 @@ public class EssenceDisplayUI : MonoBehaviour
         if (isBluePanel)
         {
             if (blueEssenceText != null)
-                blueEssenceText.text = $"Blue Essences: {EssenceBank.TotalBlue}";
+                blueEssenceText.text = $"{WorldNames.MortalEssence}: {EssenceBank.TotalBlue}";
         }
         else
         {
             if (redEssenceText != null)
-                redEssenceText.text = $"Red Essences: {EssenceBank.TotalRed}";
+                redEssenceText.text = $"{WorldNames.ShadowEssence}: {EssenceBank.TotalRed}";
         }
     }
 }

@@ -99,8 +99,8 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
 
         string affinity = so.affinity switch
         {
-            WorldAffinity.Normal => $"Stronger in Normal (+{so.affinityBonus * 100f:0}%)",
-            WorldAffinity.Other => $"Stronger in Other World (+{so.affinityBonus * 100f:0}%)",
+            WorldAffinity.Normal => $"Stronger in {WorldNames.Mortal} (+{so.affinityBonus * 100f:0}%)",
+            WorldAffinity.Other => $"Stronger in {WorldNames.Shadow} (+{so.affinityBonus * 100f:0}%)",
             _ => "Neutral"
         };
 

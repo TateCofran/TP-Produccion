@@ -38,7 +38,7 @@ public class ProgressionPanelUI : MonoBehaviour
         Color color = normal ? UiKit.NormalColor : UiKit.OtherColor;
         var col = UiKit.Rect(root, normal ? "NormalColumn" : "OtherColumn", min, max, Vector2.zero, Vector2.zero);
 
-        var header = UiKit.Text(col, "Header", normal ? "Normal (tiles)" : "Other World (turrets)", 28f, TextAlignmentOptions.Top, color);
+        var header = UiKit.Text(col, "Header", normal ? $"{WorldNames.Mortal} (tiles)" : $"{WorldNames.Shadow} (turrets)", 28f, TextAlignmentOptions.Top, color);
         header.rectTransform.offsetMax = Vector2.zero;
 
         int xp = ProgressionStore.GetXp(mode);

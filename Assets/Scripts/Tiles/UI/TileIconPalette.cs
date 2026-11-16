@@ -28,12 +28,7 @@ public class TileIconPalette : ScriptableObject
 
     public Color GetPathColor(TileLayout.PathModifiers mods)
     {
-        if (mods.exposure) return pathExposure;
-        if (mods.antiHeal) return pathAntiHeal;
-        if (mods.stun > 0f) return pathStun;
-        if (mods.slow > 0f) return pathSlow;
-        if (mods.dps > 0f) return pathDamage;
-        return pathBasic;
+        return EffectPaletteSO.Current.For(mods, pathBasic);
     }
 
     public Color GetGhostTint(bool isPath, TileLayout.PathModifiers mods)

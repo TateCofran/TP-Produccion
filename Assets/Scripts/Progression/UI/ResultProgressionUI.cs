@@ -50,8 +50,8 @@ public class ResultProgressionUI : MonoBehaviour
         root = UiKit.Rect(canvasGo.transform, "ProgressionResult", anchorMin, anchorMax, Vector2.zero, Vector2.zero);
         UiKit.Image(root, new Color(0f, 0f, 0f, 0.8f));
 
-        var normal = BuildBar(new Vector2(0.02f, 0.62f), new Vector2(0.49f, 0.98f), "Normal", UiKit.NormalColor, out var normalFill, out var normalText);
-        var other = BuildBar(new Vector2(0.51f, 0.62f), new Vector2(0.98f, 0.98f), "Other World", UiKit.OtherColor, out var otherFill, out var otherText);
+        var normal = BuildBar(new Vector2(0.02f, 0.62f), new Vector2(0.49f, 0.98f), WorldNames.Mortal, UiKit.NormalColor, out var normalFill, out var normalText);
+        var other = BuildBar(new Vector2(0.51f, 0.62f), new Vector2(0.98f, 0.98f), WorldNames.Shadow, UiKit.OtherColor, out var otherFill, out var otherText);
 
         StartCoroutine(Animate(result, normal, normalFill, normalText, other, otherFill, otherText));
     }
@@ -78,8 +78,8 @@ public class ResultProgressionUI : MonoBehaviour
             float k = Mathf.Clamp01(t / fillDuration);
             float eased = 1f - (1f - k) * (1f - k);
 
-            lastNormalLevel = Step(result.normalXpBefore, result.normalXpAfter, eased, result.blueGained, "Normal", normal, normalFill, normalText, lastNormalLevel);
-            lastOtherLevel = Step(result.otherXpBefore, result.otherXpAfter, eased, result.redGained, "Other World", other, otherFill, otherText, lastOtherLevel);
+            lastNormalLevel = Step(result.normalXpBefore, result.normalXpAfter, eased, result.blueGained, WorldNames.Mortal, normal, normalFill, normalText, lastNormalLevel);
+            lastOtherLevel = Step(result.otherXpBefore, result.otherXpAfter, eased, result.redGained, WorldNames.Shadow, other, otherFill, otherText, lastOtherLevel);
 
             if (k >= 1f) break;
             yield return null;

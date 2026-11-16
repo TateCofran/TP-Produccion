@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModifierSO
   id: N13
   displayName: Essence Road
-  description: Gain 25% more Normal essences.
+  description: Gain 25% more Mortal Essence.
   icon: {fileID: 0}
   category: 0
   entries:

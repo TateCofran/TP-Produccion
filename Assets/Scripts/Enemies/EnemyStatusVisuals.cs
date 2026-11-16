@@ -7,16 +7,13 @@ public class EnemyStatusVisuals : MonoBehaviour
     private static Material particleMaterial;
 
     [Header("Slow")]
-    [SerializeField] private Color slowColor = new Color(0.2f, 0.4f, 1f, 1f);
     [SerializeField, Range(0f, 1f)] private float maxSlowTint = 0.9f;
 
     [Header("Stun")]
-    [SerializeField] private Color stunColor = new Color(1f, 0.95f, 0.4f, 1f);
     [SerializeField] private float stunHeight = 2.1f;
 
     [Header("Exposed")]
-    [SerializeField] private Color normalWorldColor = new Color(0.35f, 0.65f, 1f, 0.9f);
-    [SerializeField] private Color otherWorldColor = new Color(1f, 0.35f, 0.3f, 0.9f);
+    [SerializeField, Range(0f, 1f)] private float exposedAlpha = 0.9f;
     [SerializeField, Min(0.1f)] private float exposedRadius = 0.9f;
     [SerializeField] private float exposedHeight = 0.6f;
 
@@ -38,8 +35,20 @@ public class EnemyStatusVisuals : MonoBehaviour
     public bool ExposedShown => exposedShown;
     public float AnimatorSpeed => animator != null ? animator.speed : -1f;
 
+    private Color slowColor;
+    private Color stunColor;
+    private Color normalWorldColor;
+    private Color otherWorldColor;
+
     private void Awake()
     {
+        var palette = EffectPaletteSO.Current;
+        slowColor = palette.slow;
+        stunColor = palette.stun;
+        normalWorldColor = palette.mortal;
+        normalWorldColor.a = exposedAlpha;
+        otherWorldColor = palette.shadow;
+        otherWorldColor.a = exposedAlpha;
         effects = GetComponent<EnemyEffects>();
         bounty = GetComponent<BountyMarker>();
         animator = GetComponentInChildren<Animator>(true);

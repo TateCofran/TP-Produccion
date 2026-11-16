@@ -9,8 +9,8 @@ public class EssencePopupUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI popupLabel;
 
     [Header("Text")]
-    [SerializeField] private string normalName = "Normal Essences";
-    [SerializeField] private string otherName = "Other Essences";
+    [SerializeField] private string normalName = WorldNames.MortalEssence;
+    [SerializeField] private string otherName = WorldNames.ShadowEssence;
 
     [Header("Colors")]
     [SerializeField] private Color normalCounterColor = new Color(255,188,73);

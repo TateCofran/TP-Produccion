@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModifierSO
   id: N15
   displayName: Shift Charge
-  description: Switching to the Normal world charges the tile bar by 15.
+  description: Switching to the Mortal Realm charges the tile bar by 15.
   icon: {fileID: 0}
   category: 0
   entries:

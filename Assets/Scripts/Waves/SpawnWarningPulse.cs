@@ -102,7 +102,8 @@ public class SpawnWarningPulse : MonoBehaviour
     {
         duration = Mathf.Max(0.1f, seconds);
         started = Time.time;
-        Color color = big ? new Color(1f, 0.2f, 0.15f, 1f) : new Color(0.75f, 0.55f, 1f, 1f);
+        Color threat = EffectPaletteSO.Current.threat;
+        Color color = big ? threat : Color.Lerp(threat, Color.white, 0.35f);
         float scale = big ? 1.8f : 1f;
         peakIntensity = big ? 10f : 6f;
         transform.localScale = Vector3.one * scale;

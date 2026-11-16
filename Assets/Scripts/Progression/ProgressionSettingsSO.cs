@@ -17,6 +17,10 @@ public class ProgressionSettingsSO : ScriptableObject
     [Header("Collapse")]
     public CollapseTableSO collapseTable;
 
+    [Header("UI")]
+    [Tooltip("Shared effect and realm colors, read from code through EffectPaletteSO.Current.")]
+    public EffectPaletteSO effectPalette;
+
     [Header("Loadout")]
     [Min(1)] public int minPerColumn = 3;
     [Min(1)] public int maxPerColumn = 5;

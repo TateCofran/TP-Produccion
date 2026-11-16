@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModifierSO
   id: N11
   displayName: Fog Harvest
-  description: Each revealed fog tile grants 1 Normal essence.
+  description: Each revealed fog tile grants 1 Mortal Essence.
   icon: {fileID: 0}
   category: 0
   entries:

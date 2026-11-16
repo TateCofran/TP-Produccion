@@ -7,8 +7,8 @@ using UnityEngine.UI;
 public static class UiKit
 {
     public static readonly Color Gold = new Color(1f, 0.78f, 0.2f, 1f);
-    public static readonly Color NormalColor = new Color(0.35f, 0.65f, 1f, 1f);
-    public static readonly Color OtherColor = new Color(1f, 0.35f, 0.3f, 1f);
+    public static Color NormalColor => EffectPaletteSO.Current.mortal;
+    public static Color OtherColor => EffectPaletteSO.Current.shadow;
     public static readonly Color PanelColor = new Color(0.06f, 0.06f, 0.1f, 0.92f);
     public static readonly Color CardColor = new Color(0.16f, 0.16f, 0.24f, 1f);
 
