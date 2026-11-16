@@ -31,6 +31,13 @@ public class RewardZoneSystem : MonoBehaviour
     [Tooltip("Height of the border above the fog tiles.")]
     [SerializeField] private float heightAboveFog = 0.15f;
 
+    [Header("Cursed Zones")]
+    [Tooltip("One of every N generated zones is cursed.")]
+    [SerializeField, Min(1)] private int cursedEveryNZones = 3;
+    [SerializeField, Min(1)] private int cursedRewardCount = 2;
+    [SerializeField, Min(1)] private int cursedPackSize = 6;
+    [SerializeField] private SpawnManager spawnManager;
+
     [Header("Visibility")]
     [SerializeField, Range(0f, 1f)] private float visibleZoomThreshold = 0.6f;
 
@@ -75,6 +82,7 @@ public class RewardZoneSystem : MonoBehaviour
     private WorldSwitchPoints essences;
     private Coroutine toastRoutine;
     private float currentZoom;
+    private int zonesGenerated;
 
     public IReadOnlyList<RewardZone> ActiveZones => activeZones;
 
@@ -205,9 +213,13 @@ public class RewardZoneSystem : MonoBehaviour
         var entry = rewardTable.PickRandom();
         if (entry == null) return false;
 
+        zonesGenerated++;
+        var kind = cursedEveryNZones > 0 && zonesGenerated % cursedEveryNZones == 0 ? RewardZoneKind.Cursed : RewardZoneKind.Normal;
+
         var zone = GetZone();
         Vector3 center = fog.IndexToWorld(chosen);
-        zone.Setup(chosen, center, fog.Footprint, fog.FogHeight + heightAboveFog, entry.type, entry.amount, GetIcon(entry.type));
+        zone.Setup(chosen, center, fog.Footprint, fog.FogHeight + heightAboveFog, entry.type, entry.amount, GetIcon(entry.type), kind);
+        if (kind == RewardZoneKind.Cursed) Log.Info(nameof(RewardZoneSystem), $"Cursed zone generated at {chosen}");
         zone.gameObject.SetActive(true);
         activeZones.Add(zone);
         RefreshVisibility();
@@ -287,11 +299,28 @@ public class RewardZoneSystem : MonoBehaviour
         {
             activeZones.Remove(zone);
             PlayClaimFeedback(zone.transform.position, zone.Reward);
-            Grant(zone.Reward, zone.Amount);
+            if (zone.IsCursed) ClaimCursed(zone);
+            else Grant(zone.Reward, zone.Amount);
             TutorialEventHub.RaiseRewardClaimed();
             zone.gameObject.SetActive(false);
             pool.Enqueue(zone);
         }
+    }
+
+    private void ClaimCursed(RewardZone zone)
+    {
+        Grant(zone.Reward, zone.Amount);
+        for (int i = 1; i < cursedRewardCount && rewardTable != null; i++)
+        {
+            var extra = rewardTable.PickRandom();
+            if (extra != null) Grant(extra.type, extra.amount);
+        }
+
+        if (spawnManager == null) spawnManager = FindFirstObjectByType<SpawnManager>();
+        if (spawnManager != null) spawnManager.QueueCursedPack(zone.transform.position, cursedPackSize);
+        else Debug.LogWarning("[RewardZoneSystem] SpawnManager not found. Cursed pack not queued");
+
+        ShowToast("Cursed zone claimed: elite pack incoming");
     }
 
     private void PlayClaimFeedback(Vector3 position, RewardType type)
@@ -373,7 +402,83 @@ public class RewardZoneSystem : MonoBehaviour
             case RewardType.ExtraModifierPick:
                 GrantExtraPick();
                 break;
+            case RewardType.FreeCopy:
+                if (!TryGrantFreeCopy(Mathf.Max(1, amount) + ExtraCopies())) GrantBarSurge();
+                break;
+            case RewardType.BarSurge:
+                GrantBarSurge();
+                break;
         }
+    }
+
+    private static int ExtraCopies()
+    {
+        float bonus = GameModifiersManager.Stat(ModifierStat.RewardZoneBonus);
+        return bonus > 0f ? Mathf.CeilToInt(bonus) : 0;
+    }
+
+    private bool TryGrantFreeCopy(int copies)
+    {
+        var turretDupes = FindFirstObjectByType<TurretDupeSystem>();
+        var tileDupes = FindFirstObjectByType<TileDupeSystem>();
+
+        var turretTypes = new List<TurretDataSO>();
+        if (turretDupes != null)
+        {
+            foreach (var turret in FindObjectsByType<Turret>(FindObjectsSortMode.None))
+            {
+                if (turret == null || !turret.IsPlaced) continue;
+                var holder = turret.GetComponent<TurretDataHolder>();
+                if (holder != null && holder.turretDataSO != null && !turretTypes.Contains(holder.turretDataSO) && RunLoadout.ContainsTurret(holder.turretDataSO))
+                    turretTypes.Add(holder.turretDataSO);
+            }
+        }
+
+        var layouts = new List<TileLayout>();
+        if (tileDupes != null && grid != null)
+        {
+            for (int i = 0; i < grid.PlacedTileCount; i++)
+            {
+                var layout = grid.GetPlacedTile(i).layout;
+                if (layout == null || layout == grid.InitialLayout || layouts.Contains(layout) || !InLoadout(layout) || !TileDupeSystem.IsLevelable(layout)) continue;
+                layouts.Add(layout);
+            }
+        }
+
+        int options = turretTypes.Count + layouts.Count;
+        if (options == 0) return false;
+
+        int pick = Random.Range(0, options);
+        string name;
+        if (pick < turretTypes.Count)
+        {
+            var chosen = turretTypes[pick];
+            for (int i = 0; i < copies; i++) turretDupes.AddDupe(chosen);
+            name = string.IsNullOrEmpty(chosen.displayName) ? chosen.name : chosen.displayName;
+        }
+        else
+        {
+            var chosen = layouts[pick - turretTypes.Count];
+            for (int i = 0; i < copies; i++) tileDupes.AddDupe(chosen);
+            name = chosen.name;
+        }
+
+        ShowToast(copies > 1 ? $"Free copy x{copies}: {name}" : $"Free copy: {name}");
+        return true;
+    }
+
+    private void GrantBarSurge()
+    {
+        var mechanic = FindFirstObjectByType<ShiftingWorldMechanic>();
+        if (mechanic == null)
+        {
+            Debug.LogWarning("[RewardZoneSystem] ShiftingWorldMechanic not found. Bar surge lost");
+            return;
+        }
+
+        mechanic.AddCharge(ShiftingWorldMechanic.World.Normal, ShiftingWorldMechanic.FullBar);
+        mechanic.AddCharge(ShiftingWorldMechanic.World.Other, ShiftingWorldMechanic.FullBar);
+        ShowToast("Bar surge: both bars filled");
     }
 
     private static float GetRewardBonus()

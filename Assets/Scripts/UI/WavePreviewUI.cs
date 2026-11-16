@@ -14,6 +14,7 @@ public class WavePreviewUI : MonoBehaviour
     [Header("Colors")]
     [SerializeField] private Color miniBossBorder = new Color(1f, 0.6f, 0.15f, 1f);
     [SerializeField] private Color bossBorder = new Color(1f, 0.15f, 0.15f, 1f);
+    [SerializeField] private Color cursedBorder = new Color(0.9f, 0.22f, 0.23f, 1f);
 
     private readonly Dictionary<EnemyType, int> counts = new();
     private readonly List<EnemyType> order = new();
@@ -38,6 +39,7 @@ public class WavePreviewUI : MonoBehaviour
             waves.OnWaveEnded += Refresh;
             waves.OnWaveNumberChanged += HandleWaveNumber;
         }
+        if (spawns != null) spawns.OnCursedPackChanged += Refresh;
         Build();
         Refresh();
     }
@@ -50,6 +52,7 @@ public class WavePreviewUI : MonoBehaviour
             waves.OnWaveEnded -= Refresh;
             waves.OnWaveNumberChanged -= HandleWaveNumber;
         }
+        if (spawns != null) spawns.OnCursedPackChanged -= Refresh;
     }
 
     private void HandleWaveStarted(int wave, int enemies) => Refresh();
@@ -112,6 +115,8 @@ public class WavePreviewUI : MonoBehaviour
 
         for (int i = row.childCount - 1; i >= 0; i--) Destroy(row.GetChild(i).gameObject);
         foreach (var type in order) BuildIcon(type, counts[type]);
+        if (spawns != null && spawns.PendingCursedPackSize > 0)
+            BuildIcon(spawns.PendingCursedPackType, spawns.PendingCursedPackSize, true);
 
         title.text = $"Next wave {next}";
         shownWave = next;
@@ -120,6 +125,11 @@ public class WavePreviewUI : MonoBehaviour
 
     private void BuildIcon(EnemyType type, int count)
     {
+        BuildIcon(type, count, false);
+    }
+
+    private void BuildIcon(EnemyType type, int count, bool cursed)
+    {
         var data = spawns != null ? spawns.GetData(type) : null;
         var cell = UiKit.Sized(row, "Enemy_" + type, new Vector2(iconSize, iconSize));
         var bg = UiKit.Image(cell, new Color(0f, 0f, 0f, 0.55f), true);
@@ -127,10 +137,10 @@ public class WavePreviewUI : MonoBehaviour
         string n = type.ToString();
         bool boss = n.StartsWith("Boss");
         bool miniBoss = n.StartsWith("MiniBoss");
-        if (boss || miniBoss)
+        if (boss || miniBoss || cursed)
         {
             var frame = cell.gameObject.AddComponent<Outline>();
-            frame.effectColor = boss ? bossBorder : miniBossBorder;
+            frame.effectColor = cursed ? cursedBorder : boss ? bossBorder : miniBossBorder;
             frame.effectDistance = new Vector2(3f, 3f);
         }
 
@@ -153,7 +163,7 @@ public class WavePreviewUI : MonoBehaviour
         var tip = cell.gameObject.AddComponent<TooltipArea>();
         string name = data != null && !string.IsNullOrEmpty(data.enemyName) ? data.enemyName : n;
         string ability = data != null && !string.IsNullOrEmpty(data.abilityDescription) ? data.abilityDescription : "No special ability";
-        tip.text = $"{name} x{count}\n{ability}";
+        tip.text = cursed ? $"Cursed elite pack: {name} x{count}\n{ability}" : $"{name} x{count}\n{ability}";
         bg.raycastTarget = true;
     }
 }

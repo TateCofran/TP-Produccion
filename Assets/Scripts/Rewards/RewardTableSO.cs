@@ -14,11 +14,9 @@ public class RewardTableSO : ScriptableObject
 {
     public List<RewardEntry> entries = new List<RewardEntry>
     {
-        new RewardEntry { type = RewardType.BlueEssence, amount = 25, weight = 3f },
-        new RewardEntry { type = RewardType.RedEssence, amount = 25, weight = 3f },
-        new RewardEntry { type = RewardType.FreeTurretDupe, amount = 1, weight = 2f },
-        new RewardEntry { type = RewardType.FreeTileDupe, amount = 1, weight = 2f },
-        new RewardEntry { type = RewardType.ExtraModifierPick, amount = 1, weight = 1f }
+        new RewardEntry { type = RewardType.FreeCopy, amount = 1, weight = 50f },
+        new RewardEntry { type = RewardType.BarSurge, amount = 100, weight = 30f },
+        new RewardEntry { type = RewardType.ExtraModifierPick, amount = 1, weight = 20f }
     };
 
     public RewardEntry PickRandom()

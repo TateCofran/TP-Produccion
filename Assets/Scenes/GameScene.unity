@@ -18570,6 +18570,7 @@ GameObject:
   - component: {fileID: 8062826103334039026}
   - component: {fileID: 8527365715171085053}
   - component: {fileID: 8527365715171085055}
+  - component: {fileID: 114169310696324946}
   m_Layer: 0
   m_Name: ShiftWorldManager
   m_TagString: Untagged
@@ -23178,3 +23179,19 @@ SceneRoots:
   - {fileID: 2048374534}
   - {fileID: 41648271}
   - {fileID: 908732469}
+--- !u!114 &114169310696324946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5839791558648149287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55e0e607d1b041259a9f9703321bd998, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  essences: {fileID: 0}
+  mechanic: {fileID: 0}
+  chargePerEssence: 0.4
+  maxBankedCharge: 100

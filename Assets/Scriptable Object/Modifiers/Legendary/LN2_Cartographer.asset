@@ -15,7 +15,7 @@ MonoBehaviour:
   id: LN2
   displayName: Cartographer
   description: Fog is revealed 2 tiles around the whole path. Reward zones are always
-    visible and their rewards are doubled.
+    visible and Free copy rewards give 1 extra copy.
   icon: {fileID: 0}
   category: 3
   entries:

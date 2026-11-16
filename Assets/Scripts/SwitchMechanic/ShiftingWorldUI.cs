@@ -929,6 +929,32 @@ public class ShiftingWorldUI : MonoBehaviour
         }
     }
 
+    [Header("Lanes (MD15)")]
+    [SerializeField] private TMP_Text lanesLabel;
+
+    public void SetLanes(int lanes, float bonus)
+    {
+        if (lanesLabel == null) lanesLabel = CreateLanesLabel();
+        if (lanesLabel == null) return;
+        bool show = lanes > 1;
+        lanesLabel.gameObject.SetActive(show);
+        if (show) lanesLabel.text = $"Lanes: {lanes} (+{bonus * 100f:0}% build speed)";
+    }
+
+    private TMP_Text CreateLanesLabel()
+    {
+        var anchor = normalWorldFill != null ? normalWorldFill.rectTransform.parent as RectTransform : null;
+        if (anchor == null) return null;
+        var rt = UiKit.Rect(anchor, "LanesLabel", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, -30f), new Vector2(0f, -4f));
+        var text = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        text.fontSize = 18f;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        return text;
+    }
+
     public void SetWorldProgress(float normal01, float other01)
     {
         if (normalWorldFill)

@@ -92,6 +92,86 @@ public class SpawnManager : MonoBehaviour
             StopCoroutine(runningWaveCo);
 
         runningWaveCo = StartCoroutine(SpawnRoutine(recipe));
+
+        if (pendingCursedPack > 0)
+        {
+            int size = pendingCursedPack;
+            Vector3 near = pendingCursedPoint;
+            pendingCursedPack = 0;
+            if (cursedPackCo != null) StopCoroutine(cursedPackCo);
+            cursedPackCo = StartCoroutine(CursedPackRoutine(waveNumber, size, near));
+        }
+    }
+
+    [Header("Cursed Pack")]
+    [SerializeField, Min(0f)] private float cursedPackInterval = 0.5f;
+    [SerializeField, Min(0f)] private float cursedPackDelay = 2f;
+
+    private int pendingCursedPack;
+    private Vector3 pendingCursedPoint;
+    private Coroutine cursedPackCo;
+
+    public int PendingCursedPackSize => pendingCursedPack;
+    public EnemyType PendingCursedPackType => MinionForWave(waveManager != null ? waveManager.GetCurrentWave() + 1 : 1);
+
+    public static EnemyType MinionForWave(int wave)
+    {
+        int zone = WaveManager.GetZone(wave);
+        return zone >= 3 ? EnemyType.Minion3 : zone == 2 ? EnemyType.Minion2 : EnemyType.Minion;
+    }
+
+    public void QueueCursedPack(Vector3 nearPoint, int size)
+    {
+        if (size <= 0) return;
+        pendingCursedPack += size;
+        pendingCursedPoint = nearPoint;
+        Log.Info(nameof(SpawnManager), $"Cursed pack of {pendingCursedPack} queued for the next wave");
+        OnCursedPackChanged?.Invoke();
+    }
+
+    public event System.Action OnCursedPackChanged;
+
+    private IEnumerator CursedPackRoutine(int wave, int size, Vector3 near)
+    {
+        if (!enemyPool || !grid || waveManager == null) yield break;
+        waveManager.RegisterExtraEnemies(size);
+        OnCursedPackChanged?.Invoke();
+
+        if (cursedPackDelay > 0f) yield return new WaitForSeconds(cursedPackDelay);
+
+        EnemyType type = MinionForWave(wave);
+        Vector3 exit = NearestSpawnPoint(near);
+        if (warningLeadSeconds > 0f && exit != Vector3.zero)
+        {
+            SpawnWarningPulse.Show(exit, true, warningLeadSeconds);
+            yield return new WaitForSeconds(warningLeadSeconds);
+        }
+
+        bool zoneOne = WaveManager.GetZone(wave) <= 1;
+        for (int i = 0; i < size; i++)
+        {
+            EliteAffix affix = zoneOne || eliteRules == null ? EliteAffix.Hasted : eliteRules.PickAffix();
+            spawningForWave = true;
+            SpawnOne(type, exit, affix);
+            spawningForWave = false;
+            if (cursedPackInterval > 0f) yield return new WaitForSeconds(cursedPackInterval);
+            else yield return null;
+        }
+        cursedPackCo = null;
+    }
+
+    private Vector3 NearestSpawnPoint(Vector3 near)
+    {
+        var points = grid.GetSpawnPoints();
+        if (points == null || points.Count == 0) return Vector3.zero;
+        Vector3 best = points[0];
+        float bestDist = float.MaxValue;
+        foreach (var p in points)
+        {
+            float d = (new Vector2(p.x, p.z) - new Vector2(near.x, near.z)).sqrMagnitude;
+            if (d < bestDist) { bestDist = d; best = p; }
+        }
+        return best;
     }
 
     private void HandleWaveEnded()
@@ -100,6 +180,11 @@ public class SpawnManager : MonoBehaviour
         {
             StopCoroutine(runningWaveCo);
             runningWaveCo = null;
+        }
+        if (cursedPackCo != null)
+        {
+            StopCoroutine(cursedPackCo);
+            cursedPackCo = null;
         }
     }
 
@@ -195,6 +280,11 @@ public class SpawnManager : MonoBehaviour
 
     private void SpawnOne(EnemyType type)
     {
+        SpawnOne(type, Vector3.zero, null);
+    }
+
+    private void SpawnOne(EnemyType type, Vector3 exitOverride, EliteAffix? forcedAffix)
+    {
         EnemyData data = GetDataFromType(type);
 
         if (data != null && !shownTypes.Contains(type))
@@ -204,7 +294,7 @@ public class SpawnManager : MonoBehaviour
         }
 
         bool useFarthest = farthestSpawnTypes != null && farthestSpawnTypes.Contains(type);
-        Vector3 exit = useFarthest ? grid.GetFarthestSpawnPoint() : grid.GetNextSpawnRoundRobin();
+        Vector3 exit = exitOverride != Vector3.zero ? exitOverride : useFarthest ? grid.GetFarthestSpawnPoint() : grid.GetNextSpawnRoundRobin();
         if (exit == Vector3.zero)
         {
             var all = grid.GetSpawnPoints();
@@ -255,7 +345,16 @@ public class SpawnManager : MonoBehaviour
         }
 
         enemy.Init(route);
-        TryMakeElite(enemy, type);
+        if (forcedAffix.HasValue) MakeElite(enemy, forcedAffix.Value);
+        else TryMakeElite(enemy, type);
+    }
+
+    private static void MakeElite(Enemy enemy, EliteAffix affix)
+    {
+        if (enemy == null) return;
+        var elite = enemy.GetComponent<EliteController>();
+        if (elite == null) elite = enemy.gameObject.AddComponent<EliteController>();
+        elite.Apply(affix);
     }
 
     [Header("Elites")]

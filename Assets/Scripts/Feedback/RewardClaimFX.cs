@@ -11,6 +11,8 @@ public static class RewardClaimFX
             case RewardType.FreeTurretDupe: return new Color(1f, 0.6f, 0.15f, 1f);
             case RewardType.FreeTileDupe: return new Color(0.4f, 0.95f, 0.45f, 1f);
             case RewardType.ExtraModifierPick: return new Color(0.85f, 0.5f, 1f, 1f);
+            case RewardType.FreeCopy: return new Color(0.4f, 0.95f, 0.45f, 1f);
+            case RewardType.BarSurge: return new Color(1f, 0.82f, 0.25f, 1f);
             default: return Color.white;
         }
     }
@@ -24,6 +26,8 @@ public static class RewardClaimFX
             case RewardType.FreeTurretDupe: return 1.15f;
             case RewardType.FreeTileDupe: return 1.3f;
             case RewardType.ExtraModifierPick: return 1.5f;
+            case RewardType.FreeCopy: return 1.3f;
+            case RewardType.BarSurge: return 1.2f;
             default: return 1f;
         }
     }

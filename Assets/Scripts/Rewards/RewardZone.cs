@@ -7,6 +7,7 @@ public class RewardZone : MonoBehaviour
     [SerializeField] private LineRenderer border;
     [SerializeField] private Material borderMaterial;
     [SerializeField] private Color borderColor = new Color(1f, 0.85f, 0.1f, 1f);
+    [SerializeField] private Color cursedBorderColor = new Color(0.9f, 0.22f, 0.23f, 1f);
     [SerializeField, Min(0.01f)] private float borderWidth = 0.15f;
     [SerializeField, Min(0f)] private float borderInset = 0.1f;
 
@@ -41,6 +42,17 @@ public class RewardZone : MonoBehaviour
     public int Amount { get; private set; }
     public Vector2Int GridIndex { get; private set; }
     public bool IsVisible { get; private set; }
+    public RewardZoneKind Kind { get; private set; }
+    public bool IsCursed => Kind == RewardZoneKind.Cursed;
+
+    private Color CurrentBorderColor => IsCursed ? cursedBorderColor : borderColor;
+    private Color CurrentHighlightColor => IsCursed ? Color.Lerp(cursedBorderColor, Color.white, 0.35f) : highlightColor;
+
+    public void SetColors(Color normal, Color cursed)
+    {
+        borderColor = normal;
+        cursedBorderColor = cursed;
+    }
 
     private void Awake()
     {
@@ -52,7 +64,7 @@ public class RewardZone : MonoBehaviour
         if (!IsVisible || !pulse || border == null) return;
 
         float t = highlighted ? 1f : (Mathf.Sin(Time.unscaledTime * pulseSpeed) + 1f) * 0.5f;
-        var c = highlighted ? highlightColor : borderColor;
+        var c = highlighted ? CurrentHighlightColor : CurrentBorderColor;
         c.a = Mathf.Lerp(pulseMinAlpha, 1f, t);
         border.startColor = c;
         border.endColor = c;
@@ -60,7 +72,13 @@ public class RewardZone : MonoBehaviour
 
     public void Setup(Vector2Int gridIndex, Vector3 center, float size, float height, RewardType reward, int amount, Sprite iconSprite)
     {
+        Setup(gridIndex, center, size, height, reward, amount, iconSprite, RewardZoneKind.Normal);
+    }
+
+    public void Setup(Vector2Int gridIndex, Vector3 center, float size, float height, RewardType reward, int amount, Sprite iconSprite, RewardZoneKind kind)
+    {
         EnsureBorder();
+        Kind = kind;
 
         GridIndex = gridIndex;
         Reward = reward;
@@ -79,8 +97,8 @@ public class RewardZone : MonoBehaviour
         border.SetPosition(3, new Vector3(half, 0f, -half));
         border.startWidth = borderWidth;
         border.endWidth = borderWidth;
-        border.startColor = borderColor;
-        border.endColor = borderColor;
+        border.startColor = CurrentBorderColor;
+        border.endColor = CurrentBorderColor;
 
         if (icon != null)
         {
@@ -100,8 +118,8 @@ public class RewardZone : MonoBehaviour
         border.endWidth = width;
         if (!highlighted)
         {
-            border.startColor = borderColor;
-            border.endColor = borderColor;
+            border.startColor = CurrentBorderColor;
+            border.endColor = CurrentBorderColor;
         }
     }
 

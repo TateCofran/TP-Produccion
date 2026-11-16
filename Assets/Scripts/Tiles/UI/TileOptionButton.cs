@@ -143,7 +143,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (sb.Length == 0) sb.Append("Basic path\n");
         if (layout.activeIn != WorldAffinity.Neutral)
             sb.Append($"Only in {(layout.activeIn == WorldAffinity.Normal ? "Normal" : "Other")} World (x{layout.lockedStrengthMultiplier:0.#})\n");
-        if (layout.ExtraLanes > 0) sb.Append($"+{layout.ExtraLanes} enemy lane{(layout.ExtraLanes > 1 ? "s" : "")}\n");
+        if (layout.ExtraLanes > 0) sb.Append($"+{layout.ExtraLanes} enemy lane{(layout.ExtraLanes > 1 ? "s" : "")}, +{layout.ExtraLanes * ShiftingWorldMechanic.LaneBonusPerLane * 100f:0}% build speed\n");
         if (layout.IsDeadEnd) sb.Append($"Closes this lane, +{layout.onPlaceEssenceReward} essences\n");
         if (data != null && TileDupeSystem.IsLevelable(layout)) sb.Append($"Lv {data.currentLevel} ({data.currentDupes}/{data.dupesRequiredForNextLevel})");
         return sb.ToString().TrimEnd();

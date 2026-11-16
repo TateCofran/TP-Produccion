@@ -4,5 +4,13 @@ public enum RewardType
     RedEssence,
     FreeTurretDupe,
     FreeTileDupe,
-    ExtraModifierPick
+    ExtraModifierPick,
+    FreeCopy,
+    BarSurge
+}
+
+public enum RewardZoneKind
+{
+    Normal,
+    Cursed
 }

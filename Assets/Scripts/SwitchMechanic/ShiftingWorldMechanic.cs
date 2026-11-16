@@ -21,6 +21,10 @@ public class ShiftingWorldMechanic : MonoBehaviour
     [SerializeField] private float speedPerSecond = 20f;
     [SerializeField, Range(0f, 1f)] private float passiveMultiplier = 0.25f;
 
+    [Header("Open Lanes")]
+    [Tooltip("Bar speed bonus per open enemy lane beyond the first (0.1 = +10%).")]
+    [SerializeField, Min(0f)] private float laneBonus = 0.10f;
+
     [Header("World Switch")]
     [SerializeField] private KeyCode toggleKey = KeyCode.J;
     [SerializeField, Tooltip("Cooldown in seconds before the world can be switched again")]
@@ -37,8 +41,59 @@ public class ShiftingWorldMechanic : MonoBehaviour
 
     public World CurrentWorld => currentWorld;
 
+    public const float FullBar = 100f;
+
+    public event System.Action<World> OnBarReset;
+    public event System.Action<int, float> OnLanesChanged;
+
+    public static float LaneBonusPerLane { get; private set; } = 0.10f;
+
+    private int openLanes = 1;
+    public int OpenLanes => openLanes;
+    public float LaneSpeedBonus => laneBonus * Mathf.Max(0, openLanes - 1);
+    public float LaneSpeedMultiplier => 1f + LaneSpeedBonus;
+
+    public bool IsBarWaiting(World bar) => bar == World.Normal ? normalWaitingChoice : otherWaitingChoice;
+    public float GetProgress(World bar) => bar == World.Normal ? normalProgress : otherProgress;
+
+    public float AddCharge(World bar, float amount)
+    {
+        if (amount <= 0f) return 0f;
+        if (IsBarWaiting(bar)) return amount;
+
+        float current = GetProgress(bar);
+        float applied = Mathf.Min(amount, FullBar - current);
+        if (applied < 0f) applied = 0f;
+
+        if (bar == World.Normal) normalProgress = Mathf.Min(FullBar, normalProgress + applied);
+        else otherProgress = Mathf.Min(FullBar, otherProgress + applied);
+
+        return amount - applied;
+    }
+
+    private void RecalculateLanes()
+    {
+        int lanes = 1;
+        if (grid != null)
+        {
+            var points = grid.GetSpawnPoints();
+            lanes = Mathf.Max(1, points != null ? points.Count : 1);
+        }
+        if (lanes == openLanes) return;
+        openLanes = lanes;
+        Log.Info(nameof(ShiftingWorldMechanic), $"Open lanes: {openLanes} (+{LaneSpeedBonus * 100f:0}% build speed)");
+        OnLanesChanged?.Invoke(openLanes, LaneSpeedBonus);
+        if (ui != null) ui.SetLanes(openLanes, LaneSpeedBonus);
+    }
+
+    private void HandleTilePlaced(PlacedTile tile)
+    {
+        RecalculateLanes();
+    }
+
     private void Awake()
     {
+        LaneBonusPerLane = laneBonus;
         if (ui != null)
         {
             ui.OnTurretChosen += HandleTurretChosen;
@@ -50,6 +105,11 @@ public class ShiftingWorldMechanic : MonoBehaviour
     private void Start()
     {
         WorldState.Initialize(currentWorld);
+
+        if (grid == null) grid = FindFirstObjectByType<GridGenerator>();
+        if (grid != null) grid.OnTilePlaced += HandleTilePlaced;
+        openLanes = 0;
+        RecalculateLanes();
 
         if (fogWorld != null)
         {
@@ -84,7 +144,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
         if (currentWorld == World.Normal && !normalWaitingChoice)
         {
             float charge = GameModifiersManager.Stat(ModifierStat.ShiftChargeTileBar);
-            if (charge > 0f) normalProgress = Mathf.Min(100f, normalProgress + charge);
+            if (charge > 0f) AddCharge(World.Normal, charge);
         }
 
         var feedback = FeedbackSettings.Current;
@@ -125,10 +185,11 @@ public class ShiftingWorldMechanic : MonoBehaviour
         }
 
         float dt = Time.deltaTime;
-        float activeDelta = speedPerSecond * dt;
+        float laneMultiplier = LaneSpeedMultiplier;
+        float activeDelta = speedPerSecond * laneMultiplier * dt;
         float normalActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TileBarSpeed));
         float otherActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TurretBarSpeed));
-        float passiveDelta = speedPerSecond * passiveMultiplier * dt;
+        float passiveDelta = speedPerSecond * passiveMultiplier * laneMultiplier * dt;
 
         float extraEnergyPerSecond = WorldEnergyRegistry.GetTotalChargePerSecond();
         float extraDelta = extraEnergyPerSecond * dt;
@@ -170,6 +231,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
                     normalPanelOpen = false;
                     normalWaitingChoice = false;
                     normalProgress = 0f;
+                    OnBarReset?.Invoke(World.Normal);
                 }), () => ui != null && ui.IsTileChoiceActive, ModalPriority.TileOrTurret, "Tile panel");
             }
         }
@@ -190,6 +252,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
                     otherPanelOpen = false;
                     otherWaitingChoice = false;
                     otherProgress = 0f;
+                    OnBarReset?.Invoke(World.Other);
                 }), () => ui != null && ui.IsTurretChoiceActive, ModalPriority.TileOrTurret, "Turret panel");
             }
         }
@@ -197,6 +260,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (grid != null) grid.OnTilePlaced -= HandleTilePlaced;
         if (ui != null)
         {
             ui.OnTurretChosen -= HandleTurretChosen;
@@ -226,6 +290,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
             otherWaitingChoice = false;
             otherPanelOpen = false;
         }
+        OnBarReset?.Invoke(world);
     }
 
     public int GetNormalInt() => Mathf.Min(100, Mathf.FloorToInt(normalProgress));
