@@ -126,12 +126,6 @@ public class WaveManager : MonoBehaviour
         StartNextWave();
     }
 
-    public void TryStartFirstWave()
-    {
-        if (!waveStarted && currentWave == 0)
-            StartNextWave();
-    }
-
     public void StartNextWave()
     {
         if (waveStarted) return;
@@ -214,8 +208,6 @@ public class WaveManager : MonoBehaviour
         UIController.Instance?.UpdateEnemiesRemaining(enemiesAlive);
     }
 
-    public void NotifyEnemyKilled() => NotifyEnemyRemoved(true);
-
     public void NotifyEnemyRemoved(bool wasKilled)
     {
         enemiesAlive = Mathf.Max(0, enemiesAlive - 1);
@@ -255,15 +247,23 @@ public class WaveManager : MonoBehaviour
     public int GetEnemiesAlive() => enemiesAlive;
     public int GetEnemiesThisWave() => enemiesThisWave;
 
+    private readonly System.Collections.Generic.List<int> stepCounts = new System.Collections.Generic.List<int>();
+
+    /// <summary>Enemies of step <paramref name="step"/> of the current wave, fixed when the wave started.</summary>
+    public int GetStepCount(int step) => step >= 0 && step < stepCounts.Count ? stepCounts[step] : 0;
+
+    public static int StepCount(int baseCount, float multiplier) => Mathf.Max(0, Mathf.CeilToInt(baseCount * multiplier));
+
     private int CalculateEnemiesThisWave()
     {
+        stepCounts.Clear();
         if (recipeList == null)
         {
             Debug.LogWarning("[WaveManager] WaveRecipeList is not assigned");
             return 0;
         }
 
-        var recipe = recipeList.waveRecipes.Find(r => r.waveNumber == currentWave);
+        var recipe = GetRecipe(currentWave);
         if (recipe == null)
         {
             Debug.LogWarning($"[WaveManager] No recipe configured for wave {currentWave}");
@@ -273,14 +273,15 @@ public class WaveManager : MonoBehaviour
         float multiplier = EnemyCountMultiplier;
         int total = 0;
         foreach (var step in recipe.steps)
-            total += Mathf.Max(0, Mathf.CeilToInt(step.count * multiplier));
+        {
+            int count = StepCount(step.count, multiplier);
+            stepCounts.Add(count);
+            total += count;
+        }
 
         Log.Info("WaveManager", $"Total enemies this wave: {total} (x{multiplier})");
         return total;
     }
-
-    public void SetEnemyCountMultiplier(float value)
-        => enemyCountMultiplier = Mathf.Clamp(value, 0.5f, 3f);
 
     public void ResetWaves()
     {

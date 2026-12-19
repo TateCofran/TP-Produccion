@@ -34,14 +34,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         return result;
     }
 
-    public bool IsElite
-    {
-        get
-        {
-            var elite = GetComponent<EliteController>();
-            return elite != null && elite.IsElite;
-        }
-    }
+    public EliteController Elite { get; private set; }
+    public bool IsElite => Elite != null && Elite.IsElite;
 
     public float RouteProgress
     {
@@ -81,6 +75,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         Health = GetComponent<EnemyHealth>();
         HealthBar = GetComponent<EnemyHealthBar>();
         _effects = GetComponent<EnemyEffects>();
+        Elite = GetComponent<EliteController>();
+        if (Elite == null) Elite = gameObject.AddComponent<EliteController>();
 
         if (data == null)
             Debug.LogError($"[Enemy] {name} has no EnemyData assigned");
@@ -102,15 +98,14 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         IsSummoned = false;
         LastHitSource = null;
         if (_effects != null) _effects.ClearStatus();
-        var elite = GetComponent<EliteController>();
-        if (elite != null) elite.Clear();
+        Elite.Clear();
         var bountyMarker = GetComponent<BountyMarker>();
         if (bountyMarker != null) bountyMarker.Clear();
         _knockbackImmuneUntil = 0f;
         _knockbackCount = 0;
 
         if (Health != null && data != null)
-            Health.Initialize(data.maxHealth, data.defense);
+            Health.Initialize(data.maxHealth * GameModifiersManager.Multiplier(ModifierStat.EnemyHealth), data.defense);
 
         HealthBar?.Initialize(transform, Health != null ? Health.GetMaxHealth() : 1f);
 
@@ -283,34 +278,6 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         NotifyDeath();
     }
 
-    public void ResetEnemy()
-    {
-        var health = GetComponent<EnemyHealth>();
-        if (health == null) health = gameObject.AddComponent<EnemyHealth>();
-        var healthBar = GetComponent<EnemyHealthBar>();
-        if (healthBar == null) healthBar = gameObject.AddComponent<EnemyHealthBar>();
-
-        if (Data != null)
-        {
-            float maxHealth = Data.maxHealth * (GameModifiersManager.Instance != null ? GameModifiersManager.Instance.enemyHealthMultiplier : 1f);
-            health.SetMaxHealth(maxHealth);
-            health.SetDefense(Data.defense);
-            health.SetCurrentHealth(maxHealth);
-        }
-        else
-        {
-            if (health.GetMaxHealth() <= 0f) health.SetMaxHealth(10f);
-            health.SetCurrentHealth(health.GetMaxHealth());
-        }
-
-        healthBar.Initialize(this.transform, health.GetMaxHealth());
-        healthBar.UpdateHealthBar(health.GetCurrentHealth(), health.GetMaxHealth());
-
-        hasHitCore = false;
-        _removedFromWave = false;
-        _idx = 0;
-    }
-
     public void OnEnemyDeath(Enemy e)
     {
         if (e != this) return;
@@ -330,12 +297,6 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         OnAnyEnemyKilled?.Invoke(this);
 
         ReturnToPoolOrDisable();
-    }
-
-    private void RemoveFromWaveOnce()
-    {
-        if (_removedFromWave) return;
-        _removedFromWave = true;
     }
 
     private void ReturnToPoolOrDisable()

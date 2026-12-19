@@ -54,8 +54,7 @@ public class BountyMarker : MonoBehaviour
     public void Activate()
     {
         if (enemy == null) Awake();
-        var elite = GetComponent<EliteController>();
-        if (elite != null) elite.Clear();
+        if (enemy != null) enemy.Elite.Clear();
 
         IsActive = true;
         if (health != null)

@@ -98,7 +98,6 @@ public class EnemyPool : MonoBehaviour
         if (!go.TryGetComponent<Enemy>(out _)) go.AddComponent<Enemy>();
         if (!go.TryGetComponent<EnemyHealth>(out _)) go.AddComponent<EnemyHealth>();
         if (!go.TryGetComponent<EnemyHealthBar>(out _)) go.AddComponent<EnemyHealthBar>();
-        if (!go.TryGetComponent<EliteController>(out _)) go.AddComponent<EliteController>();
         if (!go.TryGetComponent<EnemyStatusVisuals>(out _)) go.AddComponent<EnemyStatusVisuals>();
 
         go.SetActive(false);
@@ -146,26 +145,6 @@ public class EnemyPool : MonoBehaviour
         go.transform.SetParent(null, true);
         if (!go.activeSelf) go.SetActive(true);
 
-        var enemy = go.GetComponent<Enemy>();
-        if (enemy != null)
-        {
-            try { enemy.ResetEnemy(); }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning($"[EnemyPool] ResetEnemy threw an exception: {ex.Message}");
-
-                var hb = go.GetComponent<EnemyHealthBar>();
-                var h = go.GetComponent<EnemyHealth>();
-                if (hb && h)
-                {
-                    float max = h.GetMaxHealth();
-                    float cur = h.GetCurrentHealth();
-                    hb.Initialize(go.transform, max);
-                    hb.UpdateHealthBar(cur, max);
-                }
-            }
-        }
-
         return go;
     }
 
@@ -185,15 +164,5 @@ public class EnemyPool : MonoBehaviour
             if (!totalInstantiated.ContainsKey(type)) totalInstantiated[type] = 0;
         }
         pools[type].Enqueue(go);
-    }
-
-    public void LogPoolStatus()
-    {
-        foreach (var type in pools.Keys)
-        {
-            int instantiated = totalInstantiated[type];
-            int unused = pools[type].Count;
-            int used = instantiated - unused;
-        }
     }
 }

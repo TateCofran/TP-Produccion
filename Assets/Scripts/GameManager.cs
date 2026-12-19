@@ -9,16 +9,13 @@ public class GameManager : MonoBehaviour
 
     [Header("Pause UI")]
     [SerializeField] private GameObject pausePanel;
-    [Tooltip("Tag used to find the pause panel when 'pausePanel' is empty after a scene load.")]
+    [Tooltip("Tag used to find the pause panel (active or not) when 'pausePanel' is empty after a scene load.")]
     [SerializeField] private string pausePanelTag = "PausePanel";
-    [Tooltip("Exact object name used as a fallback when the tag is not found.")]
-    [SerializeField] private string pausePanelName = "PausePanel";
 
     private bool isPaused = false;
 
     [Header("Victory")]
     [SerializeField] private string resultScene = "ResultScene";
-    [SerializeField] private int wavesToWin = 10;
 
     [Header("Scenes")]
     [SerializeField] private string mainMenuScene = "Menu";
@@ -147,50 +144,21 @@ public class GameManager : MonoBehaviour
 
     private void TryBindPausePanel()
     {
-        if (pausePanel != null) return;
+        if (pausePanel != null || string.IsNullOrEmpty(pausePanelTag)) return;
 
-        if (!string.IsNullOrEmpty(pausePanelTag))
+        foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            var byTag = GameObject.FindGameObjectWithTag(pausePanelTag);
-            if (byTag != null)
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
-                pausePanel = byTag;
+                if (!t.CompareTag(pausePanelTag)) continue;
+                pausePanel = t.gameObject;
                 pausePanel.SetActive(isPaused);
                 return;
             }
         }
 
-        if (!string.IsNullOrEmpty(pausePanelName))
-        {
-            var allRoots = SceneManager.GetActiveScene().GetRootGameObjects();
-            foreach (var root in allRoots)
-            {
-                var found = FindDeepChildByName(root.transform, pausePanelName);
-                if (found != null)
-                {
-                    pausePanel = found.gameObject;
-                    pausePanel.SetActive(isPaused);
-                    return;
-                }
-            }
-        }
-
         if (IsGameplayScene)
-        {
-            Debug.LogWarning("[GameManager] Could not bind the pause panel. Assign it in the inspector, tag it '" +
-                             pausePanelTag + "' or make sure an object named '" + pausePanelName + "' exists.");
-        }
-    }
-
-    private Transform FindDeepChildByName(Transform parent, string childName)
-    {
-        if (parent.name == childName) return parent;
-        for (int i = 0; i < parent.childCount; i++)
-        {
-            var result = FindDeepChildByName(parent.GetChild(i), childName);
-            if (result != null) return result;
-        }
-        return null;
+            Debug.LogWarning($"[GameManager] Could not bind the pause panel. Assign it in the inspector or tag it '{pausePanelTag}'.");
     }
 
     #endregion
@@ -221,8 +189,10 @@ public class GameManager : MonoBehaviour
 
     public void NotifyWaveCompleted()
     {
-        wavesCompleted++;
-        if (wavesCompleted >= wavesToWin)
+        var wm = WaveManager.Instance;
+        if (wm == null) return;
+        wavesCompleted = wm.GetCurrentWave();
+        if (wm.IsLastWave())
             WinGame();
     }
 

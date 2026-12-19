@@ -80,6 +80,19 @@ public static class ProgressionStore
 
     private static string KeyFor(World mode) => mode == World.Normal ? NormalXpKey : OtherXpKey;
 
+    private static bool prefsChecked;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => prefsChecked = false;
+
+    private static void EnsurePrefsReady()
+    {
+        if (prefsChecked) return;
+        EnsureMigrated();
+        EnsureClampedToTable();
+        prefsChecked = Table != null && Curve != null;
+    }
+
     public static void EnsureMigrated()
     {
         if (PlayerPrefs.GetInt(MigratedKey, 0) == 1) return;
@@ -96,8 +109,7 @@ public static class ProgressionStore
 
     public static int GetXp(World mode)
     {
-        EnsureMigrated();
-        EnsureClampedToTable();
+        EnsurePrefsReady();
         return PlayerPrefs.GetInt(KeyFor(mode), 0);
     }
 
@@ -213,11 +225,6 @@ public static class ProgressionStore
         for (int l = levelBefore + 1; l <= levelAfter; l++) gained.Add(l);
         if (gained.Count > 0) Log.Info(nameof(ProgressionStore), $"{mode} bar reached level {levelAfter}");
         return gained;
-    }
-
-    public static RunProgressResult RecordRun(int blue, int red)
-    {
-        return RecordRun(blue, red, false, null, 0);
     }
 
     public static RunProgressResult RecordRun(int blue, int red, bool won, ICollection<string> reachedMilestones, int collapseLevel)
@@ -345,6 +352,7 @@ public static class ProgressionStore
         foreach (string id in new[] { MilestoneBossZone1, MilestoneBossZone2, MilestoneVictory })
             PlayerPrefs.DeleteKey(MilestonePrefix + id);
         PlayerPrefs.SetInt(MigratedKey, 1);
+        prefsChecked = false;
         LoadoutStore.Clear();
         PlayerPrefs.Save();
         LastRun = null;

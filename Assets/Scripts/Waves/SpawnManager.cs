@@ -204,14 +204,14 @@ public class SpawnManager : MonoBehaviour
         var steps = recipe.steps;
         if (steps != null && steps.Count > 0 && warningLeadSeconds > 0f)
         {
-            ShowSpawnWarning(steps[0]);
+            ShowSpawnWarning(steps[0], 0);
             yield return new WaitForSeconds(warningLeadSeconds);
         }
 
         for (int s = 0; s < (steps != null ? steps.Count : 0); s++)
         {
             var step = steps[s];
-            int toSpawn = Mathf.Max(0, Mathf.CeilToInt(step.count * (waveManager ? waveManager.EnemyCountMultiplier : 1f)));
+            int toSpawn = waveManager ? waveManager.GetStepCount(s) : WaveManager.StepCount(step.count, 1f);
             float interval = Mathf.Max(0f, step.interval);
             float waitAfter = Mathf.Max(0f, step.waitAfterStep);
             bool hasNext = s + 1 < steps.Count;
@@ -229,7 +229,7 @@ public class SpawnManager : MonoBehaviour
             {
                 float before = Mathf.Max(0f, waitAfter - warningLeadSeconds);
                 if (before > 0f) yield return new WaitForSeconds(before);
-                ShowSpawnWarning(steps[s + 1]);
+                ShowSpawnWarning(steps[s + 1], s + 1);
                 yield return new WaitForSeconds(warningLeadSeconds);
             }
             else if (waitAfter > 0f)
@@ -251,10 +251,10 @@ public class SpawnManager : MonoBehaviour
     public int WarningsShown { get; private set; }
     public IReadOnlyList<Vector3> LastWarningPoints => warningPoints;
 
-    private void ShowSpawnWarning(WaveStep step)
+    private void ShowSpawnWarning(WaveStep step, int stepIndex)
     {
         if (grid == null || step == null) return;
-        int count = Mathf.Max(1, Mathf.CeilToInt(step.count * (waveManager ? waveManager.EnemyCountMultiplier : 1f)));
+        int count = Mathf.Max(1, waveManager ? waveManager.GetStepCount(stepIndex) : step.count);
         bool big = IsBossType(step.enemyType);
         bool useFarthest = farthestSpawnTypes != null && farthestSpawnTypes.Contains(step.enemyType);
         warningPoints.Clear();
@@ -352,9 +352,7 @@ public class SpawnManager : MonoBehaviour
     private static void MakeElite(Enemy enemy, EliteAffix affix)
     {
         if (enemy == null) return;
-        var elite = enemy.GetComponent<EliteController>();
-        if (elite == null) elite = enemy.gameObject.AddComponent<EliteController>();
-        elite.Apply(affix);
+        enemy.Elite.Apply(affix);
     }
 
     [Header("Elites")]
@@ -367,9 +365,7 @@ public class SpawnManager : MonoBehaviour
         if (eliteRules == null || enemy == null || enemy.IsSummoned) return;
         int wave = waveManager != null ? waveManager.GetCurrentWave() : 1;
         if (!eliteRules.TryRoll(wave, type, out var affix)) return;
-        var elite = enemy.GetComponent<EliteController>();
-        if (elite == null) elite = enemy.gameObject.AddComponent<EliteController>();
-        elite.Apply(affix);
+        enemy.Elite.Apply(affix);
     }
 
     private void CancelPendingEnemy()
@@ -379,14 +375,7 @@ public class SpawnManager : MonoBehaviour
 
     private float TryGetGridYOffsetOrDefault()
     {
-        try
-        {
-            return grid ? grid.GetRunnerYOffset() : defaultSpawnYOffset;
-        }
-        catch
-        {
-            return defaultSpawnYOffset;
-        }
+        return grid ? grid.GetRunnerYOffset() : defaultSpawnYOffset;
     }
 
     [ContextMenu("Test: Spawn 3 Minions")]
