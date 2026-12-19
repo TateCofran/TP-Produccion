@@ -1,0 +1,107 @@
+filters:
+  and:
+    - file.inFolder("Juego")
+properties:
+  note.afinidad:
+    displayName: Afinidad
+  note.desbloqueo_modo:
+    displayName: Barra
+  note.desbloqueo_nivel:
+    displayName: Nivel
+  note.daño_core:
+    displayName: Daño al core
+  note.esencias_al_colocar:
+    displayName: Esencias al colocar
+views:
+  - type: list
+    name: Torretas
+    filters:
+      and:
+        - file.inFolder("Juego/Torretas")
+    order:
+      - file.name
+      - rol
+      - afinidad
+      - daño
+      - rango
+      - cadencia
+      - sinergia_efecto
+      - sinergia_bonus
+      - desbloqueo_nivel
+    sort:
+      - property: desbloqueo_nivel
+        direction: ASC
+  - type: list
+    name: Enemigos
+    filters:
+      and:
+        - file.inFolder("Juego/Enemigos")
+    groupBy:
+      property: zona
+      direction: ASC
+    order:
+      - file.name
+      - rol
+      - vida
+      - defensa
+      - velocidad
+      - daño_core
+      - esencias
+      - primera_oleada
+      - oleadas
+    sort:
+      - property: enemy_type
+        direction: ASC
+  - type: list
+    name: Modificadores
+    filters:
+      and:
+        - file.inFolder("Juego/Modificadores")
+    groupBy:
+      property: modo
+      direction: ASC
+    order:
+      - file.name
+      - categoria
+      - efecto
+      - trade_off
+      - desbloqueo_nivel
+    sort:
+      - property: id
+        direction: ASC
+  - type: list
+    name: Tiles
+    filters:
+      and:
+        - file.inFolder("Juego/Tiles")
+    groupBy:
+      property: forma
+      direction: ASC
+    order:
+      - file.name
+      - efecto
+      - mundo
+      - celdas_camino
+      - salidas
+      - dps
+      - slow
+      - stun
+      - desbloqueo_nivel
+    sort:
+      - property: desbloqueo_nivel
+        direction: ASC
+  - type: list
+    name: Desbloqueos
+    filters:
+      and:
+        - note.desbloqueo_nivel > 0
+    groupBy:
+      property: desbloqueo_modo
+      direction: ASC
+    order:
+      - desbloqueo_nivel
+      - file.name
+      - tipo
+    sort:
+      - property: desbloqueo_nivel
+        direction: ASC

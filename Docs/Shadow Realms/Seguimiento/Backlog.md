@@ -1,0 +1,40 @@
+---
+tags: [shadow-realms, backlog, seguimiento]
+---
+
+# Backlog de implementación
+
+Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado, fecha, commit, motivo si no se hizo y qué falta.
+
+> [!tip] Vista filtrable
+> Abrí [[Backlog.base]] para ver las tareas filtradas y ordenadas por sus propiedades. Necesita el plugin core **Bases** activado.
+
+## Resumen (estado al 2026-11-16)
+
+- [[MD15 A - Daño por segundo del Purifier]] — Estado: Hecho (queda en 8); Probado: No; Fecha: 2026-11-16
+- [[MD15 A - Altura máxima de la cámara]] — Estado: Pendiente de decisión; Probado: No; Fecha: 2026-11-16; Commit: 3e054db
+- [[MD15 C - Íconos de Free copy y Bar surge]] — Estado: Falta en el Editor; Probado: No; Fecha: 2026-11-16; Commit: 1fa6c22
+- [[MD15 Balance, ritmo y recorte]] — Estado: Hecho; Probado: No; Fecha: 2026-11-16; Commit: A 3e054db · B 962662e · C 1fa6c22 · D+E 96f7792 · F b017f6f
+- [[MD05 Niebla y zoom]] — Estado: Hecho (conflicto resuelto por el MD 15); Probado: Parcial; Fecha: 2026-11-06; Commit: 5e8d039 + 3e054db
+- [[MD14 Optimización y game feel]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-09; Commit: c616aa4 + 49ce8f6
+- [[MD09 B - '+N cells' siempre da +5]] — Estado: Pendiente de decisión; Probado: Sí; Fecha: 2026-11-06; Commit: b94514f
+- [[Revisión de criterios MD 01–09 (antes del MD 10)]] — Estado: Pendiente de decisión; Probado: Parcial; Fecha: 2026-11-07
+- [[MD09 E - _Dissolve en el shader de niebla]] — Estado: Falta en el Editor; Probado: Sí; Fecha: 2026-11-06; Commit: 7bbdbdb
+- [[MD04 Modificadores]] — Estado: Falta en el Editor; Probado: Parcial; Fecha: 2026-11-06; Commit: e098157
+- [[MD12 D Legendarios]] — Estado: Falta en el Editor; Probado: Parcial; Fecha: 2026-11-07; Commit: 083d70c
+- [[MD09 F - diseño, rejugabilidad y opciones]] — Estado: No hecho; Probado: No; Fecha: 2026-11-06
+- [[AudioSettingsUI da error al abrir GameScene directo]] — Estado: No hecho; Probado: Sí; Fecha: 2026-11-06
+- [[MD07 Mejoras permanentes]] — Estado: No hecho; Probado: No; Fecha: 2026-11-06; Commit: de36b87
+- [[Tutorial deshabilitado en GameScene]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-06; Commit: 2805fad
+- [[MD09 Game feel y pulido]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-06; Commit: A 7a8a9c9 · B b94514f · C 3631ad7 · D ef4a2b6 · E 7bbdbdb
+- [[MD08 Previews en selección y colocación]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-11-06; Commit: 6bea087
+- [[MD03 Duplicados de tiles]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-06; Commit: 4da6a65
+- [[MD06 Zonas de recompensa]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-06; Commit: f8bb878 + fix 0b922fa
+- [[O09 Power Grid (+30% energía)]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-11-06; Commit: cc92285
+- [[MD01 Esencias por kill]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-06; Commit: 8a31777
+- [[MD02 Sin tope de nivel]] — Estado: Hecho; Probado: No; Fecha: 2026-11-06; Commit: d19587a
+- [[MD13 Meta-progresión y loadout]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: 0465fd2 + e3d4299
+- [[MD11 Variantes de tiles]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: 7262457
+- [[MD12 A Sinergias]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: 6ba8c17
+- [[MD12 B+C Élites y bounty]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: 5caa7d3
+- [[MD10 Torretas nuevas (T1–T8)]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: cd725a7

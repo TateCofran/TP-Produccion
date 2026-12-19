@@ -1,0 +1,31 @@
+filters:
+  and:
+    - file.inFolder("Decisiones")
+properties:
+  note.estado:
+    displayName: Estado
+  note.area:
+    displayName: Área
+  note.origen:
+    displayName: Origen
+views:
+  - type: list
+    name: Abiertas
+    filters:
+      and:
+        - 'note.estado == "Abierta"'
+    order:
+      - file.name
+      - note.area
+      - note.origen
+  - type: list
+    name: Todas
+    order:
+      - file.name
+      - note.estado
+      - note.area
+      - note.origen
+      - note.fecha
+    sort:
+      - property: note.estado
+        direction: ASC

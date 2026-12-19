@@ -97,3 +97,7 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Obsidian (estado de la ventana, cambia en cada uso)
+Docs/Shadow Realms/.obsidian/workspace*.json
+Docs/.obsidian/workspace*.json
