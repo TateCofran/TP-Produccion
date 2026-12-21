@@ -17,6 +17,13 @@ public class MortarTurret : MonoBehaviour, IShootingBehavior
 
     public float ExplosionRadius => explosionRadius;
 
+    private TurretAttackSync attackSync;
+
+    private void Awake()
+    {
+        attackSync = GetComponent<TurretAttackSync>();
+    }
+
     public void Shoot(Transform firePoint, Transform target, ITurretStats stats)
     {
         if (firePoint == null || target == null || stats == null) return;
@@ -34,7 +41,9 @@ public class MortarTurret : MonoBehaviour, IShootingBehavior
 
         var synergy = Turret.SynergyOf(Host);
         float radius = explosionRadius * (1f + (synergy != null ? synergy.Get(SynergyStat.AoeRadius) : 0f));
-        MortarProjectile.Launch(firePoint.position, ground, flight, arcHeight, stats.Damage, radius, this);
+        bool voxelShell = attackSync != null && attackSync.HasShotVisual;
+        if (voxelShell) attackSync.LaunchArc(firePoint.position, ground, flight, arcHeight);
+        MortarProjectile.Launch(firePoint.position, ground, flight, arcHeight, stats.Damage, radius, this, !voxelShell);
         TurretShotFeedback.For(this)?.OnShot(firePoint.position);
     }
 }

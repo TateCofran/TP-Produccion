@@ -17,6 +17,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
 
     private TurretDataHolder holder;
     private TurretStats stats;
+    private TurretAttackSync attackSync;
     private float percentMultiplier = 1f;
 
     public float PercentMultiplier { get => percentMultiplier; set => percentMultiplier = Mathf.Max(0f, value); }
@@ -26,6 +27,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
     {
         holder = GetComponent<TurretDataHolder>();
         stats = GetComponent<TurretStats>();
+        attackSync = GetComponent<TurretAttackSync>();
     }
 
     private int Level => stats != null ? Mathf.Max(1, stats.UpgradeLevel) : 1;
@@ -48,15 +50,33 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
         var enemy = target.GetComponentInParent<Enemy>();
         if (enemy == null || enemy.Health == null || enemy.Health.IsDead()) return;
 
+        Vector3 p = target.position;
+        if (attackSync != null && attackSync.HasShotVisual && firePoint != null)
+        {
+            // Voxel slash wave of the Fire clip, sent at the target; the cut lands when it arrives.
+            Vector3 end = p + Vector3.up * 0.4f;
+            attackSync.LaunchVisual(firePoint.position, end);
+            int spawnId = enemy.SpawnId;
+            attackSync.AfterFlight(attackSync.FlightTime(firePoint.position, end), () =>
+            {
+                if (TurretAttackSync.StillAlive(enemy, spawnId)) Cut(enemy);
+            });
+        }
+        else
+        {
+            Cut(enemy);
+            FeedbackFxPool.Tracer(p + Vector3.up * bladeHeight, p + Vector3.up * 0.2f, bladeColor, 0.35f, 0.12f);
+            FeedbackFxPool.MuzzleFlash(p + Vector3.up * 0.5f, bladeColor, 1.2f, 0.12f);
+        }
+        if (firePoint != null) TurretShotFeedback.For(this)?.OnShot(firePoint.position);
+    }
+
+    private void Cut(Enemy enemy)
+    {
         float percent = PercentFor(enemy.Type);
         float raw = enemy.Health.GetMaxHealth() * percent / 100f;
         LastDamage = TurretDamageCalculator.Compute(raw, enemy);
         enemy.Health.TakeDamage(LastDamage, this);
-
-        Vector3 p = target.position;
-        FeedbackFxPool.Tracer(p + Vector3.up * bladeHeight, p + Vector3.up * 0.2f, bladeColor, 0.35f, 0.12f);
-        FeedbackFxPool.MuzzleFlash(p + Vector3.up * 0.5f, bladeColor, 1.2f, 0.12f);
-        if (firePoint != null) TurretShotFeedback.For(this)?.OnShot(firePoint.position);
     }
 
     public string GetInfoLine()

@@ -33,7 +33,14 @@ public class MortarProjectile : MonoBehaviour
 
     public static MortarProjectile Launch(Vector3 from, Vector3 groundTarget, float flight, float arc, float damageValue, float explosionRadius, Component damageSource)
     {
+        return Launch(from, groundTarget, flight, arc, damageValue, explosionRadius, damageSource, true);
+    }
+
+    /// <summary>showShell = false when the turret draws its own voxel shell (TurretAttackSync).</summary>
+    public static MortarProjectile Launch(Vector3 from, Vector3 groundTarget, float flight, float arc, float damageValue, float explosionRadius, Component damageSource, bool showShell)
+    {
         var shell = Get();
+        if (shell.TryGetComponent<Renderer>(out var shellRenderer)) shellRenderer.enabled = showShell;
         shell.start = from;
         shell.targetGround = groundTarget;
         shell.flightTime = Mathf.Max(0.1f, flight);

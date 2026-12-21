@@ -30,6 +30,8 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
     private Turret hostTurret;
     private IDamageMultiplierProvider damageMultiplier;
     private int shotCount;
+    private float flightDelay;
+    private TurretAttackSync flightSync;
 
     private void Awake()
     {
@@ -66,9 +68,17 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
 
         var feedback = TurretShotFeedback.For(this);
         feedback?.OnShot(origin);
-        if (feedback != null && IsSniper) feedback.Tracer(origin, origin + dir * distance);
+        if (feedback != null && (IsSniper || feedback.Sync != null)) feedback.Tracer(origin, origin + dir * distance);
+        // With a voxel shot the hit lands when the projectile reaches the target.
+        flightDelay = feedback != null && feedback.Sync != null ? feedback.Sync.FlightTime(origin, origin + dir * distance) : 0f;
+        flightSync = feedback != null ? feedback.Sync : null;
 
-        if (Physics.Raycast(origin, dir, out RaycastHit hit, distance + 0.25f, hittableLayers, QueryTriggerInteraction.Ignore))
+        // Cast from a bit behind the muzzle: a long barrel can end inside a close enemy's collider, and rays miss colliders they start in.
+        const float castBackoff = 0.75f;
+        Vector3 castOrigin = origin - dir * castBackoff;
+        float castDistance = distance + 0.25f + castBackoff;
+
+        if (Physics.Raycast(castOrigin, dir, out RaycastHit hit, castDistance, hittableLayers, QueryTriggerInteraction.Ignore))
         {
             OnHit(hit, dir, damage);
             if (debugDraw) Debug.DrawLine(origin, hit.point, Color.cyan, 0.1f);
@@ -76,7 +86,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         }
 
         if (sphereCastRadius > 0f &&
-            Physics.SphereCast(origin, sphereCastRadius, dir, out RaycastHit sphereHit, distance + 0.25f, hittableLayers, QueryTriggerInteraction.Ignore))
+            Physics.SphereCast(castOrigin, sphereCastRadius, dir, out RaycastHit sphereHit, castDistance, hittableLayers, QueryTriggerInteraction.Ignore))
         {
             OnHit(sphereHit, dir, damage);
             if (debugDraw) Debug.DrawLine(origin, sphereHit.point, Color.yellow, 0.1f);
@@ -88,8 +98,22 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
 
     private void OnHit(RaycastHit hit, Vector3 dir, float damage)
     {
-        SpawnImpactVfx(hit, dir);
-        TryApplyDamage(hit.collider.transform, damage);
+        if (flightSync == null || flightDelay <= 0f)
+        {
+            SpawnImpactVfx(hit, dir);
+            TryApplyDamage(hit.collider.transform, damage);
+            return;
+        }
+
+        Transform hitTf = hit.collider.transform;
+        var enemy = hitTf.GetComponentInParent<Enemy>();
+        int spawnId = enemy != null ? enemy.SpawnId : 0;
+        flightSync.AfterFlight(flightDelay, () =>
+        {
+            if (enemy != null ? !TurretAttackSync.StillAlive(enemy, spawnId) : hitTf == null) return;
+            SpawnImpactVfx(hit, dir);
+            TryApplyDamage(hitTf, damage);
+        });
     }
 
     private void SpawnImpactVfx(RaycastHit hit, Vector3 fallbackDir)

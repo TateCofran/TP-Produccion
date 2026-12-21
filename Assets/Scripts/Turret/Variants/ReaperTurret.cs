@@ -14,6 +14,7 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
     [SerializeField] private Vector3 targetOffset = new Vector3(0f, 0.6f, 0f);
 
     private TurretStats stats;
+    private TurretAttackSync attackSync;
     private float bonusMultiplier = 1f;
 
     public float BonusMultiplier { get => bonusMultiplier; set => bonusMultiplier = Mathf.Max(0f, value); }
@@ -25,7 +26,10 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
     private void Awake()
     {
         stats = GetComponent<TurretStats>();
+        attackSync = GetComponent<TurretAttackSync>();
     }
+
+    private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
 
     public void Shoot(Transform firePoint, Transform target, ITurretStats turretStats)
     {
@@ -38,11 +42,28 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
         {
             var feedback = TurretShotFeedback.For(this);
             feedback?.OnShot(firePoint.position);
-            FeedbackFxPool.Tracer(firePoint.position, hitPoint, shotColor, 0.04f, 0.06f);
+            if (HasVoxelShot) attackSync.LaunchVisual(firePoint.position, hitPoint);
+            else FeedbackFxPool.Tracer(firePoint.position, hitPoint, shotColor, 0.04f, 0.06f);
         }
 
+        float damage = turretStats.Damage;
+        if (HasVoxelShot && firePoint != null)
+        {
+            // The soul crescent reaps when it reaches the enemy.
+            int spawnId = enemy.SpawnId;
+            attackSync.AfterFlight(attackSync.FlightTime(firePoint.position, hitPoint), () =>
+            {
+                if (TurretAttackSync.StillAlive(enemy, spawnId)) Reap(enemy, damage, enemy.transform.position + targetOffset);
+            });
+            return;
+        }
+        Reap(enemy, damage, hitPoint);
+    }
+
+    private void Reap(Enemy enemy, float damage, Vector3 hitPoint)
+    {
         enemy.LastHitSource = this;
-        enemy.Health.TakeDamage(TurretDamageCalculator.Compute(turretStats.Damage, enemy), this);
+        enemy.Health.TakeDamage(TurretDamageCalculator.Compute(damage, enemy), this);
         if (enemy.Health.IsDead())
         {
             Kills++;
@@ -56,6 +77,7 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
 
     private void PlayScythe(Vector3 center)
     {
+        if (HasVoxelShot) { attackSync.Burst(center, 2f, 0.35f); return; }
         const int segments = 6;
         float radius = 0.9f;
         Vector3 prev = center + new Vector3(-radius, 0.6f, 0f);

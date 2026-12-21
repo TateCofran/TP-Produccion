@@ -51,12 +51,15 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
     private float tickCountdown;
     private Enemy burningTarget;
     private int burningSpawnId;
+    private TurretAttackSync attackSync;
+    private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
     private float totalDamageApplied;
 
     private void Awake()
     {
         stats = GetComponent<ITurretStats>();
         hostTurret = GetComponent<Turret>();
+        attackSync = GetComponent<TurretAttackSync>();
         if (!firePoint) Debug.LogWarning("[FireTurret] firePoint is not assigned");
         tickCountdown = 0f;
 
@@ -128,14 +131,18 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         float maxRayDist = Mathf.Min(dist + 0.25f, maxRange);
         TurretShotFeedback.For(this)?.OnShot(origin);
 
-        if (Physics.Raycast(origin, ndir, out RaycastHit hit, maxRayDist, hittableLayers, QueryTriggerInteraction.Ignore))
+        // Cast from behind the nozzle: rays miss a close enemy's collider when they start inside it.
+        const float castBackoff = 0.75f;
+        Vector3 castOrigin = origin - ndir * castBackoff;
+
+        if (Physics.Raycast(castOrigin, ndir, out RaycastHit hit, maxRayDist + castBackoff, hittableLayers, QueryTriggerInteraction.Ignore))
         {
             HandleAcquiredHit(origin, ndir, hit);
             return;
         }
 
         if (sphereCastRadius > 0f &&
-            Physics.SphereCast(origin, sphereCastRadius, ndir, out RaycastHit sphereHit, maxRayDist, hittableLayers, QueryTriggerInteraction.Ignore))
+            Physics.SphereCast(castOrigin, sphereCastRadius, ndir, out RaycastHit sphereHit, maxRayDist + castBackoff, hittableLayers, QueryTriggerInteraction.Ignore))
         {
             HandleAcquiredHit(origin, ndir, sphereHit);
         }
@@ -146,7 +153,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         TryGetEnemy(hit.collider.transform, out Enemy enemy);
         int spawnId = enemy != null ? enemy.SpawnId : 0;
 
-        if (fireballPrefab != null)
+        if (fireballPrefab != null || HasVoxelShot)
         {
             StartCoroutine(FireballTravel(origin, hit, enemy, spawnId));
         }
@@ -171,8 +178,14 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         }
 
         Vector3 dir = toTarget / totalDist;
-        GameObject fireball = VfxPool.Spawn(fireballPrefab, start, Quaternion.LookRotation(dir, Vector3.up), fireballHardLifetime + 0.5f);
-        fireball.transform.localScale = fireballSpawnScale;
+        Quaternion rot = Quaternion.LookRotation(dir, Vector3.up);
+        GameObject fireball = HasVoxelShot ? attackSync.SpawnShot(start, rot) : null;
+        if (fireball == null)
+        {
+            fireball = VfxPool.Spawn(fireballPrefab, start, rot, fireballHardLifetime + 0.5f);
+            if (fireball == null) { ResolveImpact(hit, enemyAtShot, spawnIdAtShot, -dir); yield break; }
+            fireball.transform.localScale = fireballSpawnScale;
+        }
         activeFireballs.Add(fireball);
 
         float killAt = fireballHardLifetime > 0f ? Time.time + fireballHardLifetime : float.PositiveInfinity;

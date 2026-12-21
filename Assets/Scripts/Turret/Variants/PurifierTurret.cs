@@ -13,6 +13,8 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
     [SerializeField] private Vector3 targetOffset = new Vector3(0f, 0.6f, 0f);
 
     private LineRenderer beam;
+    private TurretAttackSync attackSync;
+    private VoxelShotMotion voxelBeam;
     private Transform beamTarget;
     private Transform beamOrigin;
     private float lastTick = -999f;
@@ -20,6 +22,11 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
 
     public int ShieldedHits { get; private set; }
     public int InvulnerableHits { get; private set; }
+
+    private void Awake()
+    {
+        attackSync = GetComponent<TurretAttackSync>();
+    }
 
     public void Shoot(Transform firePoint, Transform target, ITurretStats stats)
     {
@@ -49,6 +56,13 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
         beamOrigin = firePoint;
         beamTarget = target;
         lastTick = Time.time;
+        if (attackSync != null && attackSync.HasShotVisual)
+        {
+            // Voxel beam of the Fire clip, from the prism to the target.
+            Transform from = attackSync.Muzzle != null ? attackSync.Muzzle : firePoint;
+            voxelBeam = attackSync.HoldBeam(voxelBeam, from, target, targetOffset, tickInterval * 1.6f);
+            return;
+        }
         EnsureBeam();
         beam.enabled = true;
         UpdateBeam();
@@ -93,5 +107,8 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
     private void OnDisable()
     {
         if (beam != null) beam.enabled = false;
+        if (voxelBeam != null && voxelBeam.isActiveAndEnabled && voxelBeam.Owner == attackSync)
+            VfxPool.Release(voxelBeam.gameObject);
+        voxelBeam = null;
     }
 }

@@ -48,11 +48,14 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
     private AudioSource audioSource;
     private readonly List<GameObject> activeBolts = new();
     private WaitForSeconds chainWait;
+    private bool voxelLightning;
 
     private void Awake()
     {
         stats = GetComponent<ITurretStats>();
         hostTurret = GetComponent<Turret>();
+        var sync = GetComponent<TurretAttackSync>();
+        voxelLightning = sync != null && sync.HasShotVisual;
         if (!firePoint) Debug.LogWarning("[TeslaTurret] firePoint is not assigned");
 
         if (ensureAudioSource)
@@ -146,7 +149,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
         {
             if (current == null || !current.IsSameSpawn(currentSpawnId) || current.Health.IsDead()) break;
 
-            if (!TryRayToEnemy(segmentOrigin, current, out RaycastHit hit, out Vector3 shotDir))
+            if (!TryRayToEnemy(segmentOrigin, current, hop == 0 ? 0.75f : 0f, out RaycastHit hit, out Vector3 shotDir))
             {
                 if (debugDraw) Debug.DrawLine(segmentOrigin, current.transform.position + targetOffset, Color.gray, 0.12f);
                 break;
@@ -170,7 +173,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
         }
     }
 
-    private bool TryRayToEnemy(Vector3 origin, Enemy enemy, out RaycastHit hit, out Vector3 shotDir)
+    private bool TryRayToEnemy(Vector3 origin, Enemy enemy, float castBackoff, out RaycastHit hit, out Vector3 shotDir)
     {
         hit = default;
         shotDir = Vector3.zero;
@@ -187,11 +190,14 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
             Physics.Raycast(origin, ndir, dist, losBlockers, QueryTriggerInteraction.Ignore))
             return false;
 
-        if (Physics.Raycast(origin, ndir, out hit, dist + 0.25f, hittableLayers, QueryTriggerInteraction.Ignore))
+        // First hop casts from behind the crystal: rays miss a close enemy's collider when they start inside it.
+        Vector3 castOrigin = origin - ndir * castBackoff;
+
+        if (Physics.Raycast(castOrigin, ndir, out hit, dist + 0.25f + castBackoff, hittableLayers, QueryTriggerInteraction.Ignore))
             return true;
 
         if (sphereCastRadius > 0f &&
-            Physics.SphereCast(origin, sphereCastRadius, ndir, out hit, dist + 0.25f, hittableLayers, QueryTriggerInteraction.Ignore))
+            Physics.SphereCast(castOrigin, sphereCastRadius, ndir, out hit, dist + 0.25f + castBackoff, hittableLayers, QueryTriggerInteraction.Ignore))
             return true;
 
         return false;
@@ -202,7 +208,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
         Vector3 toTarget = hit.point - start;
         float totalDist = toTarget.magnitude;
 
-        if (boltPrefab == null || totalDist <= 0.0001f)
+        if (boltPrefab == null || totalDist <= 0.0001f || voxelLightning)
         {
             Vector3 fallback = totalDist > 0.0001f ? toTarget / totalDist : shotDir;
             ResolveImpact(hit, enemyAtShot, spawnIdAtShot, -(hit.normal.sqrMagnitude > 0.0001f ? hit.normal : fallback));

@@ -1,20 +1,37 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 public class TurretShooter : MonoBehaviour
 {
     [SerializeField] private Transform firePoint;
     private IShootingBehavior shootingBehavior;
     private ITurretStats stats;
+    private TurretVisualAnimator visualAnim;
+    private TurretAttackSync attackSync;
 
     private float fireCountdown;
     private Transform currentTarget;
 
     private bool _combatEnabled = true;
 
+    // Shots waiting for the release frame of the voxel Fire clip.
+    private struct PendingShot
+    {
+        public float ReleaseAt;
+        public Enemy Enemy;
+        public int SpawnId;
+    }
+    private readonly List<PendingShot> pending = new();
+
+    public Transform CurrentTarget => currentTarget;
+    public int PendingShots => pending.Count;
+
     void Awake()
     {
         stats = GetComponent<ITurretStats>();
         shootingBehavior = GetComponent<IShootingBehavior>();
+        visualAnim = GetComponent<TurretVisualAnimator>();
+        attackSync = GetComponent<TurretAttackSync>();
 
         if (shootingBehavior == null)
         {
@@ -23,9 +40,15 @@ public class TurretShooter : MonoBehaviour
         }
     }
 
+    void OnDisable()
+    {
+        pending.Clear();
+    }
+
     void Update()
     {
         if (!_combatEnabled) return;
+        ReleasePendingShots();
         if (currentTarget == null) return;
 
         fireCountdown -= Time.deltaTime;
@@ -49,11 +72,48 @@ public class TurretShooter : MonoBehaviour
     public void SetCombatEnabled(bool enabledCombat)
     {
         _combatEnabled = enabledCombat;
+        if (!enabledCombat) pending.Clear();
     }
 
     private void Shoot()
     {
         if (shootingBehavior == null || firePoint == null || stats == null) return;
-        shootingBehavior.Shoot(firePoint, currentTarget, stats);
+
+        if (attackSync == null)
+        {
+            shootingBehavior.Shoot(firePoint, currentTarget, stats);
+            if (visualAnim != null) visualAnim.PlayFire();
+            return;
+        }
+
+        float delay = attackSync.BeginAttack(1f / Mathf.Max(0.01f, stats.FireRate));
+        var enemy = currentTarget.GetComponent<Enemy>();
+        if (delay <= 0f || enemy == null)
+        {
+            Release(currentTarget);
+            return;
+        }
+        pending.Add(new PendingShot { ReleaseAt = Time.time + delay, Enemy = enemy, SpawnId = enemy.SpawnId });
+    }
+
+    private void ReleasePendingShots()
+    {
+        for (int i = 0; i < pending.Count; i++)
+        {
+            var shot = pending[i];
+            if (Time.time < shot.ReleaseAt) continue;
+            pending.RemoveAt(i--);
+
+            var e = shot.Enemy;
+            bool alive = e != null && e.gameObject.activeInHierarchy && e.IsSameSpawn(shot.SpawnId) && e.Health != null && !e.Health.IsDead();
+            Transform target = alive ? e.transform : currentTarget;
+            if (target != null) Release(target);
+        }
+    }
+
+    private void Release(Transform target)
+    {
+        attackSync.PrepareFirePoint(firePoint, target);
+        shootingBehavior.Shoot(firePoint, target, stats);
     }
 }

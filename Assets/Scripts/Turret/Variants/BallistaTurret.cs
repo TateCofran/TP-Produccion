@@ -15,6 +15,13 @@ public class BallistaTurret : MonoBehaviour, IShootingBehavior
     [SerializeField, Range(0f, 1f)] private float minDamageFactor = 0.5f;
 
     private readonly List<(float distance, Enemy enemy)> hits = new();
+    private TurretAttackSync attackSync;
+    private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
+
+    private void Awake()
+    {
+        attackSync = GetComponent<TurretAttackSync>();
+    }
 
     public int LastHitCount { get; private set; }
 
@@ -46,12 +53,26 @@ public class BallistaTurret : MonoBehaviour, IShootingBehavior
         }
 
         hits.Sort((a, b) => a.distance.CompareTo(b.distance));
+        var sync = HasVoxelShot ? attackSync : null;
+        float baseDamage = stats.Damage;
         for (int i = 0; i < hits.Count; i++)
         {
             float factor = Mathf.Max(minDamageFactor, 1f - falloffPerEnemy * i);
             var e = hits[i].enemy;
             if (e == null || e.Health == null || e.Health.IsDead()) continue;
-            e.Health.TakeDamage(TurretDamageCalculator.Compute(stats.Damage * factor, e, Turret.SynergyOf(Host)), this);
+            if (sync == null)
+            {
+                e.Health.TakeDamage(TurretDamageCalculator.Compute(baseDamage * factor, e, Turret.SynergyOf(Host)), this);
+                continue;
+            }
+            // The voxel bolt reaches each enemy in turn along its line.
+            int spawnId = e.SpawnId;
+            Vector3 at = origin + dir * hits[i].distance;
+            sync.AfterFlight(sync.FlightTime(origin, at), () =>
+            {
+                if (!TurretAttackSync.StillAlive(e, spawnId)) return;
+                e.Health.TakeDamage(TurretDamageCalculator.Compute(baseDamage * factor, e, Turret.SynergyOf(Host)), this);
+            });
         }
         LastHitCount = hits.Count;
 

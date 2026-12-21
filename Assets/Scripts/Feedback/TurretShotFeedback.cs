@@ -30,6 +30,19 @@ public class TurretShotFeedback : MonoBehaviour
     [SerializeField, Min(0f)] private float lightningJitter = 0.25f;
     [SerializeField, Min(2)] private int lightningSegments = 9;
 
+    private TurretAttackSync sync;
+    private bool syncSearched;
+
+    /// <summary>Voxel attack sync of this turret, when its model has animated voxel shots.</summary>
+    public TurretAttackSync Sync
+    {
+        get
+        {
+            if (!syncSearched) { syncSearched = true; sync = GetComponent<TurretAttackSync>(); }
+            return sync;
+        }
+    }
+
     private Vector3 barrelRest;
     private float recoilStart = -999f;
     private bool recoiling;
@@ -72,6 +85,8 @@ public class TurretShotFeedback : MonoBehaviour
 
     public void OnShot(Vector3 firePoint)
     {
+        // The voxel Fire clip already has its own recoil and muzzle flash.
+        if (Sync != null) return;
         EnsureBarrel();
         if (barrel != null)
         {
@@ -85,11 +100,13 @@ public class TurretShotFeedback : MonoBehaviour
 
     public void Tracer(Vector3 from, Vector3 to)
     {
+        if (Sync != null && Sync.HasShotVisual) { Sync.LaunchVisual(from, to); return; }
         FeedbackFxPool.Tracer(from, to, tracerColor, tracerWidth, tracerDuration);
     }
 
     public void Lightning(Vector3 from, Vector3 to)
     {
+        if (Sync != null && Sync.HasShotVisual) { Sync.LaunchVisual(from, to); return; }
         FeedbackFxPool.Lightning(from, to, lightningColor, lightningWidth, lightningDuration, lightningJitter, lightningSegments);
     }
 
