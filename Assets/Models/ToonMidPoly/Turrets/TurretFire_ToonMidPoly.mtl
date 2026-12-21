@@ -1,0 +1,17 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl StoneDark
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl LavaGlow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Obsidian
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl OrangeCloak
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

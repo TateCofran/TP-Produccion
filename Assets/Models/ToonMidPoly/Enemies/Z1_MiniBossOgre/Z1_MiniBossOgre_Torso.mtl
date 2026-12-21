@@ -1,0 +1,17 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl OgreSkin
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Leather
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl DarkIron
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl SilverSteel
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

@@ -1,0 +1,17 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl MageCrimson
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl MageGoldStripe
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Bone
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl VioletFlame
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

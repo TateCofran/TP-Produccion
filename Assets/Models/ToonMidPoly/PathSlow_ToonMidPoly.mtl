@@ -1,0 +1,13 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl IceStone
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl IceCrystal
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Snow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

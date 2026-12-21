@@ -56,6 +56,7 @@ public class Ability_DisableTowersEMP : MonoBehaviour, IEnemyAbility
             turret.DisableFor(disableDuration);
         }
 
+        if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
         if (empVfxPrefab != null)
         {
             VfxPool.Spawn(empVfxPrefab, center, Quaternion.identity, 3f);

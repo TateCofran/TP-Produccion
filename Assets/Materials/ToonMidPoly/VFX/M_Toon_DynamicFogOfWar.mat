@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Toon_DynamicFogOfWar
+  m_Shader: {fileID: 4800000, guid: 8ae49e63975aacf4a805d979293fd327, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CloudScale: 2
+    - _Dissolve: 0
+    - _FlowSpeed: 0.35
+    - _SparkIntensity: 0.6
+    - _WaveHeight: 0.14
+    - _WorldBlend: 0
+    m_Colors:
+    - _DissolveDirection: {r: 1, g: 0, b: 0, a: 0}
+    - _EdgeFade: {r: 0, g: 0, b: 0, a: 0}
+    - _NormalDeepColor: {r: 0.08, g: 0.12, b: 0.2, a: 0.97}
+    - _NormalEdgeGlow: {r: 0.35, g: 1.75, b: 2.35, a: 1}
+    - _NormalHighlight: {r: 0.22, g: 0.34, b: 0.5, a: 1}
+    - _NormalMidColor: {r: 0.13, g: 0.19, b: 0.31, a: 0.96}
+    - _OtherDeepColor: {r: 0.11, g: 0.05, b: 0.14, a: 0.98}
+    - _OtherEdgeGlow: {r: 2.4, g: 0.32, b: 0.62, a: 1}
+    - _OtherHighlight: {r: 0.36, g: 0.13, b: 0.29, a: 1}
+    - _OtherMidColor: {r: 0.2, g: 0.08, b: 0.21, a: 0.97}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

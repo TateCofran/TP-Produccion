@@ -6,6 +6,6 @@ public class EnemyDeathHandler : MonoBehaviour, IEnemyDeathHandler
     {
         if (!enemy) return;
 
-        enemy.NotifyDeath();
+        enemy.OnEnemyDeath(enemy);
     }
 }

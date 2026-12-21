@@ -1,0 +1,516 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!74 &7400000
+AnimationClip:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: MiniBossGoblin_Walk
+  serializedVersion: 7
+  m_Legacy: 0
+  m_Compressed: 0
+  m_UseHighQualityCurve: 1
+  m_RotationCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0.052335955, y: -0, z: -0, w: 0.9986295}
+        inSlope: {x: 0, y: 0, z: 0, w: 0}
+        outSlope: {x: 0.097361565, y: 0.21964538, z: -0.086684935, w: -0.01592329}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: 0.08446527, y: 0.07248298, z: -0.02860603, w: 0.9933748}
+        inSlope: {x: 0.097361565, y: 0.21964538, z: -0.086684935, w: -0.01592329}
+        outSlope: {x: -0.097361565, y: -0.21964538, z: 0.086684935, w: 0.01592329}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: 0.052335955, y: -0, z: -0, w: 0.9986295}
+        inSlope: {x: -0.097361565, y: -0.21964538, z: 0.086684935, w: 0.01592329}
+        outSlope: {x: 0.09736157, y: -0.21964541, z: 0.08668494, w: -0.015923291}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: 0.08446527, y: -0.07248298, z: 0.02860603, w: 0.9933748}
+        inSlope: {x: 0.09736157, y: -0.21964541, z: 0.08668494, w: -0.015923291}
+        outSlope: {x: -0.09736156, y: 0.21964537, z: -0.08668493, w: 0.015923288}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: 0.052335955, y: -0, z: -0, w: 0.9986295}
+        inSlope: {x: -0.09736156, y: 0.21964537, z: -0.08668493, w: 0.015923288}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Torso
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0.023559764, y: -0, z: -0, w: 0.9997224}
+        inSlope: {x: 0, y: 0, z: 0, w: 0}
+        outSlope: {x: -0.0026583783, y: -0.15728135, z: 0.056534804, w: -0.0046777}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: -0.024437029, y: -0.05190285, z: 0.018656487, w: 0.9981788}
+        inSlope: {x: -0.0026583783, y: -0.15728135, z: 0.056534804, w: -0.0046777}
+        outSlope: {x: 0.0026583783, y: 0.15728135, z: -0.056534804, w: 0.0046777}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: -0.023559764, y: -0, z: -0, w: 0.9997224}
+        inSlope: {x: 0.0026583783, y: 0.15728135, z: -0.056534804, w: 0.0046777}
+        outSlope: {x: -0.0026583786, y: 0.15728137, z: -0.05653481, w: -0.0046777003}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: -0.024437029, y: 0.05190285, z: -0.018656487, w: 0.9981788}
+        inSlope: {x: -0.0026583786, y: 0.15728137, z: -0.05653481, w: -0.0046777003}
+        outSlope: {x: 0.002658378, y: -0.15728134, z: 0.0565348, w: 0.0046777}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: -0.023559764, y: -0, z: -0, w: 0.9997224}
+        inSlope: {x: 0.002658378, y: -0.15728134, z: 0.0565348, w: 0.0046777}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Torso/Head
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: -0, z: -0.0784591, w: 0.9969173}
+        inSlope: {x: 0, y: 0, z: 0, w: 0}
+        outSlope: {x: 0.52332395, y: 0.055003565, z: -0.07418588, w: -0.053043798}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: 0.17269692, y: 0.018151177, z: -0.10294044, w: 0.97941285}
+        inSlope: {x: 0.52332395, y: 0.055003565, z: -0.07418588, w: -0.053043798}
+        outSlope: {x: -0.52332395, y: -0.055003565, z: 0.07418588, w: 0.053043798}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: 0, y: -0, z: -0.0784591, w: 0.9969173}
+        inSlope: {x: -0.52332395, y: -0.055003565, z: 0.07418588, w: 0.053043798}
+        outSlope: {x: -0.471447, y: -0.049551077, z: -0.075098336, w: -0.044362474}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: -0.1555775, y: -0.016351854, z: -0.10324155, w: 0.9822777}
+        inSlope: {x: -0.471447, y: -0.049551077, z: -0.075098336, w: -0.044362474}
+        outSlope: {x: 0.4714469, y: 0.049551066, z: 0.07509832, w: 0.044362467}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: 0, y: -0, z: -0.0784591, w: 0.9969173}
+        inSlope: {x: 0.4714469, y: 0.049551066, z: 0.07509832, w: 0.044362467}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Torso/Arm_L
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0.12149366, y: 0.0095617585, z: 0.07787427, w: 0.98948646}
+        inSlope: {x: 0, y: 0, z: 0, w: 0}
+        outSlope: {x: -0.4137198, y: 0.032560453, z: -0.00632911, w: -0.080418944}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: -0.2580212, y: 0.020306708, z: 0.07578567, w: 0.9629482}
+        inSlope: {x: -0.4137198, y: 0.032560453, z: -0.00632911, w: -0.080418944}
+        outSlope: {x: 0.4137198, y: -0.032560453, z: 0.00632911, w: 0.080418944}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: -0.12149366, y: 0.0095617585, z: 0.07787427, w: 0.98948646}
+        inSlope: {x: 0.4137198, y: -0.032560453, z: 0.00632911, w: 0.080418944}
+        outSlope: {x: 0.36816263, y: -0.028975027, z: 0.0017721998, w: 0.022517733}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: 0, y: -0, z: 0.0784591, w: 0.9969173}
+        inSlope: {x: 0.36816263, y: -0.028975027, z: 0.0017721998, w: 0.022517733}
+        outSlope: {x: -0.36816257, y: 0.028975021, z: -0.0017721994, w: -0.02251773}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: -0.12149366, y: 0.0095617585, z: 0.07787427, w: 0.98948646}
+        inSlope: {x: -0.36816257, y: 0.028975021, z: -0.0017721994, w: -0.02251773}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Torso/Arm_R
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: -0, z: -0, w: 1}
+        inSlope: {x: 0, y: 0, z: 0, w: 0}
+        outSlope: {x: -0.57820904, y: 0, z: 0, w: -0.055675253}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: -0.190809, y: -0, z: -0, w: 0.98162717}
+        inSlope: {x: -0.57820904, y: 0, z: 0, w: -0.055675253}
+        outSlope: {x: 0.57820904, y: 0, z: 0, w: 0.055675253}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: 0, y: -0, z: -0, w: 1}
+        inSlope: {x: 0.57820904, y: 0, z: 0, w: 0.055675253}
+        outSlope: {x: 0.5324557, y: 0, z: 0, w: -0.047145832}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: 0.17571037, y: -0, z: -0, w: 0.9844419}
+        inSlope: {x: 0.5324557, y: 0, z: 0, w: -0.047145832}
+        outSlope: {x: -0.53245556, y: 0, z: 0, w: 0.04714582}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: 0, y: -0, z: -0, w: 1}
+        inSlope: {x: -0.53245556, y: 0, z: 0, w: 0.04714582}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Leg_L
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: 0, y: -0, z: -0, w: 1}
+        inSlope: {x: 0, y: 0, z: 0, w: 0}
+        outSlope: {x: 0.5324556, y: 0, z: 0, w: -0.04714583}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: 0.17571037, y: -0, z: -0, w: 0.9844419}
+        inSlope: {x: 0.5324556, y: 0, z: 0, w: -0.04714583}
+        outSlope: {x: -0.5324556, y: 0, z: 0, w: 0.04714583}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: 0, y: -0, z: -0, w: 1}
+        inSlope: {x: -0.5324556, y: 0, z: 0, w: 0.04714583}
+        outSlope: {x: -0.5782091, y: 0, z: 0, w: -0.055675257}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: -0.190809, y: -0, z: -0, w: 0.98162717}
+        inSlope: {x: -0.5782091, y: 0, z: 0, w: -0.055675257}
+        outSlope: {x: 0.578209, y: 0, z: 0, w: 0.055675246}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: 0, y: -0, z: -0, w: 1}
+        inSlope: {x: 0.578209, y: 0, z: 0, w: 0.055675246}
+        outSlope: {x: 0, y: 0, z: 0, w: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0, w: 0}
+        outWeight: {x: 0, y: 0, z: 0, w: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Leg_R
+  m_CompressedRotationCurves: []
+  m_EulerCurves: []
+  m_PositionCurves:
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: {x: -0, y: 0.612, z: 0}
+        inSlope: {x: 0, y: 0, z: 0}
+        outSlope: {x: 0, y: 0.25454542, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.165
+        value: {x: -0, y: 0.654, z: 0}
+        inSlope: {x: 0, y: 0.25454542, z: 0}
+        outSlope: {x: 0, y: 0.10909095, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.33
+        value: {x: -0, y: 0.672, z: 0}
+        inSlope: {x: 0, y: 0.10909095, z: 0}
+        outSlope: {x: 0, y: -0.21818191, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.495
+        value: {x: -0, y: 0.636, z: 0}
+        inSlope: {x: 0, y: -0.21818191, z: 0}
+        outSlope: {x: 0, y: -0.14545447, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.66
+        value: {x: -0, y: 0.612, z: 0}
+        inSlope: {x: 0, y: -0.14545447, z: 0}
+        outSlope: {x: 0, y: 0.25454548, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.825
+        value: {x: -0, y: 0.654, z: 0}
+        inSlope: {x: 0, y: 0.25454548, z: 0}
+        outSlope: {x: 0, y: 0.10909093, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 0.99
+        value: {x: -0, y: 0.672, z: 0}
+        inSlope: {x: 0, y: 0.10909093, z: 0}
+        outSlope: {x: 0, y: -0.21818195, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 1.155
+        value: {x: -0, y: 0.636, z: 0}
+        inSlope: {x: 0, y: -0.21818195, z: 0}
+        outSlope: {x: 0, y: -0.1454544, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      - serializedVersion: 3
+        time: 1.32
+        value: {x: -0, y: 0.612, z: 0}
+        inSlope: {x: 0, y: -0.1454544, z: 0}
+        outSlope: {x: 0, y: 0, z: 0}
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    path: MiniBossGoblin_Root/Torso
+  m_ScaleCurves: []
+  m_FloatCurves: []
+  m_PPtrCurves: []
+  m_SampleRate: 60
+  m_WrapMode: 2
+  m_Bounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_ClipBindingConstant:
+    genericBindings:
+    - serializedVersion: 2
+      path: 3404604977
+      attribute: 1
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3404604977
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 675769036
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3403952332
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 820710831
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 1954046289
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 2390187058
+      attribute: 2
+      script: {fileID: 0}
+      typeID: 4
+      customType: 0
+      isPPtrCurve: 0
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    pptrCurveMapping: []
+  m_AnimationClipSettings:
+    serializedVersion: 2
+    m_AdditiveReferencePoseClip: {fileID: 0}
+    m_AdditiveReferencePoseTime: 0
+    m_StartTime: 0
+    m_StopTime: 1.32
+    m_OrientationOffsetY: 0
+    m_Level: 0
+    m_CycleOffset: 0
+    m_HasAdditiveReferencePose: 0
+    m_LoopTime: 1
+    m_LoopBlend: 0
+    m_LoopBlendOrientation: 0
+    m_LoopBlendPositionY: 0
+    m_LoopBlendPositionXZ: 0
+    m_KeepOriginalOrientation: 0
+    m_KeepOriginalPositionY: 1
+    m_KeepOriginalPositionXZ: 0
+    m_HeightFromFeet: 0
+    m_Mirror: 0
+  m_EditorCurves: []
+  m_EulerEditorCurves: []
+  m_HasGenericRootTransform: 0
+  m_HasMotionFloatCurves: 0
+  m_Events: []

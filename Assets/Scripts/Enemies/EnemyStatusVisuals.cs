@@ -39,6 +39,7 @@ public class EnemyStatusVisuals : MonoBehaviour
     private Color stunColor;
     private Color normalWorldColor;
     private Color otherWorldColor;
+    private EnemyVisualAnimator visualAnimator;
 
     private void Awake()
     {
@@ -51,6 +52,7 @@ public class EnemyStatusVisuals : MonoBehaviour
         otherWorldColor.a = exposedAlpha;
         effects = GetComponent<EnemyEffects>();
         bounty = GetComponent<BountyMarker>();
+        visualAnimator = GetComponent<EnemyVisualAnimator>();
         animator = GetComponentInChildren<Animator>(true);
         block = new MaterialPropertyBlock();
         CacheRenderers();
@@ -76,7 +78,11 @@ public class EnemyStatusVisuals : MonoBehaviour
 
     private static bool IsBodyRenderer(Renderer r)
     {
-        return r != null && !(r is ParticleSystemRenderer) && !(r is LineRenderer) && !(r is TrailRenderer) && !(r is SpriteRenderer) && r.GetComponentInParent<Canvas>() == null && r.GetComponent<TMPro.TMP_Text>() == null;
+        if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || r is SpriteRenderer) return false;
+        if (r.GetComponentInParent<Canvas>() != null || r.GetComponent<TMPro.TMP_Text>() != null) return false;
+        string n = r.name;
+        if (n.IndexOf("Aura", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Shield", System.StringComparison.OrdinalIgnoreCase) >= 0) return false;
+        return true;
     }
 
     private void OnDisable()
@@ -106,7 +112,11 @@ public class EnemyStatusVisuals : MonoBehaviour
         if (!Mathf.Approximately(tint, appliedTint) || bountyActive != appliedBounty)
             ApplyTint(tint);
 
-        if (animator != null) animator.speed = effects.CurrentSpeedMultiplier;
+        if (animator != null)
+        {
+            bool exiting = visualAnimator != null && visualAnimator.IsPlayingExitAnimation;
+            animator.speed = exiting ? 1f : effects.CurrentSpeedMultiplier;
+        }
 
         bool stunned = effects.IsStunned;
         if (stunned != stunShown)

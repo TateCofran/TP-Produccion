@@ -73,6 +73,7 @@ public class Ability_SecondLifeBerserk : MonoBehaviour, IEnemyAbility
                 _ctx.Effects.AddSpeedMultiplier(this, speedMultiplier, 9999f);
         }
 
+        if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
         if (reviveVfx != null)
         {
             VfxPool.Spawn(reviveVfx, _ctx.Transform.position, Quaternion.identity, 2.0f, _ctx.Transform);

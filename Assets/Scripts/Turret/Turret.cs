@@ -116,7 +116,11 @@ public class Turret : MonoBehaviour
         if (isPlaced == placed) return;
         isPlaced = placed;
         ToggleCombat(isPlaced);
-        if (isPlaced && isActiveAndEnabled) TurretManager.Instance?.RegisterTurret(this);
+        if (isPlaced && isActiveAndEnabled)
+        {
+            TurretManager.Instance?.RegisterTurret(this);
+            if (TryGetComponent(out TurretVisualAnimator visualAnim)) visualAnim.PlayBuild();
+        }
         else if (TurretManager.Existing != null) TurretManager.Existing.UnregisterTurret(this);
     }
 

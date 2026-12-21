@@ -75,9 +75,11 @@ public class Ability_ShieldAuraHpBoost : MonoBehaviour, IEnemyAbility
             if (enemy == null || enemy.Health == null) continue;
 
             bool applied = enemy.Health.TryApplyShieldAuraBoost(hpMultiplier);
-            if (applied && shieldVfxPrefab != null)
+            if (applied)
             {
-                VfxPool.Spawn(shieldVfxPrefab, enemy.transform.position, Quaternion.identity, vfxLifetime, enemy.transform);
+                if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
+                if (shieldVfxPrefab != null)
+                    VfxPool.Spawn(shieldVfxPrefab, enemy.transform.position, Quaternion.identity, vfxLifetime, enemy.transform);
             }
         }
     }

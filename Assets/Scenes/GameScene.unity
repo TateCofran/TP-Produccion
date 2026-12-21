@@ -160,6 +160,10 @@ MonoBehaviour:
   respawnEveryNWaves: 5
   maxActiveZones: 3
   heightAboveFog: 0.15
+  cursedEveryNZones: 3
+  cursedRewardCount: 2
+  cursedPackSize: 6
+  spawnManager: {fileID: 0}
   visibleZoomThreshold: 0.6
   icons: []
   claimVfxPrefab: {fileID: 0}
@@ -5840,6 +5844,12 @@ MonoBehaviour:
   duration: 0.2
   chromaticIntensity: 1
   distortionIntensity: -0.25
+  rippleDuration: 0.45
+  rippleAlpha: 0.45
+  rippleThickness: 0.12
+  reducedFadeDuration: 0.2
+  reducedFadeAlpha: 0.25
+  rippleSortingOrder: 900
 --- !u!1 &902611691
 GameObject:
   m_ObjectHideFlags: 0
@@ -11947,6 +11957,8 @@ MonoBehaviour:
   bigHitThreshold: 0.3
   spawnOffset: {x: 0, y: 1.8, z: 0}
   randomSpread: 0.35
+  mergeWindow: 0.25
+  mergePunchScale: 1.1
 --- !u!1 &1953353240
 GameObject:
   m_ObjectHideFlags: 0
@@ -13318,10 +13330,12 @@ MonoBehaviour:
   radiusInTiles: 6
   heightOffset: 0.3
   overlapEpsilon: 0.01
-  normalWorldMaterial: {fileID: 2100000, guid: 6c95633699f9a1a4baa4703aaabd89d6, type: 2}
-  otherWorldMaterial: {fileID: 2100000, guid: 0a87f9acfd4b5184ca3880d193ec9710, type: 2}
+  normalWorldMaterial: {fileID: 2100000, guid: 7e8ceb2e94334a94c8831170838eb1fa, type: 2}
+  otherWorldMaterial: {fileID: 2100000, guid: 7e8ceb2e94334a94c8831170838eb1fa, type: 2}
+  revealVfxPrefab: {fileID: 4333446805974493144, guid: 88e15fc672a4e394a80be43d61e0c83f, type: 3}
+  worldBlendSpeed: 2.2
   fogLayerName: Fog
-  dissolveDuration: 0.4
+  dissolveDuration: 0.55
   dissolveNoiseDelay: 0.08
   dissolveDelayPerUnit: 0.02
   dissolveSink: 0.15
@@ -13856,6 +13870,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &114169310696324946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5839791558648149287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55e0e607d1b041259a9f9703321bd998, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  essences: {fileID: 0}
+  mechanic: {fileID: 0}
+  chargePerEssence: 0.4
+  maxBankedCharge: 100
 --- !u!114 &172166922095251855
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15681,6 +15711,7 @@ MonoBehaviour:
   otherProgress: 0
   speedPerSecond: 20
   passiveMultiplier: 0.25
+  laneBonus: 0.1
   toggleKey: 106
   toggleCooldownSeconds: 5
 --- !u!224 &2211636703037230857
@@ -16423,6 +16454,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca6b1fc2ce3bc3341ae27538c90537c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  buttonWorldYOffset: 1
+  buttonScreenYOffset: 24
+  buttonPivotBottom: 1
+  normalWorldFill: {fileID: 8296576713939227880}
+  otherWorldFill: {fileID: 4873997717838269139}
+  worldToggleCooldownFill: {fileID: 4785880011866820785}
+  meterGraphic: {fileID: 4785880011866820785}
+  meterValue: 0.523
+  worldIcon: {fileID: 4785880011866820785}
+  normalWorldSprite: {fileID: 21300000, guid: 11280c14b45b11742bcb3456a060abc0, type: 3}
+  otherWorldSprite: {fileID: 21300000, guid: 8ca198d934481ed44b65324829353f9d, type: 3}
+  pulseScale: 1.2
+  pulseSpeed: 2.5
+  uiContainer: {fileID: 417707442287562383}
+  blinkSpeed: 0.6
+  blinkColor: {r: 1.5, g: 1.5, b: 1.5, a: 1.5}
+  cooldownRing: {fileID: 0}
+  ringShakeDistance: 8
+  ringShakeDuration: 0.25
+  lanesLabel: {fileID: 0}
   grid: {fileID: 6620364335412929145}
   tilePanelRoot: {fileID: 7037329221154519009}
   tileButtons:
@@ -16461,25 +16512,6 @@ MonoBehaviour:
     m_Bits: 8
   placeWithUI: 0
   enableDupesSystem: 1
-  normalWorldFill: {fileID: 8296576713939227880}
-  otherWorldFill: {fileID: 4873997717838269139}
-  worldToggleCooldownFill: {fileID: 4785880011866820785}
-  meterGraphic: {fileID: 4785880011866820785}
-  meterValue: 0.523
-  worldIcon: {fileID: 4785880011866820785}
-  normalWorldSprite: {fileID: 21300000, guid: 11280c14b45b11742bcb3456a060abc0, type: 3}
-  otherWorldSprite: {fileID: 21300000, guid: 8ca198d934481ed44b65324829353f9d, type: 3}
-  pulseScale: 1.2
-  pulseSpeed: 2.5
-  uiContainer: {fileID: 417707442287562383}
-  blinkSpeed: 0.6
-  blinkColor: {r: 1.5, g: 1.5, b: 1.5, a: 1.5}
-  cooldownRing: {fileID: 0}
-  ringShakeDistance: 8
-  ringShakeDuration: 0.25
-  buttonWorldYOffset: 1
-  buttonScreenYOffset: 24
-  buttonPivotBottom: 1
 --- !u!222 &3293740480210913055
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -17690,9 +17722,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pausePanel: {fileID: 5134310083724610351}
   pausePanelTag: PausePanel
-  pausePanelName: PausePanel
   resultScene: ResultScene
-  wavesToWin: 30
   mainMenuScene: Menu
   gameplayScene: GameScene
   debugWaveToJump: 31
@@ -18234,6 +18264,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 64b6841e37ef9a04299479fcf8e30726, type: 2}
   - {fileID: 11400000, guid: 1b5bea8ed0a6e294da3da5a0be691591, type: 2}
   - {fileID: 11400000, guid: f4b74532d8a24f1428efe583eb8ad9fc, type: 2}
+  cursedPackInterval: 0.5
+  cursedPackDelay: 2
+  warningLeadSeconds: 1
   eliteRules: {fileID: 11400000, guid: 4436d1b055708074eb246c6e65d67bd6, type: 2}
 --- !u!223 &5471611011502223294
 Canvas:
@@ -19899,10 +19932,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mechanic: {fileID: 2182181466141838572}
   essenceUI: {fileID: 6402472055481174259}
-  labBlueUpgradeId: upgrade_moreEssencePerSwitchTile
-  blueBonusPerLevel: 1
-  workshopRedUpgradeId: upgrade_moreEssencePerSwitchTurret
-  redBonusPerLevel: 1
   totalBlueEssences: 0
   totalRedEssences: 0
   OnBlueEssenceGained:
@@ -19970,7 +19999,8 @@ MonoBehaviour:
   enableAll: 1
   enableDamage: 1
   damagePerHit: 1
-  damageCooldown: 150
+  damageTickInterval: 0.5
+  tileDpsScale: 0.85
   enableSlow: 1
   slowMultiplier: 0.5
   slowMax: 0.95
@@ -22084,6 +22114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8da5fd4545793cb4eafac13b47ae7957, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  levelCurveFactor: 0.35
 --- !u!222 &8511056572425275026
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -23118,19 +23149,3 @@ SceneRoots:
   - {fileID: 2048374534}
   - {fileID: 41648271}
   - {fileID: 908732469}
---- !u!114 &114169310696324946
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5839791558648149287}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55e0e607d1b041259a9f9703321bd998, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  essences: {fileID: 0}
-  mechanic: {fileID: 0}
-  chargePerEssence: 0.4
-  maxBankedCharge: 100

@@ -99,6 +99,7 @@ public class Ability_SpawnMinionsPeriodic : MonoBehaviour, IEnemyAbility
             enemy.MarkAsSummoned();
             WaveManager.Instance?.RegisterExtraEnemies(1);
 
+            if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
             if (spawnVfxPrefab != null)
             {
                 VfxPool.Spawn(spawnVfxPrefab, spawnPos, Quaternion.identity, 2f);

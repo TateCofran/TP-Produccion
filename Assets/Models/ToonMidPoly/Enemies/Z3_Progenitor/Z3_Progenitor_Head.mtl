@@ -1,0 +1,37 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl VampirePale
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl AbyssIndigo
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl DarkHair
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl DarkSocket
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl EyeCrimson
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl IvoryTooth
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl GothicBlack
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl GoldArmor
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl CrimsonArmor
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

@@ -20,6 +20,8 @@ public class FogOfWarSystem : MonoBehaviour
     [Header("Materials")]
     [SerializeField] private Material normalWorldMaterial;
     [SerializeField] private Material otherWorldMaterial;
+    [SerializeField] private GameObject revealVfxPrefab;
+    [SerializeField, Min(0.2f)] private float worldBlendSpeed = 2.2f;
 
     [Header("Layer")]
     [SerializeField] private string fogLayerName = "Fog";
@@ -55,8 +57,13 @@ public class FogOfWarSystem : MonoBehaviour
 
     private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
     private static readonly int DissolveDirectionId = Shader.PropertyToID("_DissolveDirection");
+    private static readonly int EdgeFadeId = Shader.PropertyToID("_EdgeFade");
+    private static readonly int WorldBlendId = Shader.PropertyToID("_WorldBlend");
     private readonly List<Dissolving> dissolving = new List<Dissolving>();
     private MaterialPropertyBlock dissolveBlock;
+    private Mesh subdividedFogMesh;
+    private float currentWorldBlend;
+    private float targetWorldBlend;
 
     public int DissolvingCount => dissolving.Count;
 
@@ -130,6 +137,10 @@ public class FogOfWarSystem : MonoBehaviour
         initialized = true;
 
         EnsureRadiusAround(Vector2Int.zero);
+        RefreshAllEdgeMasks();
+        targetWorldBlend = WorldState.IsOther ? 1f : 0f;
+        currentWorldBlend = targetWorldBlend;
+        ApplyWorldBlendToMaterials(currentWorldBlend);
         Debug.Log($"[FogOfWarSystem] Fog grid created with {activeTiles.Count} tiles (step {step})");
         OnGridInitialized?.Invoke();
     }
@@ -232,6 +243,11 @@ public class FogOfWarSystem : MonoBehaviour
 
         if (toReveal.Count > 0)
         {
+            RefreshAllEdgeMasks();
+            if (revealVfxPrefab != null)
+            {
+                VfxPool.Spawn(revealVfxPrefab, source + Vector3.up * 0.35f, Quaternion.identity, 1.2f);
+            }
             OnFogRevealed?.Invoke(toReveal.Count);
             GrantFogEssence(toReveal.Count);
         }
@@ -273,6 +289,12 @@ public class FogOfWarSystem : MonoBehaviour
 
     private void Update()
     {
+        if (!Mathf.Approximately(currentWorldBlend, targetWorldBlend))
+        {
+            currentWorldBlend = Mathf.MoveTowards(currentWorldBlend, targetWorldBlend, worldBlendSpeed * Time.deltaTime);
+            ApplyWorldBlendToMaterials(currentWorldBlend);
+        }
+
         if (dissolving.Count == 0) return;
         float now = Time.time;
 
@@ -362,10 +384,16 @@ public class FogOfWarSystem : MonoBehaviour
         {
             go = new GameObject("FogTile");
             go.transform.SetParent(fogRoot, false);
-            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = "FogQuad";
+            var quad = new GameObject("FogCloudMesh");
             quad.transform.SetParent(go.transform, false);
-            quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            quad.transform.localPosition = Vector3.zero;
+            quad.transform.localRotation = Quaternion.identity;
+            quad.transform.localScale = Vector3.one;
+            var mf = quad.AddComponent<MeshFilter>();
+            mf.sharedMesh = GetSubdividedFogMesh();
+            var mr = quad.AddComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
         }
 
         foreach (var c in go.GetComponentsInChildren<Collider>(true))
@@ -390,10 +418,93 @@ public class FogOfWarSystem : MonoBehaviour
 
     private void HandleWorldChanged(ShiftingWorldMechanic.World world)
     {
+        targetWorldBlend = WorldState.IsOther ? 1f : 0f;
         var mat = CurrentMaterial();
         if (mat == null) return;
+        // If using unified dynamic Toon Fog shader, smooth _WorldBlend handles the shift without hard pop!
+        if (normalWorldMaterial != null && normalWorldMaterial.HasProperty(WorldBlendId))
+        {
+            return;
+        }
         foreach (var go in allTiles)
             if (go != null) ApplyMaterial(go, mat);
+    }
+
+    private void ApplyWorldBlendToMaterials(float blend)
+    {
+        if (normalWorldMaterial != null && normalWorldMaterial.HasProperty(WorldBlendId))
+            normalWorldMaterial.SetFloat(WorldBlendId, blend);
+        if (otherWorldMaterial != null && otherWorldMaterial.HasProperty(WorldBlendId))
+            otherWorldMaterial.SetFloat(WorldBlendId, blend);
+    }
+
+    private void RefreshAllEdgeMasks()
+    {
+        dissolveBlock ??= new MaterialPropertyBlock();
+        foreach (var kv in activeTiles)
+        {
+            Vector2Int idx = kv.Key;
+            GameObject go = kv.Value;
+            if (go == null) continue;
+
+            Vector4 mask = new Vector4(
+                revealed.Contains(idx + Vector2Int.left)  ? 1f : 0f,
+                revealed.Contains(idx + Vector2Int.right) ? 1f : 0f,
+                revealed.Contains(idx + Vector2Int.down)  ? 1f : 0f,
+                revealed.Contains(idx + Vector2Int.up)    ? 1f : 0f
+            );
+
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.GetPropertyBlock(dissolveBlock);
+                dissolveBlock.SetVector(EdgeFadeId, mask);
+                r.SetPropertyBlock(dissolveBlock);
+            }
+        }
+    }
+
+    private Mesh GetSubdividedFogMesh()
+    {
+        if (subdividedFogMesh != null) return subdividedFogMesh;
+        const int seg = 6;
+        var mesh = new Mesh { name = "DynamicToonFogTileMesh" };
+        var verts = new Vector3[(seg + 1) * (seg + 1)];
+        var uvs = new Vector2[verts.Length];
+        var tris = new int[seg * seg * 6];
+        // Slight overlap (1.04) ensures smooth cloud blending between adjacent tiles
+        const float span = 1.04f;
+        int vi = 0;
+        for (int z = 0; z <= seg; z++)
+        {
+            float tz = z / (float)seg;
+            for (int x = 0; x <= seg; x++)
+            {
+                float tx = x / (float)seg;
+                verts[vi] = new Vector3((tx - 0.5f) * span, 0f, (tz - 0.5f) * span);
+                uvs[vi] = new Vector2(tx, tz);
+                vi++;
+            }
+        }
+        int ti = 0;
+        for (int z = 0; z < seg; z++)
+        {
+            for (int x = 0; x < seg; x++)
+            {
+                int a = z * (seg + 1) + x;
+                int b = a + seg + 1;
+                int c = b + 1;
+                int d = a + 1;
+                tris[ti++] = a; tris[ti++] = b; tris[ti++] = c;
+                tris[ti++] = a; tris[ti++] = c; tris[ti++] = d;
+            }
+        }
+        mesh.vertices = verts;
+        mesh.uv = uvs;
+        mesh.triangles = tris;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        subdividedFogMesh = mesh;
+        return mesh;
     }
 
     private static void ApplyMaterial(GameObject go, Material mat)

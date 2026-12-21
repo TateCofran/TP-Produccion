@@ -34,6 +34,7 @@ public class Ability_SelfHealPeriodic : MonoBehaviour, IEnemyAbility
         if (healAmount <= 0f) return;
 
         _ctx.Health.Heal(healAmount);
+        if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
 
         if (healVfxPrefab != null)
         {

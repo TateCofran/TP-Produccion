@@ -1,0 +1,17 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl ArcaneStone
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl ArcaneTop
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl ExposureRune
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Crystal
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

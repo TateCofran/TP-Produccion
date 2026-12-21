@@ -112,6 +112,7 @@ public class Ability_DestroyRandomTurretOnLowHP : MonoBehaviour, IEnemyAbility
 
         Vector3 pos = target.transform.position;
 
+        if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
         if (destroyVfxPrefab != null)
         {
             VfxPool.Spawn(destroyVfxPrefab, pos, Quaternion.identity, vfxLifetime);

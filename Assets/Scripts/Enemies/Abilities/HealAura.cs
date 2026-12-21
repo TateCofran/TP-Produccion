@@ -49,6 +49,7 @@ public class Ability_HealAura : MonoBehaviour, IEnemyAbility
             if (healAmount <= 0f) continue;
 
             e.Health.Heal(healAmount);
+            if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
 
             if (healPulseVfx != null)
             {

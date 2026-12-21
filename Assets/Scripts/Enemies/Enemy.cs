@@ -69,12 +69,17 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
     private List<IEnemyAbility> _abilities;
 
     private bool _removedFromWave;
+    private bool _isPlayingExit;
+    private Coroutine _exitCoroutine;
+    private Collider _cachedCollider;
+    private EnemyVisualAnimator _visualAnimator;
 
     private void Awake()
     {
         Health = GetComponent<EnemyHealth>();
         HealthBar = GetComponent<EnemyHealthBar>();
         _effects = GetComponent<EnemyEffects>();
+        _visualAnimator = GetComponent<EnemyVisualAnimator>();
         Elite = GetComponent<EliteController>();
         if (Elite == null) Elite = gameObject.AddComponent<EliteController>();
 
@@ -97,6 +102,16 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         hasHitCore = false;
         IsSummoned = false;
         LastHitSource = null;
+        if (_exitCoroutine != null)
+        {
+            StopCoroutine(_exitCoroutine);
+            _exitCoroutine = null;
+        }
+        _isPlayingExit = false;
+        if (_cachedCollider == null) _cachedCollider = GetComponent<Collider>();
+        if (_cachedCollider != null) _cachedCollider.enabled = true;
+        if (_visualAnimator != null) _visualAnimator.ResetForPool();
+
         if (_effects != null) _effects.ClearStatus();
         Elite.Clear();
         var bountyMarker = GetComponent<BountyMarker>();
@@ -132,6 +147,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
     private void Update()
     {
+        if (_isPlayingExit) return;
         if (_route.Count == 0 || _idx >= _route.Count) return;
         if (_effects != null && _effects.IsStunned) return;
 
@@ -162,6 +178,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
         float step = data.moveSpeed * speedMultiplier * Time.deltaTime;
         transform.position = Vector3.MoveTowards(current, target, step);
+        if (_visualAnimator != null) _visualAnimator.SetMoveSpeed(speedMultiplier);
 
         if (faceDirection && dir.sqrMagnitude > 0.0001f)
         {
@@ -225,13 +242,23 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
     {
         EnemyTracker.RegisterEnemy(this);
         _removedFromWave = false;
+        _isPlayingExit = false;
         hasHitCore = false;
+        if (_cachedCollider == null) _cachedCollider = GetComponent<Collider>();
+        if (_cachedCollider != null) _cachedCollider.enabled = true;
+        if (_visualAnimator != null) _visualAnimator.ResetForPool();
         SubscribeHealthEvents();
     }
 
     private void OnDisable()
     {
-        EnemyTracker.UnregisterEnemy(this);
+        if (_exitCoroutine != null)
+        {
+            StopCoroutine(_exitCoroutine);
+            _exitCoroutine = null;
+        }
+        _isPlayingExit = false;
+        if (TrackerIndex >= 0) EnemyTracker.UnregisterEnemy(this);
         UnsubscribeHealthEvents();
     }
 
@@ -275,17 +302,17 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         else if (core != null && data != null)
             core.TakeDamage(data.damageToCore);
 
-        NotifyDeath();
+        BeginExitSequence(isCoreAttack: true);
     }
 
     public void OnEnemyDeath(Enemy e)
     {
-        if (e != this) return;
+        if (e != this || _removedFromWave) return;
 
         foreach (var ab in _abilities)
             ab.OnDeath();
 
-        NotifyDeath();
+        BeginExitSequence(isCoreAttack: false);
     }
 
     public void NotifyDeath()
@@ -296,6 +323,53 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
         OnAnyEnemyKilled?.Invoke(this);
 
+        ReturnToPoolOrDisable();
+    }
+
+    public void PlayAbilityVisual()
+    {
+        if (_visualAnimator != null) _visualAnimator.PlayAbility();
+    }
+
+    private void BeginExitSequence(bool isCoreAttack)
+    {
+        if (_removedFromWave) return;
+        _removedFromWave = true;
+        _isPlayingExit = true;
+
+        EnemyTracker.UnregisterEnemy(this);
+        if (_cachedCollider == null) _cachedCollider = GetComponent<Collider>();
+        if (_cachedCollider != null) _cachedCollider.enabled = false;
+
+        OnAnyEnemyKilled?.Invoke(this);
+
+        if (_visualAnimator != null && isActiveAndEnabled)
+        {
+            float wait;
+            if (isCoreAttack)
+            {
+                _visualAnimator.PlayAttack();
+                wait = _visualAnimator.AttackExitDuration;
+            }
+            else
+            {
+                _visualAnimator.PlayDeath();
+                wait = _visualAnimator.DeathExitDuration;
+            }
+
+            if (_exitCoroutine != null) StopCoroutine(_exitCoroutine);
+            _exitCoroutine = StartCoroutine(DelayedPoolReturn(wait));
+        }
+        else
+        {
+            ReturnToPoolOrDisable();
+        }
+    }
+
+    private System.Collections.IEnumerator DelayedPoolReturn(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        _exitCoroutine = null;
         ReturnToPoolOrDisable();
     }
 

@@ -1,0 +1,13 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl RustBlade
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl DarkIron
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Bone
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

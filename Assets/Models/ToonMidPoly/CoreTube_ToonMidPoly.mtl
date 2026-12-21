@@ -1,0 +1,13 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl MetalFrame
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Liquid
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Glass
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

@@ -1,0 +1,21 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl Steel
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl ElectricGlow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl CreamStone
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Brass
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl YellowSuit
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxel Studio — Shadow Realms (Three.js → Unity)</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- Selector superior central: Vista Grilla vs Vista Individual vs Simulación + UI -->
+  <header id="mode-bar">
+    <div class="mode-switch">
+      <button id="btn-mode-grid" class="mode-btn" data-mode="grid">⊞ Grilla Completa (<span id="total-count">47</span>)</button>
+      <button id="btn-mode-single" class="mode-btn" data-mode="single">◎ Vista Individual</button>
+      <button id="btn-mode-game" class="mode-btn" data-mode="game">🎮 Simulación + UI</button>
+      <button id="btn-mode-hub" class="mode-btn" data-mode="hub">🏰 Entrada + Hub</button>
+    </div>
+
+    <div id="grid-filters" class="filter-pills hidden">
+      <button class="pill active" data-filter="all">Todos</button>
+      <button class="pill" data-filter="Enemies">Enemigos (15)</button>
+      <button class="pill" data-filter="Zona 1">Zona 1</button>
+      <button class="pill" data-filter="Zona 2">Zona 2</button>
+      <button class="pill" data-filter="Zona 3">Zona 3</button>
+      <button class="pill" data-filter="Torretas">Torretas (13)</button>
+      <button class="pill" data-filter="Tiles">Tiles (12)</button>
+    </div>
+  </header>
+
+  <!-- HUD superior izquierdo (Vista Individual) -->
+  <aside id="hud">
+    <div class="hud-header">
+      <span class="badge">VOXEL → UNITY</span>
+      <h1>Shadow Realms</h1>
+    </div>
+
+    <!-- Controles Vista Individual -->
+    <div id="hud-single">
+      <div class="hud-row">
+        <label for="model-select">Modelo</label>
+        <div class="select-nav">
+          <button id="btn-prev" class="icon-btn" title="Anterior (←)">◀</button>
+          <select id="model-select"></select>
+          <button id="btn-next" class="icon-btn" title="Siguiente (→)">▶</button>
+        </div>
+      </div>
+
+      <div class="hud-row" id="zone-row">
+        <label for="zone-select">Destino</label>
+        <select id="zone-select">
+          <option value="Zona 1">Enemies / Zona 1</option>
+          <option value="Zona 2">Enemies / Zona 2</option>
+          <option value="Zona 3">Enemies / Zona 3</option>
+          <option value="">Enemies (raíz)</option>
+        </select>
+      </div>
+
+      <div class="hud-row hidden" id="turret-dest-row">
+        <label>Destino</label>
+        <span class="dest-pill">Assets/Models/Turrets/</span>
+      </div>
+
+      <div class="hud-row hidden" id="tile-dest-row">
+        <label>Destino</label>
+        <span class="dest-pill">Assets/Models/Tiles/</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="stat-label">Triángulos</span>
+          <span class="stat-value" id="stat-tris">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Meshes</span>
+          <span class="stat-value" id="stat-meshes">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Materiales</span>
+          <span class="stat-value" id="stat-mats">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Tamaño (m)</span>
+          <span class="stat-value" id="stat-size">0 × 0 × 0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Base en Y</span>
+          <span class="stat-value" id="stat-ground">0.00m</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Clips anim.</span>
+          <span class="stat-value" id="stat-clips">0</span>
+        </div>
+      </div>
+
+      <div id="glb-report" class="glb-report hidden"></div>
+    </div>
+
+    <!-- Resumen Vista Grilla -->
+    <div id="hud-grid" class="hidden">
+      <p class="grid-hint">
+        Hacé <strong>clic en cualquier modelo</strong> de la grilla para abrirlo en Vista Individual, probar animaciones o testear su <code>.glb</code>.
+      </p>
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="stat-label">Mostrando</span>
+          <span class="stat-value" id="grid-stat-count">28</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Tris totales</span>
+          <span class="stat-value" id="grid-stat-tris">0</span>
+        </div>
+      </div>
+      <div id="grid-hover-card" class="hover-card hidden"></div>
+    </div>
+  </aside>
+
+  <!-- Barra inferior -->
+  <nav id="toolbar">
+    <div class="tool-group" id="cam-group">
+      <span class="group-label">Cámara</span>
+      <button data-cam="front">Frente (+Z)</button>
+      <button data-cam="back">Espalda</button>
+      <button data-cam="side">Perfil</button>
+      <button data-cam="top">Arriba</button>
+      <button data-cam="game">Vista Juego</button>
+      <button data-cam="frame">Encuadrar</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Acciones Vista Individual -->
+    <div class="tool-group" id="actions-single">
+      <button id="btn-test-glb" class="btn-secondary" title="Exporta en memoria y reimporta con GLTFLoader al costado">
+        Probar GLB
+      </button>
+      <button id="btn-export-unity" class="btn-primary" title="Guarda el .glb directo en Assets/Models/...">
+        Guardar en Unity
+      </button>
+      <button id="btn-download-glb" class="btn-ghost" title="Descarga el .glb en el navegador">
+        Descargar .glb
+      </button>
+    </div>
+
+    <!-- Acciones Vista Grilla -->
+    <div class="tool-group hidden" id="actions-grid">
+      <select id="grid-anim-select" class="toolbar-select" title="Cambiar la animación que reproducen todos los modelos en la grilla">
+        <option value="idle">Anim: Idle (Reposo)</option>
+        <option value="action">Anim: Run / Fire (Disparo)</option>
+        <option value="special">Anim: Ability / Build</option>
+        <option value="end">Anim: Death / Destroy</option>
+      </select>
+      <button id="btn-grid-anim" class="btn-secondary active" title="Pausar o reanudar animaciones en toda la grilla">
+        Play
+      </button>
+      <button id="btn-export-all" class="btn-primary" title="Exporta todos los modelos visibles directo a Assets/Models/">
+        Exportar visibles a Unity
+      </button>
+    </div>
+  </nav>
+
+  <!-- Recreación interactiva de la UI del juego Shadow Realms (Modo Simulación + UI) -->
+  <div id="game-ui-overlay" class="world-normal hidden">
+    <!-- Borde reactivo al Mundo Activo (Azul = Normal, Carmesí = Otro Mundo) -->
+    <div class="gu-world-vignette"></div>
+
+    <!-- Superior Izquierda: Pausa, Velocidad y Botones para probar Popups -->
+    <section class="gu-panel gu-top-left">
+      <div class="gu-row-controls">
+        <button id="gu-btn-pause" class="gu-btn">⏸ Pausa</button>
+        <div class="gu-speed-group">
+          <button class="gu-btn gu-speed-btn active" data-speed="1">1×</button>
+          <button class="gu-btn gu-speed-btn" data-speed="2">2×</button>
+          <button class="gu-btn gu-speed-btn" data-speed="3">3×</button>
+        </div>
+      </div>
+      <div class="gu-tester-label">Probar pantallas del juego</div>
+      <div class="gu-row-popups">
+        <button id="gu-btn-tile-modal" class="gu-btn gu-btn-blue">🧱 Elegir Tile</button>
+        <button id="gu-btn-turret-modal" class="gu-btn gu-btn-red">🗼 Elegir Torreta</button>
+        <button id="gu-btn-mod-modal" class="gu-btn gu-btn-purple">⚡ Modificador</button>
+        <button id="gu-btn-boss-toggle" class="gu-btn active">👑 Boss Bar</button>
+      </div>
+      <div class="gu-tip-line">Clic en una torreta 3D para inspeccionarla · <kbd>SHIFT</kbd> cambia de mundo</div>
+    </section>
+
+    <!-- Superior Centro (debajo del mode-bar): Boss Health Bar + Modificadores Activos -->
+    <section class="gu-top-center">
+      <div id="gu-boss-banner" class="gu-boss-banner">
+        <div class="gu-boss-header">
+          <span class="gu-boss-crown">👑 REY ORCO — JEFE ZONA 1</span>
+          <button id="gu-boss-hit" class="gu-mini-btn" title="Simular golpe crítico al jefe">-15% HP</button>
+        </div>
+        <div class="gu-boss-bar-track">
+          <div id="gu-boss-hp-fill" class="gu-boss-bar-fill" style="width: 74%"></div>
+        </div>
+        <div id="gu-boss-hp-text" class="gu-boss-hp-text">1.840 / 2.500 HP (74%)</div>
+      </div>
+      <div id="gu-mod-strip" class="gu-mod-strip"></div>
+    </section>
+
+    <!-- Superior Derecha: HUD de Oleada, Núcleo, Esencias y Próxima Oleada (UIController.cs) -->
+    <section class="gu-panel gu-top-right">
+      <div class="gu-wave-header">
+        <div>
+          <div class="gu-kicker" id="gu-zone-tag">Zona 1 · Horda Goblin</div>
+          <div class="gu-wave-title">OLEADA <span id="gu-wave-val">15 / 45</span></div>
+        </div>
+        <div class="gu-enemies-badge">
+          <span class="gu-kicker">Enemigos</span>
+          <strong id="gu-enemies-val">14 / 22</strong>
+        </div>
+      </div>
+
+      <div id="gu-core-card" class="gu-core-card">
+        <div class="gu-core-left">
+          <span class="gu-heart">❤️</span>
+          <div>
+            <div class="gu-kicker">Vida del Núcleo</div>
+            <strong id="gu-core-val">18 / 20</strong>
+          </div>
+        </div>
+        <button id="gu-core-hit" class="gu-mini-btn" title="Probar pulso de daño al Núcleo">-1</button>
+      </div>
+
+      <div class="gu-essences-row">
+        <div class="gu-ess-pill normal">
+          <span class="gu-orb blue"></span>
+          <div>
+            <span class="gu-kicker">Esencia Normal</span>
+            <strong id="gu-ess-normal">240</strong>
+          </div>
+        </div>
+        <div class="gu-ess-pill other">
+          <span class="gu-orb red"></span>
+          <div>
+            <span class="gu-kicker">Otra Esencia</span>
+            <strong id="gu-ess-other">185</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="gu-mod-countdown" class="gu-mod-countdown">Modificador en 2 oleadas</div>
+      <button id="gu-btn-next-wave" class="gu-next-wave-btn">▶ Siguiente Oleada (12s)</button>
+    </section>
+
+    <!-- Inferior Izquierda: Panel de Torreta Seleccionada (UIController.cs) -->
+    <section id="gu-turret-panel" class="gu-panel gu-turret-panel">
+      <div class="gu-turret-head">
+        <div>
+          <h2 id="gu-turret-name">Sniper Turret</h2>
+          <div id="gu-turret-role" class="gu-turret-role">Largo alcance crítico</div>
+        </div>
+        <span id="gu-turret-lvl" class="gu-lvl-badge">Nv. 4</span>
+      </div>
+
+      <div id="gu-turret-affinity" class="gu-affinity-tag normal buffed">🔵 Mundo Normal (+30%)</div>
+
+      <div class="gu-dupe-wrap">
+        <div class="gu-dupe-bar"><div id="gu-dupe-fill" class="gu-dupe-fill" style="width: 75%"></div></div>
+        <span id="gu-dupe-text" class="gu-dupe-text">Dupes 3 / 4</span>
+      </div>
+
+      <div class="gu-stats-row">
+        <div class="gu-stat-box">
+          <span>DAÑO</span>
+          <strong id="gu-stat-dmg">241 (+30%)</strong>
+        </div>
+        <div class="gu-stat-box">
+          <span>RANGO</span>
+          <strong id="gu-stat-rng">6.4m</strong>
+        </div>
+        <div class="gu-stat-box">
+          <span>CADENCIA</span>
+          <strong id="gu-stat-rate">0.65/s</strong>
+        </div>
+      </div>
+
+      <div class="gu-target-row">
+        <button class="gu-target-btn" data-target="Primero">Primero</button>
+        <button class="gu-target-btn active" data-target="Más Fuerte">Más Fuerte</button>
+        <button class="gu-target-btn" data-target="Más Cercano">Más Cercano</button>
+      </div>
+
+      <button id="gu-btn-remove-turret" class="gu-remove-btn">✕ Quitar Torreta</button>
+    </section>
+
+    <!-- Inferior Centro: Shifting World HUD (ShiftingWorldUI.WorldHud.cs) -->
+    <section class="gu-shift-hud">
+      <div class="gu-shift-side left">
+        <div class="gu-shift-side-label">
+          <span>🔵 TILES (MUNDO NORMAL)</span>
+          <span id="gu-lanes-text" class="gu-lanes-text">Caminos: 2 (+15% vel.)</span>
+        </div>
+        <button id="gu-normal-bar-btn" class="gu-prog-track normal" title="Clic para abrir selección de Tile">
+          <div id="gu-normal-fill" class="gu-prog-fill normal" style="width: 72%"></div>
+          <span class="gu-prog-hint">+ Elegir Tile</span>
+        </button>
+      </div>
+
+      <button id="gu-shift-orb" class="gu-shift-orb" title="Cambiar de mundo (Tecla SHIFT)">
+        <svg class="gu-cd-svg" viewBox="0 0 64 64">
+          <circle class="gu-cd-bg" cx="32" cy="32" r="28"></circle>
+          <circle id="gu-cd-ring" class="gu-cd-fg" cx="32" cy="32" r="28" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
+        </svg>
+        <div class="gu-orb-inner">
+          <span id="gu-cd-text" class="gu-cd-text">SHIFT</span>
+          <span id="gu-shift-world-name" class="gu-orb-world">MUNDO NORMAL</span>
+        </div>
+      </button>
+
+      <div class="gu-shift-side right">
+        <div class="gu-shift-side-label">
+          <span>🔴 TORRETAS (OTRO MUNDO)</span>
+          <span class="gu-lanes-text">Torretas: 6 / 10</span>
+        </div>
+        <button id="gu-other-bar-btn" class="gu-prog-track other" title="Clic para abrir selección de Torreta">
+          <div id="gu-other-fill" class="gu-prog-fill other" style="width: 48%"></div>
+          <span class="gu-prog-hint">+ Elegir Torreta</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modal 3 Cartas (Tile / Torreta / Modificador) -->
+    <div id="game-modal-backdrop" class="gu-modal-backdrop hidden">
+      <div class="gu-modal-box">
+        <button id="game-modal-close" class="gu-modal-close" title="Cerrar (Esc)">✕</button>
+        <div id="game-modal-title" class="gu-modal-title">SELECCIÓN DE TILE</div>
+        <div id="game-modal-sub" class="gu-modal-sub">Elegí 1 de 3 cartas</div>
+        <div id="game-modal-cards" class="gu-modal-cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recreación Voxel de la Entrada (Main Title -> Puertas -> Hub Interior: Play / Progression / Loadout) -->
+  <div id="hub-ui-overlay" class="hidden">
+    <!-- CAPTURA 1: Main Title (Shadow Realms — Between 2 worlds) -->
+    <div id="hub-title-screen" class="hub-title-screen">
+      <div class="hub-title-hero">
+        <h1>Shadow Realms</h1>
+        <p>Between 2 worlds</p>
+      </div>
+      <div class="hub-title-buttons">
+        <button id="hub-btn-start" class="hub-gold-btn">Start</button>
+        <button id="hub-btn-exit-title" class="hub-gold-btn">Exit</button>
+      </div>
+    </div>
+
+    <!-- CAPTURAS 2-4: Barra superior del Hub (Progression | Play | Loadout + Opciones / Salir) -->
+    <div id="hub-top-nav" class="hub-top-nav hidden">
+      <div class="hub-nav-tabs">
+        <button id="hub-tab-progression" class="hub-tab-btn">Progression</button>
+        <button id="hub-tab-play" class="hub-tab-btn active">Play</button>
+        <button id="hub-tab-loadout" class="hub-tab-btn">Loadout</button>
+      </div>
+      <div class="hub-nav-icons">
+        <button id="hub-btn-settings" class="hub-icon-btn" title="Opciones">⚙</button>
+        <button id="hub-btn-back-title" class="hub-icon-btn" title="Volver al Main Title">↪</button>
+      </div>
+    </div>
+
+    <!-- CAPTURA 2: Botones inferiores del Hub Central (Tutorial / Play) -->
+    <div id="hub-play-actions" class="hub-play-actions hidden">
+      <button id="hub-btn-tutorial" class="hub-gold-btn">Tutorial</button>
+      <button id="hub-btn-play-now" class="hub-gold-btn">Play</button>
+    </div>
+
+    <!-- CAPTURA 3: Modal Progression (Mortal Realm tiles vs Shadow Realm turrets) -->
+    <div id="hub-progression-panel" class="hub-modal-panel hidden">
+      <h2>Progression</h2>
+      <div class="hp-columns">
+        <div class="hp-col">
+          <div class="hp-col-title normal">Mortal Realm (tiles)</div>
+          <div class="hp-lvl">Lv 1 — 0 / 20</div>
+          <div class="hp-xp-bar"><div class="hp-xp-fill normal" style="width: 18%"></div></div>
+          <div class="hp-sub">Next unlocks</div>
+
+          <div class="hp-row">
+            <span class="hp-row-lv">Lv 2</span>
+            <div class="hp-cards">
+              <div class="hp-card"><span class="hp-thumb tile-slow"></span><small>UpSlow</small></div>
+              <div class="hp-card"><span class="hp-thumb tile-basic"></span><small>Up-Left</small></div>
+              <div class="hp-card"><span class="hp-thumb mod">M</span><small>Frozen Ground</small></div>
+            </div>
+          </div>
+          <div class="hp-row">
+            <span class="hp-row-lv">Lv 3</span>
+            <div class="hp-cards">
+              <div class="hp-card"><span class="hp-thumb tile-dps"></span><small>LeftDPS</small></div>
+              <div class="hp-card"><span class="hp-thumb tile-stun"></span><small>UpStun</small></div>
+              <div class="hp-card"><span class="hp-thumb mod">M</span><small>Shock Stones</small></div>
+            </div>
+          </div>
+          <div class="hp-row">
+            <span class="hp-row-lv">Lv 4</span>
+            <div class="hp-cards">
+              <div class="hp-card"><span class="hp-thumb tile-basic"></span><small>Serpent</small></div>
+              <div class="hp-card"><span class="hp-thumb tile-slow"></span><small>LeftSlow</small></div>
+              <div class="hp-card"><span class="hp-thumb mod">M</span><small>Reroll</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hp-col">
+          <div class="hp-col-title other">Shadow Realm (turrets)</div>
+          <div class="hp-lvl">Lv 1 — 0 / 20</div>
+          <div class="hp-xp-bar"><div class="hp-xp-fill other" style="width: 18%"></div></div>
+          <div class="hp-sub">Next unlocks</div>
+
+          <div class="hp-row">
+            <span class="hp-row-lv">Lv 2</span>
+            <div class="hp-cards">
+              <div class="hp-card"><span class="hp-thumb turret-lock">🎯</span><small>Turret Sniper</small></div>
+              <div class="hp-card"><span class="hp-thumb mod">M</span><small>Eagle Eye</small></div>
+            </div>
+          </div>
+          <div class="hp-row">
+            <span class="hp-row-lv">Lv 3</span>
+            <div class="hp-cards">
+              <div class="hp-card"><span class="hp-thumb turret-lock">💣</span><small>Mortar</small></div>
+              <div class="hp-card"><span class="hp-thumb mod">M</span><small>Executioner</small></div>
+            </div>
+          </div>
+          <div class="hp-row">
+            <span class="hp-row-lv">Lv 4</span>
+            <div class="hp-cards">
+              <div class="hp-card"><span class="hp-thumb turret-lock">🏹</span><small>Ballista</small></div>
+              <div class="hp-card"><span class="hp-thumb mod">M</span><small>Essence Reaper</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTURA 4: Modal Loadout (Tiles 3/5 vs Turrets 3/5) -->
+    <div id="hub-loadout-panel" class="hub-modal-panel hidden">
+      <h2>Loadout</h2>
+      <div class="hl-columns">
+        <div class="hl-col">
+          <div class="hp-col-title normal">Tiles</div>
+          <div class="hl-equipped-row">
+            <div class="hl-slot unlocked equipped normal"><span>┃</span><small>Up</small></div>
+            <div class="hl-slot unlocked equipped normal"><span>┏</span><small>Left</small></div>
+            <div class="hl-slot unlocked equipped dps"><span>🔥</span><small>UpDPS</small></div>
+            <div class="hl-slot empty"></div>
+            <div class="hl-slot empty"></div>
+          </div>
+          <div class="hl-pool-grid">
+            <div class="hl-slot unlocked equipped normal"><span>┃</span><small>Up</small></div>
+            <div class="hl-slot unlocked equipped normal"><span>┏</span><small>Left</small></div>
+            <div class="hl-slot unlocked equipped dps"><span>🔥</span><small>UpDPS</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 2</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 2</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 3</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 3</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 4</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 4</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 5</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 5</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 6</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 6</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 7</small></div>
+          </div>
+        </div>
+
+        <div class="hl-col">
+          <div class="hp-col-title other">Turrets</div>
+          <div class="hl-equipped-row">
+            <div class="hl-slot unlocked equipped other"><span>🗼</span><small>Basic</small></div>
+            <div class="hl-slot unlocked equipped other"><span>🔥</span><small>Fire</small></div>
+            <div class="hl-slot unlocked equipped other"><span>⚡</span><small>Tesla</small></div>
+            <div class="hl-slot empty"></div>
+            <div class="hl-slot empty"></div>
+          </div>
+          <div class="hl-pool-grid">
+            <div class="hl-slot unlocked equipped other"><span>🗼</span><small>Basic</small></div>
+            <div class="hl-slot unlocked equipped other"><span>🔥</span><small>Fire</small></div>
+            <div class="hl-slot unlocked equipped other"><span>⚡</span><small>Tesla</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 2</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 3</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 4</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 5</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 6</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 7</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 8</small></div>
+            <div class="hl-slot locked"><b>LOCK</b><small>Lv 9</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="hl-footer">
+        <span>Tiles 3/5 &nbsp; Turrets 3/5 &nbsp; (min 3)</span>
+        <button id="hub-loadout-save" class="hl-save-btn">Save</button>
+      </div>
+    </div>
+
+    <!-- Barra discreta inferior izquierda para probar la secuencia y explorar el escenario 3D -->
+    <div class="hub-studio-controls">
+      <button id="hub-ctrl-replay" title="Volver al Main Title con las puertas cerradas">↺ Repetir Intro</button>
+      <button id="hub-ctrl-center" title="Ver Santuario Central con Cristal colgando sobre el vacío">🏛 Sala Central</button>
+      <button id="hub-ctrl-leftwing" title="Ver Gran Sala Izquierda (Taller de creación de Tiles y Torretas)">🔨 Ala Izq. (Taller)</button>
+      <button id="hub-ctrl-rightwing" title="Ver Gran Sala Derecha (Estantería de Torretas y Apilado de Tiles)">📦 Ala Der. (Depósito)</button>
+      <button id="hub-ctrl-freecam" title="Explorar libremente la fortaleza y las 3 salas con el mouse">🎥 Cámara Libre</button>
+      <button id="hub-ctrl-hideui" title="Ocultar botones/paneles para ver el 3D limpio">👁 Ocultar UI</button>
+      <button id="hub-ctrl-export" title="Descargar el diorama completo como .glb">⬇ .glb</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

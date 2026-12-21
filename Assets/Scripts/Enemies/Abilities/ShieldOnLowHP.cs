@@ -37,6 +37,7 @@ public class Ability_ShieldOnLowHP : MonoBehaviour, IEnemyAbility
         {
             bool applied = _ctx.Health.TryApplyShieldAuraBoost(hpMultiplier);
             if (!applied) return;
+            if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
 
             _used = true;
 

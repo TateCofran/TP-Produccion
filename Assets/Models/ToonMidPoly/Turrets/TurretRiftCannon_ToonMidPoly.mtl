@@ -1,0 +1,17 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl Obsidian
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl Amethyst
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl MagentaGlow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl VioletGlow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

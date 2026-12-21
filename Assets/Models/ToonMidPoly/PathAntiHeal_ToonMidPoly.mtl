@@ -1,0 +1,13 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl CursedStone
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl BlightGlow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl ThornVine
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+

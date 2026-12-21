@@ -1,0 +1,9 @@
+# Shadow Realms — Procedural Toon Mid-Poly Material Library
+newmtl EyeYellow
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
+newmtl GoldArmor
+Kd 0.85000 0.85000 0.85000
+d 1.00000
+
