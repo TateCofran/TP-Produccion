@@ -15,9 +15,9 @@ import {
 } from './models/tilesVoxel.js';
 import { MODELS } from './models/registry.js';
 import {
-  AFFINITY_BONUS, BAR_PASSIVE, BAR_SPEED, CHARGE_PER_ESSENCE, CORE_MAX_HP, EFFECTS, ENEMIES, LANE_BONUS,
-  LEGENDARY_WAVES, MODIFIERS, MODIFIER_INTERVAL, OFFWORLD_PENALTY, REALMS, SWITCH_COOLDOWN, TARGETING, TILES,
-  TOTAL_WAVES, TURRETS, ZONE_1, addCopy, levelMultiplier, loadAccount, newProgress, tileCellCount,
+  AFFINITY_BONUS, BAR_PASSIVE, BAR_SPEED, CHOICES, CHARGE_PER_ESSENCE, CORE_MAX_HP, EFFECTS, ENEMIES, LANE_BONUS,
+  LEGENDARY_WAVES, MODIFIER_HERO, MODIFIERS, MODIFIER_INTERVAL, OFFWORLD_PENALTY, REALMS, SWITCH_COOLDOWN, TARGETING, TILES,
+  TOTAL_WAVES, TURRETS, ZONE_1, addCopy, chanceOf, levelMultiplier, loadAccount, newProgress, tileCellCount,
 } from './gameData.js';
 import { FOG_REWARDS, createFogOfWar } from './fogOfWar.js';
 import { effectIcon, fillIcons, fillThumbs, icon, modIcon, thumb, tileArt } from './uiKit.js';
@@ -771,7 +771,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
   }
 
   // --- Cintas: las torretas de cada reino, con el daño que hicieron en el reino activo ---
-  /** Las del loadout y las del tablero. Van al lado del reino donde pegan más; las neutrales, al lado más vacío. */
+  /** Las activadas y las del tablero. Van al lado del reino donde pegan más; las neutrales, al lado más vacío. */
   function rosterSides() {
     const ids = [...new Set([...loadAccount().turrets, ...turrets.filter((t) => !t.removed).map((t) => t.id)])];
     const sides = { mortal: [], shadow: [] };
@@ -792,7 +792,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
         const el = $(`gu-belt-${realm}`);
         el.innerHTML = sides[realm]
           .map((id) => `<button type="button" class="${count(id) ? '' : 'none'}" data-roster="${id}" aria-pressed="${id === chosen}">
-            ${icon('crown')}${thumb(id, TURRETS[id].name)}<span class="gu-meter"><i></i></span><kbd>${all.indexOf(id) + 1}</kbd></button>`)
+            ${thumb(id, TURRETS[id].name)}<span class="gu-meter"><i></i></span>${all.indexOf(id) < 9 ? `<kbd>${all.indexOf(id) + 1}</kbd>` : ''}</button>`)
           .join('');
         fillThumbs(el);
       }
@@ -845,6 +845,93 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
       .join('')}</div>`;
   }
 
+  /** El número primero, después qué mejora y qué cuesta. Lo usan la carta y el detalle de la runa. */
+  function modHero(id) {
+    const { hero: [big, label], con, more } = MODIFIER_HERO[id];
+    return `${big ? `<b class="gu-hero-num">${big}</b>` : ''}<span class="gu-hero-label ${big ? '' : 'solo'}">${label}</span>${more ? `<span class="gu-hero-more">${more}</span>` : ''}${con ? `<span class="gu-hero-con">${con}</span>` : ''}`;
+  }
+
+  /** Qué piezas del jugador mejoran: torretas puestas o tiles del loadout. */
+  function modTargets(id) {
+    const { on } = MODIFIER_HERO[id];
+    if (!on) return '';
+    let art = [];
+    if (on === 'best') art = bestTurret() ? [thumb(bestTurret(), TURRETS[bestTurret()].name)] : [];
+    else if (REALMS[on]) art = loadAccount().turrets.filter((t) => TURRETS[t].affinity === on).map((t) => thumb(t, TURRETS[t].name));
+    else if (EFFECTS[on]) art = loadAccount().tiles.filter((t) => TILES[t].effect === on).map((t) => tileArt(TILES[t]));
+    else art = [...new Set(turrets.filter((t) => !t.removed && (on === 'turrets' || t.id === on)).map((t) => t.id))].map((t) => thumb(t, TURRETS[t].name));
+    if (!art.length) return `<span class="gu-stone-on none">You have none yet</span>`;
+    const extra = art.length > 4 ? `<em>+${art.length - 4}</em>` : '';
+    return `<span class="gu-stone-on" title="Improves these">${art.slice(0, 4).map((a) => `<i>${a}</i>`).join('')}${extra}</span>`;
+  }
+
+  // --- Sorteo de cartas ---
+  const optionCount = (kind) => Math.max(1, CHOICES + fx(`${kind}Options`));
+  /** La torreta puesta de mayor nivel; si empatan, la que tiene más copias. Solo entre las activadas. */
+  function bestTurret() {
+    const on = loadAccount().turrets;
+    const ids = [...new Set(turrets.filter((t) => !t.removed && on.includes(t.id)).map((t) => t.id))];
+    const rank = (id) => progressOf(id).level * 1000 + progressOf(id).copies;
+    return ids.sort((a, b) => rank(b) - rank(a))[0] || null;
+  }
+  // Qué piezas favorece cada modificador de probabilidad
+  const ODDS = {
+    oddsDps: ['tile', (id) => [TILES[id].effect, TILES[id].alt].includes('dps')],
+    oddsSlow: ['tile', (id) => [TILES[id].effect, TILES[id].alt].includes('slow')],
+    oddsStun: ['tile', (id) => [TILES[id].effect, TILES[id].alt].includes('stun')],
+    oddsBest: ['turret', (id) => id === bestTurret()],
+    oddsMortal: ['turret', (id) => TURRETS[id].affinity === 'mortal'],
+    oddsShadow: ['turret', (id) => TURRETS[id].affinity === 'shadow'],
+  };
+  const weightOf = (kind, id) =>
+    Object.entries(ODDS).reduce((w, [key, [k, match]]) => w + (k === kind && fx(key) && match(id) ? fx(key) : 0), 1);
+
+  /** fixed: las que salen siempre (Signature). El resto se sortea de pool. */
+  function drawRules(kind) {
+    const best = kind === 'turret' && fx('signature') ? bestTurret() : null;
+    const pool = loadAccount()[`${kind}s`].filter((id) => id !== best);
+    return { fixed: best ? [best] : [], pool, count: optionCount(kind) - (best ? 1 : 0) };
+  }
+
+  function drawOffer(kind) {
+    const { fixed, pool, count } = drawRules(kind);
+    return [...fixed, ...sample(pool, count, (id) => weightOf(kind, id))];
+  }
+
+  const oddsKey = (id) => Object.keys(MODIFIERS[id].fx || {}).find((key) => ODDS[key]);
+  /** Sin nada para favorecer, o si favorece a todas, el modificador no sirve y no se ofrece. */
+  function isUseful(id) {
+    if (MODIFIERS[id].fx.signature) return Boolean(bestTurret());
+    const key = oddsKey(id);
+    if (!key) return true;
+    const [kind, match] = ODDS[key];
+    const { fixed, pool, count } = drawRules(kind);
+    const hits = pool.filter(match).length;
+    return !fixed.some(match) && hits > 0 && hits < pool.length && pool.length > count;
+  }
+
+  /** Cuántas veces de cada cien aparece hoy lo que favorece, y cuántas con la runa. */
+  function modOdds(id) {
+    const key = oddsKey(id);
+    if (!key) return '';
+    const [kind, match] = ODDS[key];
+    const { pool, count } = drawRules(kind);
+    const chance = (extra) =>
+      Math.round(100 * chanceOf(pool.map((p) => ({ w: weightOf(kind, p) + (match(p) ? extra : 0), hit: match(p) })), count));
+    return `<span class="gu-stone-total">In your choices: ${chance(0)}% → <b>${chance(MODIFIERS[id].fx[key])}%</b></span>`;
+  }
+
+  /** Si ya hay otra runa con el mismo efecto, cuánto suman juntas. */
+  function modTotal(id) {
+    for (const [key, value] of Object.entries(MODIFIERS[id].fx || {})) {
+      const had = fx(key);
+      if (!had || Math.abs(value) >= 1) continue;
+      const total = Math.round((had + value) * 100);
+      return `<span class="gu-stone-total">With your runes: <b>${total > 0 ? '+' : ''}${total}%</b></span>`;
+    }
+    return '';
+  }
+
   function renderModifiers() {
     // Cada runa va del lado del reino que mejora
     for (const realm of ['mortal', 'shadow']) {
@@ -852,7 +939,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
         .filter((id) => MODIFIERS[id].realm === realm)
         .map((id) => {
           const m = MODIFIERS[id];
-          return `<li tabindex="0" class="${m.legendary ? 'legendary' : ''}"><span class="gu-rune">${modIcon(id)}</span><p role="tooltip"><strong>${m.name}</strong>${m.text}</p></li>`;
+          return `<li tabindex="0" class="${m.legendary ? 'legendary' : ''}"><span class="gu-rune">${modIcon(id)}</span><div class="gu-rune-tip" role="tooltip">${modHero(id)}<strong>${m.name}</strong></div></li>`;
         })
         .join('');
     }
@@ -1006,10 +1093,15 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
   }
 
   // --- Elecciones: tile, torreta y modificador ---
-  const sample = (list, n) => {
-    const src = [...list];
+  /** n distintas al azar. weight(x): cuántas veces entra en la bolsa. */
+  const sample = (list, n, weight = () => 1) => {
+    const src = list.map((x) => [x, weight(x)]);
     const out = [];
-    while (src.length && out.length < n) out.push(src.splice(Math.floor(Math.random() * src.length), 1)[0]);
+    while (src.length && out.length < n) {
+      let roll = Math.random() * src.reduce((sum, [, w]) => sum + w, 0);
+      const i = src.findIndex(([, w]) => (roll -= w) < 0);
+      out.push(src.splice(Math.max(0, i), 1)[0][0]);
+    }
     return out;
   };
 
@@ -1021,12 +1113,14 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     return `<div class="gu-card-copies ${up ? 'up' : ''}"><span class="gu-pips">${pips}</span><span>${up ? `Level up to Lv ${p.level + 1}` : `${p.copies + 1} / ${p.needed} copies`}</span></div>`;
   }
 
+  /** Marca en la carta: salió favorecida por una runa. */
+  const favored = (kind, id) => (weightOf(kind, id) > 1 ? `<em class="ui-badge gu-fav" title="Favored by your runes">x${weightOf(kind, id)}</em>` : '');
   const keyBadge = (i) => `<kbd class="ui-badge gu-card-key">${i + 1}</kbd>`;
 
   function tileCard(id, i) {
     const t = TILES[id];
     return `<button class="gu-card" data-pick="${id}" style="--card:${EFFECTS[t.effect].color};--i:${i}">${keyBadge(i)}
-      <span class="gu-card-art">${tileArt(t)}</span>
+      ${favored('tile', id)}<span class="gu-card-art">${tileArt(t)}</span>
       <span class="gu-card-head"><strong>${t.name}</strong>${t.effect === 'basic' ? '' : `<em class="ui-badge">Lv ${progressOf(id).level}</em>`}</span>
       <span class="gu-card-effect">${effectIcon(t.effect)}${EFFECTS[t.effect].label}</span>
       <span class="gu-card-note">${tileCellCount(t)} path cells</span>
@@ -1039,7 +1133,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     const color = d.affinity ? `var(--${d.affinity})` : 'var(--neutral)';
     const stat = (glyph, name, value) => `<span title="${name}">${icon(glyph)}${value}</span>`;
     return `<button class="gu-card" data-pick="${id}" style="--card:${color};--i:${i}">${keyBadge(i)}
-      <span class="gu-card-art">${thumb(id, d.name)}</span>
+      ${favored('turret', id)}<span class="gu-card-art">${thumb(id, d.name)}</span>
       <span class="gu-card-head"><strong>${d.name}</strong><em class="ui-badge">Lv ${progressOf(id).level}</em></span>
       <span class="gu-card-effect">${icon(d.affinity ? 'up' : 'swap')}${d.affinity ? `+30% in ${d.affinity === 'mortal' ? 'Mortal' : 'Shadow'}` : 'Both realms'}</span>
       <span class="gu-card-stats">${stat('sword', 'Damage', fmt(d.damage * lv * (1 + fx('damage'))))}${stat('range', 'Range', fmt(d.range * lv * (1 + fx('range'))))}${stat('clock', 'Fire rate', d.rate ? `${fmt(d.rate * lv * (1 + fx('rate')), 2)}/s` : 'Aura')}</span>
@@ -1048,10 +1142,13 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
 
   function modifierCard(id, i) {
     const m = MODIFIERS[id];
-    return `<button class="gu-card gu-stone ${m.realm} ${m.legendary ? 'legendary' : ''}" data-pick="${id}" style="--i:${i}">${keyBadge(i)}
+    return `<button class="gu-card gu-stone ${m.realm} ${m.legendary ? 'legendary' : ''}" data-pick="${id}" style="--i:${i}" title="${m.text}">
+      <span class="gu-stone-kind">${m.legendary ? 'Legendary' : m.realm === 'mortal' ? 'Mortal Realm' : 'Shadow Realm'}</span>
       <span class="gu-stone-rune">${modIcon(id)}</span>
-      <strong>${m.name}</strong><span class="gu-stone-kind">${m.legendary ? 'Legendary' : m.realm === 'mortal' ? 'Improves tiles' : 'Improves turrets'}</span>
-      <span class="gu-stone-text">${m.text}</span></button>`;
+      <strong>${m.name}</strong>
+      <span class="gu-stone-hero">${modHero(id)}</span>
+      <span class="gu-stone-foot">${modOdds(id)}${modTotal(id)}${modTargets(id)}</span>
+      <kbd class="gu-stone-key">${i + 1}</kbd></button>`;
   }
 
   function openModal(legendary = LEGENDARY_WAVES.includes(sim.wave)) {
@@ -1059,7 +1156,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     const offered = Object.keys(MODIFIERS).filter((id) => {
       const m = MODIFIERS[id];
       // En la muestra las legendarias salen siempre, aunque la cuenta todavía no las tenga
-      return m.fx && !sim.modifiers.includes(id) && Boolean(m.legendary) === legendary && (legendary || m.unlock <= account.level);
+      return m.fx && isUseful(id) && !sim.modifiers.includes(id) && Boolean(m.legendary) === legendary && (legendary || m.unlock <= account.level);
     });
     const cards = sample(offered, 3).map(modifierCard);
     if (!cards.length) return;
@@ -1068,13 +1165,23 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     $('gu-modal-title').textContent = legendary ? 'Choose a legendary modifier' : 'Choose a modifier';
     $('gu-modal-sub').textContent = 'It stays active for the rest of the run.';
     modalCards.innerHTML = cards.join('');
-    modal.classList.remove('hidden');
+    fillThumbs(modalCards);
+    setPeek(false);
+    modal.classList.remove('hidden', 'closing');
     modalCards.querySelector('button').focus({ preventScroll: true });
     renderHUD();
   }
 
+  /** Sube las runas para mirar el tablero. La partida sigue frenada. */
+  function setPeek(on) {
+    modal.classList.toggle('peek', on);
+    modalCards.inert = on;
+    $('gu-modal-peek').setAttribute('aria-pressed', on);
+    $('gu-modal-peek-text').textContent = on ? 'Back to the runes' : 'See the board';
+  }
+
   function openTray(kind) {
-    const offer = (sim.offers[kind] ||= sample(loadAccount()[`${kind}s`], Math.max(1, 3 + fx(`${kind}Options`))));
+    const offer = (sim.offers[kind] ||= drawOffer(kind));
     sim.trayKind = kind;
     $('gu-tray-title').textContent = `Choose a ${kind}`;
     $('gu-tray-sub').textContent = kind === 'tile' ? 'Extends the path' : 'Copies level up every turret of that type';
@@ -1094,6 +1201,30 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     closeTray();
     sim.modalKind = null;
     modal.classList.add('hidden');
+  }
+
+  const PICK_MS = 420;
+  /** La runa elegida vuela de su piedra al lugar que ocupa en la máquina. */
+  function flyRune(from, id) {
+    const slots = $(`gu-runes-${MODIFIERS[id].realm}`).children;
+    const to = slots[slots.length - 1]?.querySelector('.gu-rune');
+    if (!from || !to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const b = to.getBoundingClientRect();
+    const zoom = b.width / to.offsetWidth;
+    const move = `translate(${(from.left + from.width / 2 - b.left - b.width / 2) / zoom}px, ${(from.top + from.height / 2 - b.top - b.height / 2) / zoom}px) scale(${from.width / b.width})`;
+    to.animate([{ transform: move }, { transform: 'scale(1.5)', offset: 0.85 }, { transform: 'none' }], { duration: 520, easing: 'steps(16)' });
+  }
+
+  function chooseModifier(card) {
+    if (modal.classList.contains('closing')) return;
+    modal.classList.add('closing');
+    card.classList.add('chosen');
+    const id = card.dataset.pick;
+    setTimeout(() => {
+      const from = card.querySelector('.gu-stone-rune').getBoundingClientRect();
+      pickModifier(id);
+      flyRune(from, id);
+    }, PICK_MS);
   }
 
   function pickModifier(id) {
@@ -1175,8 +1306,9 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
   });
   modalCards.addEventListener('click', (ev) => {
     const card = ev.target.closest('[data-pick]');
-    if (card) pickModifier(card.dataset.pick);
+    if (card) chooseModifier(card);
   });
+  $('gu-modal-peek').addEventListener('click', () => setPeek(!modal.classList.contains('peek')));
   trayCards.addEventListener('click', (ev) => {
     const card = ev.target.closest('[data-pick]');
     if (card) pickBuild(card.dataset.pick);
@@ -1309,7 +1441,9 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     if (!sim.active || ev.repeat || menus.isOpen) return;
     if (sim.modalKind) {
       const n = Number(ev.key);
-      if (n >= 1) modalCards.children[n - 1]?.click();
+      const peeking = modal.classList.contains('peek');
+      if (ev.key.toLowerCase() === 'v' || (peeking && ev.key === 'Escape')) setPeek(!peeking);
+      else if (n >= 1 && !peeking) modalCards.children[n - 1]?.click();
       return;
     }
     if (sim.trayKind && Number(ev.key) >= 1) {
@@ -1350,7 +1484,6 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     world.draw(dt, {
       enemies,
       turrets,
-      leader: turrets.reduce((a, t) => (t.dealt[sim.world] > (a?.dealt[sim.world] || 0) ? t : a), null),
       hold: previewing,
       effectOf: (e) => {
         const id = PATH_SPEC[e.tile]?.id;

@@ -58,7 +58,7 @@ export function createWorldOverlay(canvas, camera) {
       arrows = 0;
     },
     /** turretState(t): 'bonus' | 'penalty' | 'neutral' en el reino que se quiere mostrar; hold: mantener las flechas. */
-    draw(dt, { enemies, turrets, effectOf, turretState, hold, leader }) {
+    draw(dt, { enemies, turrets, effectOf, turretState, hold }) {
       const dpr = Math.min(2, devicePixelRatio || 1);
       if (canvas.width !== innerWidth * dpr || canvas.height !== innerHeight * dpr) {
         canvas.width = innerWidth * dpr;
@@ -99,12 +99,6 @@ export function createWorldOverlay(canvas, camera) {
           const [x, y] = project(t.group.position, 3.1);
           drawGlyph(g, state === 'bonus' ? 'up' : 'down', x - 14, y - 14 - (state === 'bonus' ? bob : -bob), 2.5, state === 'bonus' ? TONES.good : '#ffa24d');
         }
-      }
-
-      // Corona sobre la torreta que más daño hizo en este reino
-      if (leader && !leader.removed && !(arrows > 0 || hold)) {
-        const [x, y] = project(leader.group.position, 1.9);
-        drawGlyph(g, 'crown', x - 11, y - 14, 2, TONES.gold);
       }
 
       for (let i = waves.length - 1; i >= 0; i--) {

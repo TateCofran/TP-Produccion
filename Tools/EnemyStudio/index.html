@@ -283,7 +283,7 @@
     <div id="gu-modal" class="gu-modal hidden" role="dialog" aria-modal="true" aria-labelledby="gu-modal-title">
       <header><h2 id="gu-modal-title"></h2><p id="gu-modal-sub"></p></header>
       <div id="gu-modal-cards" class="gu-cards gu-stones"></div>
-      <div class="ui-belt"></div>
+      <button id="gu-modal-peek" type="button" class="ui-btn quiet gu-peek" aria-pressed="false"><span data-icon="eye"></span><span id="gu-modal-peek-text">See the board</span><kbd class="ui-badge">V</kbd></button>
     </div>
 
     <!-- Herramientas del estudio: fuera de la UI del juego -->
@@ -329,7 +329,7 @@
       <div class="hub-tabs">
         <button id="hub-tab-progression"><span data-icon="crown"></span>Progression</button>
         <button id="hub-tab-play" class="active"><span data-icon="play"></span>Play</button>
-        <button id="hub-tab-loadout"><span data-icon="cards"></span>Loadout</button>
+        <button id="hub-tab-loadout"><span data-icon="cards"></span>Collection</button>
       </div>
       <div class="hub-icons">
         <button id="hub-btn-settings" class="ui-btn square" aria-label="Options" title="Options"></button>
@@ -346,7 +346,7 @@
     </div>
 
     <section id="hub-progression-panel" class="hub-panel hidden" aria-label="Progression"></section>
-    <section id="hub-loadout-panel" class="hub-panel hidden" aria-label="Loadout"></section>
+    <section id="hub-loadout-panel" class="hub-panel hidden" aria-label="Collection"></section>
 
     <!-- Herramientas del estudio: fuera de la UI del juego -->
     <details id="hub-tools" class="studio-tools left" lang="es" open>

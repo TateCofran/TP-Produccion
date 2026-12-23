@@ -13,6 +13,7 @@ const MOD_GLYPHS = {
   N01: 'clock', N02: 'cards', N04: 'fire', N05: 'snow', N06: 'bolt', N03: 'swap', N10: 'boot', N14: 'cards', N07: 'poison', N08: 'skull', N11: 'fog', N12: 'eye', N15: 'swap',
   O01: 'clock', O02: 'cards', O03: 'sword', O04: 'bolt', O05: 'eye', O11: 'skull', O13: 'core', O09: 'bolt', O06: 'fire', O07: 'bolt', O08: 'target', O12: 'crown', O14: 'sword', O15: 'skull',
   LN1: 'tile', LN2: 'fog', LN3: 'tile', LO1: 'crown', LO2: 'swap', LO3: 'turret',
+  N16: 'fire', N17: 'snow', N18: 'bolt', O16: 'target', O17: 'turret', O18: 'turret', LO4: 'crown',
 };
 export const modIcon = (id) => pixelIcon(MOD_GLYPHS[id]);
 const EFFECT_GLYPHS = { basic: 'tile', dps: 'fire', slow: 'snow', stun: 'bolt', antiHeal: 'poison' };

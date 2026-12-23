@@ -12,7 +12,7 @@ Se abre en `http://localhost:5173/` y recarga automáticamente al guardar cambio
 - **⊞ Grilla Completa (90):** muestra enemigos (Zona 1, Zona 2, Zona 3), torretas, tiles y efectos juntos, con filtros por grupo, animaciones en vivo, **clic sobre cualquier modelo** para inspeccionarlo en detalle y botón **Exportar visibles a Unity**.
 - **◎ Vista Individual:** selector agrupado + flechas `←` / `→`, presets de cámara (*Vista Juego* 3/4, Frente, Perfil, Arriba), referencia humana de `1.8m`, Wireframe, Bounding Box, animaciones, sliders de pose manual, **Probar GLB** lado a lado y **Guardar en Unity**.
 - **🎮 Simulación + UI:** el HUD del juego sobre un tablero voxel 7×5 con las 10 oleadas de la Zona 1. Se cambia de mundo con `Shift` y se pausa con `Espacio`. `Esc` abre la pausa, los números eligen carta o, sin cartas abiertas, una torreta de la grilla, y `H` deja solo lo que vería el jugador. El panel *Pruebas* fuerza elecciones, jefe, daño al núcleo, victoria, derrota, carriles y niebla.
-- **🏰 Entrada + Hub:** título, puertas y las tres salas, con los paneles *Progression* y *Loadout*. *Nivel de cuenta* muestra los desbloqueos de cada nivel, y el loadout guardado es el que ofrece la Simulación. *Exportar a Unity* guarda las salas en `Assets/Models/Hub/Hub.glb`; los recorridos de los constructores están copiados en `Assets/Scripts/MainMenu/Hub/`.
+- **🏰 Entrada + Hub:** título, puertas y las tres salas, con los paneles *Progression* y *Collection*. *Nivel de cuenta* muestra los desbloqueos de cada nivel, y la Simulación ofrece todo lo desbloqueado salvo lo apagado. *Exportar a Unity* guarda las salas en `Assets/Models/Hub/Hub.glb`; los recorridos de los constructores están copiados en `Assets/Scripts/MainMenu/Hub/`.
   - *Taller (izquierda):* cantera → banco de tallado → cinta de tiles; horno, engranajes y esencia → banco de montaje → cinta de torretas.
   - *Depósito (derecha):* cinta → pila de tiles o estantería → pozo.
   - Cada pieza existe una sola vez y pasa de mano en mano. Los recorridos están en `src/models/hubWorkers.js` y el motor (caminar, esquivar muebles, tomar y dejar) en `src/models/hubCrew.js`.
@@ -45,11 +45,11 @@ com.unity.cloud.gltfast
 ## UI del juego
 
 - La UI es la máquina del hub: dos reinos enfrentados, un portal en el medio y cintas que llevan las piezas. Mortal va siempre a la izquierda y Shadow a la derecha.
-  - *Abajo:* un tubo de esencia por reino (Tiles y Turrets) que se llena hacia el portal, los modificadores como runas y las torretas del loadout sobre la cinta. El núcleo es un arco de cristales, uno por punto de vida.
+  - *Abajo:* un tubo de esencia por reino (Tiles y Turrets) que se llena hacia el portal, los modificadores como runas y las torretas activadas sobre la cinta. El núcleo es un arco de cristales, uno por punto de vida.
   - *Arriba a la derecha:* oleada actual y enemigos de la próxima, con cantidades.
   - *Arriba a la izquierda:* menú, velocidad y daño por reino (tecla D).
   - *Cartas:* llegan sobre una cinta.
-  - *Progression:* dos tubos que suben, un piso por nivel. *Loadout:* lo elegido va por las cintas al portal y el resto espera en estantes.
+  - *Progression:* dos tubos que suben, un piso por nivel. *Collection:* todo lo desbloqueado entra activado; se apaga tocándolo en los estantes (mínimo 3 por lado).
 - *Daño por torreta:* se cuenta por zona y por reino (`sim.zoneDealt`). Lo muestran el medidor de la cinta, la corona sobre la líder y el panel de daño. El daño de los tiles no se cuenta.
 - *Daño al núcleo:* se rompe un cristal, el santuario se hunde, sale una onda roja con el número y se enrojece el borde un instante. Con 3 de vida o menos los cristales titilan en rojo. La opción *Reduce flashes* baja el destello y quita el temblor.
 - Los marcos, barras, íconos, tiles isométricos, logo y portal se dibujan con bloques en `src/voxelUi.js`. Un bloque de UI mide 3 px a 1280x720 y todo crece con la pantalla.

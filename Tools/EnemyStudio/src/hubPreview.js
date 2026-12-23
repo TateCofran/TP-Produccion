@@ -190,7 +190,6 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
   const panels = createHubPanels({
     progressionEl: hubProgPanel,
     loadoutEl: hubLoadoutPanel,
-    onSaved: () => showToast('Loadout guardado: la Simulación ya lo usa', 'ok', 2200),
   });
   btnHubSettings.dataset.icon = 'gear';
   btnHubBackTitle.dataset.icon = 'exit';

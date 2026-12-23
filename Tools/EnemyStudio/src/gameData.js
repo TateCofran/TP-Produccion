@@ -10,15 +10,15 @@ export const REALMS = {
 export const AFFINITY_BONUS = 0.3;
 export const OFFWORLD_PENALTY = 0.2;
 export const CORE_MAX_HP = 10;
-export const SWITCH_COOLDOWN = 5;
-export const BAR_SPEED = 20; // % por segundo en el mundo activo (ShiftingWorldMechanic)
+export const SWITCH_COOLDOWN = 10;
+export const BAR_SPEED = 10; // % por segundo en el mundo activo (ShiftingWorldMechanic)
 export const BAR_PASSIVE = 0.25; // fracción que carga el otro mundo
 export const LANE_BONUS = 0.1;
 export const CHARGE_PER_ESSENCE = 0.4; // % de barra
 export const MODIFIER_INTERVAL = 5;
 export const LEGENDARY_WAVES = [10, 20];
-export const LOADOUT_MIN = 3;
-export const LOADOUT_MAX = 5;
+export const COLLECTION_MIN = 3; // piezas activadas que quedan como mínimo
+export const CHOICES = 3; // cartas por elección, sin modificadores
 
 export const levelMultiplier = (level) => 1 + 0.35 * Math.log2(level);
 
@@ -125,12 +125,65 @@ export const MODIFIERS = {
   O12: { name: 'Boss Hunter', text: 'Turrets deal 30% more damage to mini bosses and bosses.', realm: 'shadow', unlock: 8, fx: { boss: 0.3 } },
   O14: { name: 'Blood Price', text: 'Turrets deal 40% more damage, but the core loses 3 max health.', realm: 'shadow', unlock: 9, fx: { damage: 0.4, coreMax: -3 } },
   O15: { name: 'Horde Bounty', text: '30% more enemies, but essences per kill are doubled.', realm: 'shadow', unlock: 10 },
+  // Más chances de que salga algo: cada punto suma una vez el peso normal (2 = sale con peso triple)
+  N16: { name: 'Scorched Path', text: 'Damage tiles are 3 times as likely to be offered.', realm: 'mortal', unlock: 3, fx: { oddsDps: 2 } },
+  N17: { name: 'Frozen Path', text: 'Slow tiles are 3 times as likely to be offered.', realm: 'mortal', unlock: 4, fx: { oddsSlow: 2 } },
+  N18: { name: 'Shocking Path', text: 'Stun tiles are 3 times as likely to be offered.', realm: 'mortal', unlock: 5, fx: { oddsStun: 2 } },
+  O16: { name: 'Specialist', text: 'Your highest level turret is 3 times as likely to be offered.', realm: 'shadow', unlock: 3, fx: { oddsBest: 2 } },
+  O17: { name: 'Mortal Arms', text: 'Turrets of the Mortal Realm are 3 times as likely to be offered.', realm: 'shadow', unlock: 4, fx: { oddsMortal: 2 } },
+  O18: { name: 'Shadow Arms', text: 'Turrets of the Shadow Realm are 3 times as likely to be offered.', realm: 'shadow', unlock: 5, fx: { oddsShadow: 2 } },
   LN1: { name: 'Unified Ground', text: 'Tiles with the same effect count as duplicates of each other.', realm: 'mortal', unlock: 7, legendary: true },
   LN2: { name: 'Cartographer', text: 'Fog is revealed 2 tiles around the whole path. Reward zones are always visible and Free copy rewards give 1 extra copy.', realm: 'mortal', unlock: 9, legendary: true },
   LN3: { name: 'Primal Ground', text: 'Tiles apply their normal and their flipped effect in both worlds.', realm: 'mortal', unlock: 10, legendary: true },
   LO1: { name: 'Worldless', text: 'Turrets always get their affinity bonus and never their off-world penalty.', realm: 'shadow', unlock: 7, legendary: true, fx: { worldless: 1 } },
   LO2: { name: 'Rift Walker', text: 'The world switch cooldown is 80% shorter.', realm: 'shadow', unlock: 9, legendary: true, fx: { cooldown: -0.8 } },
   LO3: { name: 'Arsenal', text: 'Every turret you place adds 1 copy to every placed turret type.', realm: 'shadow', unlock: 10, legendary: true },
+  LO4: { name: 'Signature', text: 'One turret option is always your highest level turret.', realm: 'shadow', unlock: 8, legendary: true, fx: { signature: 1 } },
+};
+
+// Lo que la carta dice de un vistazo: [número, qué mejora]. con: lo que cuesta. more: lo que no entra en el número.
+// on: a qué piezas del jugador afecta ('turrets', un tipo de torreta o un efecto de tile).
+export const MODIFIER_HERO = {
+  N01: { hero: ['+20%', 'Tile bar speed'] },
+  N02: { hero: ['+1', 'Tile option per choice'] },
+  N03: { hero: ['1x', 'Reroll per tile choice'] },
+  N04: { hero: ['+25%', 'Damage tile power'], on: 'dps' },
+  N05: { hero: ['+15%', 'Slow tile power'], on: 'slow' },
+  N06: { hero: ['+0.3s', 'Stun tile duration'], on: 'stun' },
+  N07: { hero: ['+1', 'Damage per hit on basic paths'], on: 'basic' },
+  N08: { hero: ['+1s', 'Slow and stun after leaving the tile'] },
+  N10: { hero: ['-8%', 'Enemy speed'] },
+  N11: { hero: ['+1', 'Mortal Essence per fog tile'] },
+  N12: { hero: ['+1', 'Copy from Free copy zones'], more: 'Reward zones are always visible' },
+  N14: { hero: ['+35%', 'Tile bar speed'], con: '-1 tile option' },
+  N15: { hero: ['+15', 'Tile bar when entering Mortal'] },
+  O01: { hero: ['+20%', 'Turret bar speed'] },
+  O02: { hero: ['+1', 'Turret option per choice'] },
+  O03: { hero: ['+15%', 'Turret damage'], on: 'turrets' },
+  O04: { hero: ['+15%', 'Turret fire rate'], on: 'turrets' },
+  O05: { hero: ['+15%', 'Turret range'], on: 'turrets' },
+  O06: { hero: ['', 'Burn spreads when its target dies'], on: 'FireTurret' },
+  O07: { hero: ['+1', 'Tesla target'], on: 'TeslaTurret' },
+  O08: { hero: ['x2', 'Damage every 4th Sniper shot'], on: 'SniperTurret' },
+  O09: { hero: ['+30%', 'Energy from energy turrets'] },
+  O11: { hero: ['+50%', 'Damage below 25% health'], on: 'turrets' },
+  O12: { hero: ['+30%', 'Damage to bosses and mini bosses'], on: 'turrets' },
+  O13: { hero: ['+25%', 'Shadow Essence'] },
+  O14: { hero: ['+40%', 'Turret damage'], con: '-3 core max health', on: 'turrets' },
+  O15: { hero: ['x2', 'Essence per kill'], con: '+30% enemies' },
+  N16: { hero: ['x3', 'Chance of damage tiles'], on: 'dps' },
+  N17: { hero: ['x3', 'Chance of slow tiles'], on: 'slow' },
+  N18: { hero: ['x3', 'Chance of stun tiles'], on: 'stun' },
+  O16: { hero: ['x3', 'Chance of your highest level turret'], on: 'best' },
+  O17: { hero: ['x3', 'Chance of Mortal turrets'], on: 'mortal' },
+  O18: { hero: ['x3', 'Chance of Shadow turrets'], on: 'shadow' },
+  LN1: { hero: ['', 'Tiles with the same effect level up together'] },
+  LN2: { hero: ['2', 'Tiles of fog cleared around the path'], more: 'Zones always visible, +1 free copy' },
+  LN3: { hero: ['', 'Tiles use both effects in both realms'] },
+  LO1: { hero: ['+30%', 'Affinity bonus in both realms'], more: 'No off-world penalty', on: 'turrets' },
+  LO2: { hero: ['-80%', 'Realm switch cooldown'] },
+  LO3: { hero: ['+1', 'Copy of every placed turret type'], more: 'Each time you place a turret', on: 'turrets' },
+  LO4: { hero: ['1', 'Turret option is always your highest level turret'], on: 'best' },
 };
 
 // speed en celdas por segundo
@@ -177,26 +230,44 @@ export function unlocksAt(realm, level) {
   return items;
 }
 
-// --- Cuenta de prueba (nivel y loadout), compartida entre el Hub y la Simulación ---
+/** Entre n cartas distintas, la probabilidad de que salga al menos una de las buscadas. items: [{ w, hit }] */
+export function chanceOf(items, n) {
+  const groups = new Map(); // las no buscadas, agrupadas por peso
+  let hits = 0;
+  for (const { w, hit } of items) hit ? (hits += w) : groups.set(w, (groups.get(w) || 0) + 1);
+  const none = (left) => {
+    if (!left) return 1;
+    let total = hits;
+    for (const [w, count] of groups) total += w * count;
+    if (!total) return 1;
+    let p = 0;
+    for (const [w, count] of [...groups]) {
+      if (!count) continue;
+      groups.set(w, count - 1);
+      p += ((w * count) / total) * none(left - 1);
+      groups.set(w, count);
+    }
+    return p;
+  };
+  return hits ? 1 - none(Math.min(n, items.length)) : 0;
+}
+
+// --- Cuenta de prueba (nivel y colección), compartida entre el Hub y la Simulación ---
+// Todo lo desbloqueado está activado; se guarda solo lo que el jugador apagó.
 const KEY = 'voxelStudio.account';
-const DEFAULT_ACCOUNT = {
-  level: 4,
-  tiles: ['Up', 'Left', 'UpDPS', 'UpSlow', 'UpStun'],
-  turrets: ['BasicTurret', 'FireTurret', 'TeslaTurret', 'SniperTurret', 'MortarTurret'],
-};
-export const LOADOUT_TABLES = { tiles: TILES, turrets: TURRETS };
+const DEFAULT_ACCOUNT = { level: 4 };
+export const COLLECTION = { tiles: TILES, turrets: TURRETS };
 
 function sanitize(acc) {
   const level = Math.min(MAX_ACCOUNT_LEVEL, Math.max(1, Number(acc.level) || 1));
-  const clean = { level };
-  for (const [kind, table] of Object.entries(LOADOUT_TABLES)) {
-    const list = Array.isArray(acc[kind]) ? acc[kind] : [];
-    clean[kind] = [...new Set(list)].filter((id) => table[id] && table[id].unlock <= level).slice(0, LOADOUT_MAX);
-    // Al bajar de nivel puede quedar por debajo del mínimo: se completa con lo inicial
-    for (const id of Object.keys(table)) {
-      if (clean[kind].length >= LOADOUT_MIN) break;
-      if (table[id].unlock <= level && !clean[kind].includes(id)) clean[kind].push(id);
-    }
+  const clean = { level, off: {} };
+  for (const [kind, table] of Object.entries(COLLECTION)) {
+    const open = Object.keys(table).filter((id) => table[id].unlock <= level);
+    const off = Array.isArray(acc.off?.[kind]) ? open.filter((id) => acc.off[kind].includes(id)) : [];
+    // Al bajar de nivel pueden quedar muy pocas: se vuelven a activar las primeras
+    while (open.length - off.length < COLLECTION_MIN) off.shift();
+    clean.off[kind] = off;
+    clean[kind] = open.filter((id) => !off.includes(id));
   }
   return clean;
 }
@@ -209,6 +280,6 @@ export function loadAccount() {
 }
 export function saveAccount(acc) {
   const clean = sanitize(acc);
-  localStorage.setItem(KEY, JSON.stringify(clean));
+  localStorage.setItem(KEY, JSON.stringify({ level: clean.level, off: clean.off }));
   return clean;
 }
