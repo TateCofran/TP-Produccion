@@ -228,6 +228,8 @@ namespace ShadowRealms.Editor.Voxel
                 buttons[i].GetComponentInChildren<TMP_Text>(true).margin = new Vector4(48f, 0f, 0f, 9f);
             }
 
+            buttons[2].GetComponentInChildren<TMP_Text>(true).text = "Collection";
+
             var options = (RectTransform)ui.Find("TogglePanel/Options - Panel ");
             Put(options, Vector2.one, Vector2.one, new Vector2(-27f, -27f), new Vector2(160f, 72f));
             foreach (var (name, glyph, x) in new[] { ("OptionsButton", "Gear", -81f), ("ExitButton", "Exit", 0f) })

@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 10
     value: 1
+  heroNumber: '{0:+0;-0}'
+  heroLabel: Mortal Essence per fog tile
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

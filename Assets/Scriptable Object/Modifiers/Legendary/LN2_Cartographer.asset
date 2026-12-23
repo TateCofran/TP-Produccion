@@ -25,6 +25,11 @@ MonoBehaviour:
     value: 1
   - stat: 12
     value: 1
+  heroNumber: 2
+  heroLabel: Tiles of fog cleared around the path
+  heroMore: Zones always visible, +1 free copy
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

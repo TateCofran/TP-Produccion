@@ -182,8 +182,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ff55bdb35690ae41974415930f764fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  thresholdPercent: 0.327
-  hpMultiplier: 1.5
+  thresholdPercent: 0.25
+  hpMultiplier: 2
   onlyOnce: 1
   shieldVfxPrefab: {fileID: 7545125283789541297, guid: 6e731817035973c4580f6dcc716d645e, type: 3}
   vfxLifetime: 3

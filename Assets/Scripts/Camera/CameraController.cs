@@ -102,7 +102,7 @@ public class CameraController : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
 
         float scroll = Input.GetAxis("Mouse ScrollWheel");
-        if (Mathf.Abs(scroll) > 0.0001f && !IsPointerOverUI())
+        if (Mathf.Abs(scroll) > 0.0001f && (ModifierPanelSelection.IsPeeking || !IsPointerOverUI()))
             targetHeight -= scroll * zoomSpeed * 10f;
 
         if (Input.GetKey(KeyCode.Q))

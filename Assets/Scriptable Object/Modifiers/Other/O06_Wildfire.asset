@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 20
     value: 1
+  heroNumber: 
+  heroLabel: Burn spreads when its target dies
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 02000000
   requiresAnyTileEffect: 
   requiresBasicTile: 0

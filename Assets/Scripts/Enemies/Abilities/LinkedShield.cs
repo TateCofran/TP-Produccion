@@ -6,7 +6,9 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
     [Header("Linked Minions")]
     [SerializeField] private EnemyType linkedMinionType = EnemyType.Minion;
     [SerializeField, Min(1)] private int minionCount = 5;
-    [SerializeField, Min(0f)] private float spawnSpreadRadius = 1.5f;
+    [Tooltip("Distance on the road from the boss to the first minion: it must clear the boss's body.")]
+    [SerializeField, Min(0f)] private float firstMinionDistance = 1.3f;
+    [SerializeField, Min(0f)] private float minionSpacing = 0.7f;
 
     private AbilityContext _ctx;
     private readonly HashSet<Enemy> _linkedMinions = new HashSet<Enemy>();
@@ -104,28 +106,11 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
         var baseRoute = _ctx.GetRoute != null ? _ctx.GetRoute() : null;
         int wpIndex = _ctx.GetWaypointIndex != null ? _ctx.GetWaypointIndex() : 0;
 
-        List<Vector3> MakeChildRoute(Vector3 start)
-        {
-            var route = new List<Vector3>(8);
-            route.Add(start);
-
-            if (baseRoute != null && baseRoute.Count > 0)
-            {
-                int from = Mathf.Clamp(wpIndex, 0, baseRoute.Count - 1);
-                for (int i = from; i < baseRoute.Count; i++)
-                    route.Add(baseRoute[i]);
-            }
-
-            return route;
-        }
-
-        float angleStep = Mathf.PI * 2f / Mathf.Max(1, minionCount);
-
+        // In a line on the road, ahead of the boss, so they and their beams can be seen
         for (int i = 0; i < minionCount; i++)
         {
-            float angle = angleStep * i;
-            Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * spawnSpreadRadius;
-            Vector3 spawnPos = bossPos + offset;
+            var route = RouteFrom(bossPos, baseRoute, wpIndex, firstMinionDistance + minionSpacing * i);
+            Vector3 spawnPos = route[0];
 
             GameObject go = EnemyPool.Instance.GetEnemy(linkedMinionType);
             if (go == null) continue;
@@ -133,8 +118,8 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
             Enemy enemy = go.GetComponent<Enemy>();
             if (enemy != null)
             {
-                var route = MakeChildRoute(spawnPos);
                 enemy.Init(route);
+                enemy.MarkAsSummoned();
                 WaveManager.Instance?.RegisterExtraEnemies(1);
                 _linkedMinions.Add(enemy);
             }
@@ -145,6 +130,28 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
 
             AbilityVfxSO.PlayOnRoad(AbilityVfx.LinkedShieldSpawn, spawnPos);
         }
+    }
+
+    /// <summary>What is left of the route, starting <paramref name="distance"/> ahead of a point. It never skips the last stretch.</summary>
+    public static List<Vector3> RouteFrom(Vector3 point, IReadOnlyList<Vector3> route, int nextIndex, float distance)
+    {
+        var result = new List<Vector3>(8);
+        int count = route != null ? route.Count : 0;
+        int next = Mathf.Max(0, nextIndex);
+
+        while (next < count - 1)
+        {
+            float step = Vector3.Distance(point, route[next]);
+            if (step > distance) break;
+            distance -= step;
+            point = route[next++];
+        }
+        if (next < count)
+            point = Vector3.MoveTowards(point, route[next], Mathf.Min(distance, Vector3.Distance(point, route[next]) * 0.5f));
+
+        result.Add(point);
+        for (int i = next; i < count; i++) result.Add(route[i]);
+        return result;
     }
 
     private void OnAnyEnemyKilled(Enemy e)

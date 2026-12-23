@@ -25,7 +25,7 @@ public class TurretDamageUI : MonoBehaviour
     {
         public TurretDataSO data;
         public Button button;
-        public Image icon, crown, mark;
+        public Image icon, mark;
         public UiCubes meter;
         public TooltipArea tip;
     }
@@ -133,7 +133,6 @@ public class TurretDamageUI : MonoBehaviour
             bool first = damage > 0f && damage >= best;
             bool onBoard = placed.Exists(t => DataOf(t) == item.data);
             item.icon.color = onBoard ? Color.white : new Color(0.3f, 0.3f, 0.36f);
-            item.crown.enabled = first;
             item.mark.enabled = chosen == item.data;
             item.meter.Set(best > 0f ? damage / best : 0f);
             item.meter.Color = first ? UiKit.Gold : tone;
@@ -172,8 +171,6 @@ public class TurretDamageUI : MonoBehaviour
         UiKit.Image(meter, Color.black);
         item.meter = UiCubes.Create(meter, "Segment", 4.5f, 4.5f, UiCubes.From.Bottom);
 
-        item.crown = UiKit.Image(Place(cell, "Crown", 21f, 88f, 33f, 33f), UiKit.Gold);
-        item.crown.sprite = UiKit.Sprite("Crown");
         if (number <= 9)
         {
             var key = Place(cell, "Key", 26f, 3f, 25f, 21f);

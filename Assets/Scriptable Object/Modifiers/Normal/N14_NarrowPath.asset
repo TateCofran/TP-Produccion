@@ -22,6 +22,11 @@ MonoBehaviour:
     value: -1
   - stat: 0
     value: 0.35
+  heroNumber: '{1:+0%;-0%}'
+  heroLabel: Tile bar speed
+  heroMore: 
+  heroCost: '{0:+0;-0} tile option'
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

@@ -37,5 +37,13 @@ public enum ModifierStat
     Worldless,
     ShiftCooldownReduction,
     Arsenal,
-    EnemyHealth
+    EnemyHealth,
+    // Extra weight in the draw of the choices: 2 makes them 3 times as likely
+    DamageTileOdds,
+    SlowTileOdds,
+    StunTileOdds,
+    BestTurretOdds,
+    MortalTurretOdds,
+    ShadowTurretOdds,
+    SignatureTurret
 }

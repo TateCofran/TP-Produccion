@@ -264,7 +264,7 @@ public static class UiKit
         return img;
     }
 
-    /// <summary>Box of the Progression and Loadout tabs, under the row of tabs.</summary>
+    /// <summary>Box of the Progression and Collection tabs, under the row of tabs.</summary>
     public static RectTransform HubPanel(Transform parent, string name)
     {
         var rt = Rect(parent, name, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(-810f, 27f), new Vector2(810f, -117f));

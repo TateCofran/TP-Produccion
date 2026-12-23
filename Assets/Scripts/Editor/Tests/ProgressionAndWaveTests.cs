@@ -14,17 +14,17 @@ public class ProgressionAndWaveTests
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone1,
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone2,
         "Progress_Milestone_" + ProgressionStore.MilestoneVictory,
-        "TotalBlueEssences", "TotalRedEssences", "Loadout_Tiles", "Loadout_Turrets"
+        "TotalBlueEssences", "TotalRedEssences", "Collection_TilesOff", "Collection_TurretsOff"
     };
 
-    private readonly Dictionary<string, string> backup = new Dictionary<string, string>();
+    private readonly Dictionary<string, object> backup = new Dictionary<string, object>();
 
     [SetUp]
     public void SetUp()
     {
         backup.Clear();
         foreach (var k in Keys)
-            if (PlayerPrefs.HasKey(k)) backup[k] = PlayerPrefs.GetString(k, null) ?? PlayerPrefs.GetInt(k).ToString();
+            if (PlayerPrefs.HasKey(k)) backup[k] = Read(k);
         foreach (var k in Keys) PlayerPrefs.DeleteKey(k);
         ProgressionStore.ResetAll();
         Assume.That(ProgressionStore.Curve, Is.Not.Null, "Resources/ProgressionSettings needs an XP curve");
@@ -37,10 +37,19 @@ public class ProgressionAndWaveTests
         foreach (var k in Keys) PlayerPrefs.DeleteKey(k);
         foreach (var kv in backup)
         {
-            if (int.TryParse(kv.Value, out int i)) PlayerPrefs.SetInt(kv.Key, i);
-            else PlayerPrefs.SetString(kv.Key, kv.Value);
+            if (kv.Value is int i) PlayerPrefs.SetInt(kv.Key, i);
+            else if (kv.Value is float f) PlayerPrefs.SetFloat(kv.Key, f);
+            else PlayerPrefs.SetString(kv.Key, (string)kv.Value);
         }
         PlayerPrefs.Save();
+    }
+
+    // PlayerPrefs does not tell the type of a key: reading it with another type returns the default value.
+    private static object Read(string key)
+    {
+        if (PlayerPrefs.GetInt(key, 1) == PlayerPrefs.GetInt(key, 2)) return PlayerPrefs.GetInt(key);
+        if (PlayerPrefs.GetFloat(key, 1f) == PlayerPrefs.GetFloat(key, 2f)) return PlayerPrefs.GetFloat(key);
+        return PlayerPrefs.GetString(key);
     }
 
     [Test]
@@ -87,6 +96,34 @@ public class ProgressionAndWaveTests
 
         Assert.AreEqual(ProgressionStore.MaxXp(World.Normal), ProgressionStore.GetXp(World.Normal));
         Assert.IsTrue(ProgressionStore.IsMaxLevel(World.Normal));
+    }
+
+    [Test]
+    public void Collection_StartsOn_AndNeverGoesBelowTheMinimum()
+    {
+        ProgressionStore.RecordRun(0, int.MaxValue / 2, false, null, 0);
+        var unlocked = ProgressionStore.GetUnlockedTurrets();
+        LoadoutStore.Load(out _, out var on);
+        CollectionAssert.AreEqual(unlocked, on, "new unlocks start on");
+
+        int turnedOff = 0;
+        foreach (var turret in unlocked) if (LoadoutStore.Toggle(turret)) turnedOff++;
+        LoadoutStore.Load(out _, out on);
+        Assert.AreEqual(unlocked.Count - LoadoutStore.MinPerColumn, turnedOff);
+        Assert.AreEqual(LoadoutStore.MinPerColumn, on.Count);
+
+        Assert.IsTrue(LoadoutStore.Toggle(unlocked[0]), "it can go back on");
+        LoadoutStore.TurnAllOn(false);
+        LoadoutStore.Load(out _, out on);
+        CollectionAssert.AreEqual(unlocked, on);
+    }
+
+    [Test]
+    public void Collection_AtLevelOne_IgnoresASaveThatLeavesTooFew()
+    {
+        PlayerPrefs.SetString("Collection_TurretsOff", string.Join(",", ProgressionStore.GetUnlockedTurrets().ConvertAll(LoadoutStore.TurretId)));
+        LoadoutStore.Load(out _, out var on);
+        Assert.AreEqual(LoadoutStore.MinPerColumn, on.Count);
     }
 
     [TestCase(10, 1f, 10)]

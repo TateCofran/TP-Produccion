@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 33
     value: 1
+  heroNumber: 
+  heroLabel: Tiles use both effects in both realms
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

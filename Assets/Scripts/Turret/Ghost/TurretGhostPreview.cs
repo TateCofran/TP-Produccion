@@ -16,16 +16,11 @@ public class TurretGhostPreview : MonoBehaviour
     [SerializeField] private Color occupiedColor = new Color(1f, 0.3f, 0.3f, 1f);
     [SerializeField, Range(0f, 1f)] private float alpha = 0.55f;
 
-    [Header("Range Circle")]
-    [SerializeField] private Material rangeMaterial;
-    [SerializeField, Min(8)] private int rangeSegments = 64;
-    [SerializeField, Min(0.005f)] private float rangeWidth = 0.06f;
-    [SerializeField] private float rangeYOffset = 0.05f;
-
     private readonly Dictionary<GameObject, GameObject> ghostsByPrefab = new();
     private GameObject currentGhost;
     private TurretDataSO currentTurret;
-    private LineRenderer rangeLine;
+    private readonly RangeDisc range = new();
+    private Vector3 rangeCenter;
     private float currentRange;
     private bool active;
     private int ghostLayer;
@@ -74,7 +69,7 @@ public class TurretGhostPreview : MonoBehaviour
         lastSlot = null;
         if (currentGhost != null) currentGhost.SetActive(false);
         currentGhost = null;
-        if (rangeLine != null) rangeLine.enabled = false;
+        range.Hide();
         HideSynergy();
     }
 
@@ -96,12 +91,15 @@ public class TurretGhostPreview : MonoBehaviour
             var pose = slot.GetPlacementPose(currentGhost);
             currentGhost.transform.SetPositionAndRotation(pose.position, pose.rotation);
             GhostVisuals.SetTint(currentGhost, free ? freeColor : occupiedColor, alpha);
-            DrawRange(slot.transform.position, free ? freeColor : occupiedColor);
+            rangeCenter = pose.position;
+            range.Show(currentRange);
             ShowSynergy(slot, pose.position, free);
             lastSlot = slot;
             lastFree = free;
         }
     }
+
+    private void LateUpdate() => range.Draw(rangeCenter, lastFree ? freeColor : occupiedColor, 1f);
 
     private CellSlot RaycastSlot()
     {
@@ -117,9 +115,9 @@ public class TurretGhostPreview : MonoBehaviour
     private void SetVisible(bool visible)
     {
         if (currentGhost != null && currentGhost.activeSelf != visible) currentGhost.SetActive(visible);
-        if (rangeLine != null) rangeLine.enabled = visible;
         if (!visible)
         {
+            range.Hide();
             lastSlot = null;
             HideSynergy();
         }
@@ -197,7 +195,7 @@ public class TurretGhostPreview : MonoBehaviour
         lr.positionCount = 4;
         lr.widthMultiplier = 0.06f;
         lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        lr.sharedMaterial = rangeMaterial != null ? rangeMaterial : new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.DontSave };
+        lr.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.DontSave };
         lr.startColor = synergyColor;
         lr.endColor = synergyColor;
         return lr;
@@ -234,40 +232,5 @@ public class TurretGhostPreview : MonoBehaviour
         ghost.SetActive(false);
         ghostsByPrefab[prefab] = ghost;
         return ghost;
-    }
-
-    private void DrawRange(Vector3 center, Color color)
-    {
-        if (currentRange <= 0f) return;
-        EnsureRangeLine();
-
-        rangeLine.positionCount = rangeSegments;
-        float y = center.y + rangeYOffset;
-        for (int i = 0; i < rangeSegments; i++)
-        {
-            float a = i / (float)rangeSegments * Mathf.PI * 2f;
-            rangeLine.SetPosition(i, new Vector3(center.x + Mathf.Cos(a) * currentRange, y, center.z + Mathf.Sin(a) * currentRange));
-        }
-
-        rangeLine.startColor = color;
-        rangeLine.endColor = color;
-        rangeLine.enabled = true;
-    }
-
-    private void EnsureRangeLine()
-    {
-        if (rangeLine != null) return;
-
-        var go = new GameObject("TurretGhostRange");
-        go.transform.SetParent(transform, false);
-        go.layer = ghostLayer;
-        rangeLine = go.AddComponent<LineRenderer>();
-        rangeLine.loop = true;
-        rangeLine.useWorldSpace = true;
-        rangeLine.widthMultiplier = rangeWidth;
-        rangeLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        rangeLine.receiveShadows = false;
-        rangeLine.sharedMaterial = rangeMaterial != null ? rangeMaterial : new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.DontSave };
-        rangeLine.enabled = false;
     }
 }

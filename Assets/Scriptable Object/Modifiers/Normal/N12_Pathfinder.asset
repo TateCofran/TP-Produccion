@@ -22,6 +22,11 @@ MonoBehaviour:
     value: 1
   - stat: 12
     value: 0.5
+  heroNumber: +1
+  heroLabel: Copy from Free copy zones
+  heroMore: Reward zones are always visible
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

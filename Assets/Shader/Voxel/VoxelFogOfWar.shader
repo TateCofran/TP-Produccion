@@ -49,7 +49,7 @@ Shader "Shadow Realms/Voxel Fog Of War"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float4 a : TEXCOORD1; // top, rise, hash, world
-                float3 b : TEXCOORD2; // far, side, mist
+                float2 b : TEXCOORD2; // side, mist
                 float3 glow : TEXCOORD3; // reward, cursed, flash while clearing
             };
 
@@ -92,8 +92,6 @@ Shader "Shadow Realms/Voxel Fog Of War"
                 h *= 1.0 - 0.78 * smoothstep(0.04, 0.46, open);
                 float keep = step(open, 0.36 + 0.13 * rnd);
 
-                float far = FogFarAt(world);
-                h *= 1.0 - 0.65 * far;
                 float s = h * 8.0;
                 h = (floor(s) + smoothstep(0.55, 1.0, frac(s))) / 8.0;
 
@@ -110,9 +108,9 @@ Shader "Shadow Realms/Voxel Fog Of War"
                 p.xz += v.col + away * k * (0.5 + rnd * 0.7) * UNIT;
 
                 float core = lerp(0.72, 1.0, hollow);
-                float mist = smoothstep(0.25, 0.85, FogNoise(col * 0.55 + wind * (2.0 + _Veil) + _Veil * 17.0)) * (1.0 - zone * 0.8) * (1.0 - k) * (1.0 - far);
+                float mist = smoothstep(0.25, 0.85, FogNoise(col * 0.55 + wind * (2.0 + _Veil) + _Veil * 17.0)) * (1.0 - zone * 0.8) * (1.0 - k);
                 o.a = float4(step(0.5, v.normalOS.y), v.positionOS.y * saturate(h / 1.5), rnd, FogWorldAt(world));
-                o.b = float3(far, abs(v.normalOS.x), mist);
+                o.b = float2(abs(v.normalOS.x), mist);
                 o.glow = float3(max(own.g * core, soft.g * 0.55), max(own.b * core, soft.b * 0.55), max(smoothstep(0.0, 0.35, k) * 0.9, swell * 0.45));
                 o.uv = v.uv;
                 o.positionCS = TransformWorldToHClip(p + cell);
@@ -122,10 +120,10 @@ Shader "Shadow Realms/Voxel Fog Of War"
             half4 frag(Varyings i) : SV_Target
             {
                 float top = i.a.x, rise = i.a.y, rnd = i.a.z, world = i.a.w;
-                if (_Veil > 0.5) clip(i.b.z - 0.02);
+                if (_Veil > 0.5) clip(i.b.y - 0.02);
                 float t = floor(rise * 9.0 + 0.52) / 9.0 + (rnd - 0.5) * 0.1;
                 float3 col = lerp(FogRamp(_FogMortal, t), FogRamp(_FogShadow, t), world);
-                col *= top > 0.5 ? 1.0 : lerp(0.9, 0.8, i.b.y);
+                col *= top > 0.5 ? 1.0 : lerp(0.9, 0.8, i.b.x);
                 float2 e = step(0.1, i.uv) * step(i.uv, 0.9); // light edge on top of each cube
                 col *= top > 0.5 ? lerp(1.07, 1.0, e.x * e.y) : 1.0;
 
@@ -136,8 +134,7 @@ Shader "Shadow Realms/Voxel Fog Of War"
                 float3 flash = lerp(float3(0.78, 0.95, 1.0), float3(1.0, 0.72, 0.84), world);
                 col = lerp(col, flash * 1.25, saturate(i.glow.z));
 
-                col = lerp(col, _FogBack.rgb, i.b.x);
-                if (_Veil > 0.5) return half4(lerp(col, lerp(_FogMortal[3].rgb, _FogShadow[3].rgb, world), 0.45), i.b.z * 0.42);
+                if (_Veil > 0.5) return half4(lerp(col, lerp(_FogMortal[3].rgb, _FogShadow[3].rgb, world), 0.45), i.b.y * 0.42);
                 return half4(col, 1.0);
             }
             ENDHLSL

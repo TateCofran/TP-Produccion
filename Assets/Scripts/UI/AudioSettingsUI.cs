@@ -8,6 +8,9 @@ public class AudioSettingsUI : MonoBehaviour
 
     private void Start()
     {
+        // It is created in the menu: there is none when GameScene is played directly
+        if (SoundManager.instance == null) return;
+
         musicSlider.value = SoundManager.instance.GetMusic();
         sfxSlider.value = SoundManager.instance.GetSFX();
 

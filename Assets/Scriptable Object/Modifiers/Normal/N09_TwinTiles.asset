@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 8
     value: 0.2
+  heroNumber: '{0:0%}'
+  heroLabel: Chance of an extra copy when placing a tile
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

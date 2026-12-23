@@ -57,7 +57,7 @@ public partial class ShiftingWorldUI
         currentTileOptions.Clear();
         if (!grid) return;
 
-        int optionsCount = GetOptionsCount(ModifierStat.TileOptionsCount, tileButtons);
+        int optionsCount = OptionsCount(true);
         var candidates = grid.GetRandomCandidateSet(optionsCount);
         int buttonCount = tileButtons != null ? tileButtons.Length : 0;
         for (int i = 0; i < buttonCount; i++)
@@ -90,6 +90,8 @@ public partial class ShiftingWorldUI
             UpdateTileDupeBar(i, layout);
         }
     }
+
+    public int OptionsCount(bool tiles) => tiles ? GetOptionsCount(ModifierStat.TileOptionsCount, tileButtons) : GetOptionsCount(ModifierStat.TurretOptionsCount, turretButtons);
 
     private int GetOptionsCount(ModifierStat stat, Button[] buttons)
     {

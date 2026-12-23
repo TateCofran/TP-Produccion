@@ -120,6 +120,13 @@ namespace ShadowRealms.Editor.Voxel
             Essence("EssenceShadow", VoxelArt.Hex(Tones["Shadow"]), true);
             // Round stone behind the modifier rune
             Save("RuneStone", 20, 20, (x, y) => Mathf.Min(x, 19 - x) / 2 + Mathf.Min(y, 19 - y) / 2 < 3 ? Color.clear : Color.white);
+            // Two links of the chain that holds the modifier cards, one seen from the front and one from the side
+            Save("Chain", 5, 10, (x, y) =>
+            {
+                if (x == 2 && (y < 2 || y >= 4)) return VoxelArt.Hex("#6d6a86");
+                if (y == 0 && x is > 0 and < 4 || x == 0 && y is > 0 and < 5) return VoxelArt.Hex("#8a87a5");
+                return y == 5 && x is > 0 and < 4 || x == 4 && y is > 0 and < 5 ? VoxelArt.Hex("#56536f") : Color.clear;
+            }, repeat: true);
             Logo();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             foreach (var (name, spec) in imports) Import(name, spec.border, spec.repeat);

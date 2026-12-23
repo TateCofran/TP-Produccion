@@ -162,6 +162,7 @@ public class TutorialManager : MonoBehaviour
             ),
             new TutorialStep(
                 "Tile Copies",
+                "When the Tiles bar is full, click it to choose another tile.\n" +
                 "Every time you place a tile you already own, it gets a copy.\n" +
                 "Collect enough copies and that tile levels up: all of its cells " +
                 "deal more damage, slow more or stun longer.\n\n" +
@@ -180,7 +181,8 @@ public class TutorialManager : MonoBehaviour
 
             new TutorialStep(
                 "Place A Turret",
-                "Select a turret and place it on a free cell.",
+                "When the Turrets bar is full, click it to open the choice.\n" +
+                "Pick a turret and place it on a free cell.",
                 TutorialEventType.TurretPlaced,
                 allowTiles:false, allowTurrets:true, allowWave:false, allowWorld:false
             ),

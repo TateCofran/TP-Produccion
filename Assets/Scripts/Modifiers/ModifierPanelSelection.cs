@@ -16,10 +16,23 @@ public class ModifierPanelSelection : MonoBehaviour
     [SerializeField, Min(1)] private int extraPickOptions = 3;
 
     [Header("Confirm Animation (unscaled)")]
-    [SerializeField, Min(0f)] private float confirmDuration = 0.3f;
+    [SerializeField, Min(0f)] private float confirmDuration = 0.42f;
+
+    [Header("See the board")]
+    [SerializeField] private UnityEngine.UI.Image dim;
+    [SerializeField] private GameObject header;
+    [SerializeField] private UnityEngine.UI.Button peekButton;
+    [SerializeField] private TMPro.TMP_Text peekLabel;
+
+    private const float PeekDuration = 0.36f;
+    // Up to the place of the header: lower it covers the core
+    private const float PeekButtonRise = 831f;
 
     private readonly List<ModifierCardUI> spawnedCardUIs = new List<ModifierCardUI>();
     private bool confirming;
+    private bool peeking;
+    private float dimAlpha, cardsY, buttonY;
+    private Coroutine peekRoutine;
 
     private Action onModifierChosen;
     private readonly List<GameObject> spawnedCards = new List<GameObject>();
@@ -28,11 +41,71 @@ public class ModifierPanelSelection : MonoBehaviour
 
     public static ModifierPanelSelection Instance { get; private set; }
     public bool IsOpen => panel != null && panel.activeSelf;
+    /// <summary>The cards are out of the way and the player is looking at the board.</summary>
+    public static bool IsPeeking => Instance != null && Instance.peeking;
 
     private void Awake()
     {
         Instance = this;
+        dimAlpha = dim.color.a;
+        cardsY = ((RectTransform)cardContainer).anchoredPosition.y;
+        buttonY = ((RectTransform)peekButton.transform).anchoredPosition.y;
+        peekButton.onClick.AddListener(() => SetPeek(!peeking));
         if (panel) panel.SetActive(false);
+    }
+
+    private void OnEnable() => EscapeRouter.Register(HandleEscape, EscapeRouter.PriorityPopup);
+    private void OnDisable() => EscapeRouter.Unregister(HandleEscape);
+
+    private void Update()
+    {
+        if (IsOpen && Input.GetKeyDown(KeyCode.V)) SetPeek(!peeking);
+    }
+
+    private bool HandleEscape()
+    {
+        if (!peeking) return false;
+        SetPeek(false);
+        return true;
+    }
+
+    /// <summary>Lifts the cards to look at the board. The game stays paused and the HUD can't be clicked.</summary>
+    public void SetPeek(bool on)
+    {
+        if (!IsOpen || confirming || peeking == on) return;
+        ShowPeek(on);
+        GameHud.Unfocus();
+        if (peekRoutine != null) StopCoroutine(peekRoutine);
+        peekRoutine = StartCoroutine(PeekRoutine(on));
+    }
+
+    private void ShowPeek(bool on)
+    {
+        peeking = on;
+        header.SetActive(!on);
+        peekLabel.text = on ? "Back to the runes" : "See the board";
+        var color = dim.color;
+        color.a = on ? 0f : dimAlpha;
+        dim.color = color;
+        SetY(peekButton.transform, on ? buttonY + PeekButtonRise : buttonY);
+    }
+
+    private System.Collections.IEnumerator PeekRoutine(bool on)
+    {
+        float from = ((RectTransform)cardContainer).anchoredPosition.y, to = on ? cardsY + ModifierCardUI.Away : cardsY;
+        for (float t = 0f; t < PeekDuration; t += Time.unscaledDeltaTime)
+        {
+            SetY(cardContainer, Mathf.Lerp(from, to, Mathf.Ceil(t / PeekDuration * 9f) / 9f));
+            yield return null;
+        }
+        SetY(cardContainer, to);
+        peekRoutine = null;
+    }
+
+    private static void SetY(Transform t, float y)
+    {
+        var rt = (RectTransform)t;
+        rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
     }
 
     private void Start()
@@ -61,6 +134,8 @@ public class ModifierPanelSelection : MonoBehaviour
         }
 
         if (panel) panel.SetActive(true);
+        ShowPeek(false);
+        SetY(cardContainer, cardsY);
         onModifierChosen = onChosen;
         if (titleText) titleText.text = GameModifiersManager.IsLegendary(options[0].Category) ? "Choose a legendary modifier" : "Choose a modifier";
 
@@ -83,7 +158,6 @@ public class ModifierPanelSelection : MonoBehaviour
 
             int optionIndex = i;
             var card = go.GetComponent<ModifierCardUI>();
-            if (card == null) card = go.AddComponent<ModifierCardUI>();
             card.Bind(modifier, () => OnModifierSelected(optionIndex), spawnedCardUIs.Count);
             spawnedCardUIs.Add(card);
         }
@@ -123,7 +197,7 @@ public class ModifierPanelSelection : MonoBehaviour
     /// <summary>Picks a card with its number key.</summary>
     public void Pick(int index)
     {
-        if (index < spawnedCards.Count) spawnedCards[index].GetComponentInChildren<UnityEngine.UI.Button>().onClick.Invoke();
+        if (!peeking && index < spawnedCards.Count) spawnedCards[index].GetComponentInChildren<UnityEngine.UI.Button>().onClick.Invoke();
     }
 
     private GameObject GetPrefabFor(ModifierCategory category)
@@ -157,10 +231,7 @@ public class ModifierPanelSelection : MonoBehaviour
     {
         confirming = true;
         for (int i = 0; i < spawnedCardUIs.Count; i++)
-        {
-            var card = spawnedCardUIs[i];
-            if (card != null) StartCoroutine(card.PlayConfirm(i == idx, confirmDuration));
-        }
+            if (spawnedCardUIs[i] != null) spawnedCardUIs[i].Confirm(i == idx);
 
         float t = 0f;
         while (t < confirmDuration)
@@ -178,8 +249,10 @@ public class ModifierPanelSelection : MonoBehaviour
         if (idx < 0 || idx >= currentOptions.Count) return;
 
         var chosen = currentOptions[idx];
+        var rune = idx < spawnedCardUIs.Count ? spawnedCardUIs[idx].Rune : null;
         if (GameModifiersManager.Instance != null)
             GameModifiersManager.Instance.ApplyModifier(chosen);
+        if (GameHud.Instance != null && rune != null) GameHud.Instance.FlyRune(chosen, rune);
 
         ClosePanel();
         TutorialEventHub.RaiseModifierChosen();

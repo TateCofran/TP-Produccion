@@ -1,51 +1,60 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
+/// <summary>The collection. Everything unlocked goes to the run, and only what the player turned off is saved.</summary>
 public static class LoadoutStore
 {
-    private const string TilesKey = "Loadout_Tiles";
-    private const string TurretsKey = "Loadout_Turrets";
+    private const string TilesOffKey = "Collection_TilesOff";
+    private const string TurretsOffKey = "Collection_TurretsOff";
 
     public static int MinPerColumn => ProgressionSettingsSO.Instance != null ? ProgressionSettingsSO.Instance.minPerColumn : 3;
-    public static int MaxPerColumn => ProgressionSettingsSO.Instance != null ? ProgressionSettingsSO.Instance.maxPerColumn : 5;
 
-    public static void Save(IList<TileLayout> tiles, IList<TurretDataSO> turrets)
+    /// <summary>What can show up in the run, in the order it is unlocked.</summary>
+    public static void Load(out List<TileLayout> tiles, out List<TurretDataSO> turrets)
     {
-        var tileIds = new List<string>();
-        foreach (var t in tiles) if (t != null) tileIds.Add(t.name);
-        var turretIds = new List<string>();
-        foreach (var t in turrets) if (t != null) turretIds.Add(TurretId(t));
-        PlayerPrefs.SetString(TilesKey, string.Join(",", tileIds));
-        PlayerPrefs.SetString(TurretsKey, string.Join(",", turretIds));
+        tiles = On(ProgressionStore.GetUnlockedTiles(), TilesOffKey, TileId);
+        turrets = On(ProgressionStore.GetUnlockedTurrets(), TurretsOffKey, TurretId);
+    }
+
+    /// <summary>False when it can't be turned off, because too few would stay on.</summary>
+    public static bool Toggle(TileLayout tile) => Toggle(ProgressionStore.GetUnlockedTiles(), tile, TilesOffKey, TileId);
+    public static bool Toggle(TurretDataSO turret) => Toggle(ProgressionStore.GetUnlockedTurrets(), turret, TurretsOffKey, TurretId);
+
+    public static void TurnAllOn(bool tiles)
+    {
+        PlayerPrefs.DeleteKey(tiles ? TilesOffKey : TurretsOffKey);
         PlayerPrefs.Save();
     }
 
-    public static void Load(out List<TileLayout> tiles, out List<TurretDataSO> turrets)
+    private static List<T> On<T>(List<T> unlocked, string key, Func<T, string> id)
     {
-        tiles = new List<TileLayout>();
-        turrets = new List<TurretDataSO>();
-        var table = ProgressionStore.Table;
-        if (table == null) return;
+        var off = PlayerPrefs.GetString(key, string.Empty).Split(',');
+        // A save from another version could leave too few: the first ones go back on
+        int missing = MinPerColumn - unlocked.Count(p => !off.Contains(id(p)));
+        return unlocked.Where(p => !off.Contains(id(p)) || missing-- > 0).ToList();
+    }
 
-        var tileIds = new HashSet<string>(PlayerPrefs.GetString(TilesKey, string.Empty).Split(','));
-        foreach (var t in table.AllTiles())
-            if (tiles.Count < MaxPerColumn && tileIds.Contains(t.name) && !tiles.Contains(t) && ProgressionStore.IsUnlocked(t)) tiles.Add(t);
-
-        var turretIds = new HashSet<string>(PlayerPrefs.GetString(TurretsKey, string.Empty).Split(','));
-        foreach (var t in table.AllTurrets())
-            if (turrets.Count < MaxPerColumn && turretIds.Contains(TurretId(t)) && !turrets.Contains(t) && ProgressionStore.IsUnlocked(t)) turrets.Add(t);
-
-        foreach (var t in table.startingTiles)
-            if (tiles.Count < MinPerColumn && t != null && !tiles.Contains(t)) tiles.Add(t);
-        foreach (var t in table.startingTurrets)
-            if (turrets.Count < MinPerColumn && t != null && !turrets.Contains(t)) turrets.Add(t);
+    private static bool Toggle<T>(List<T> unlocked, T piece, string key, Func<T, string> id)
+    {
+        if (!unlocked.Contains(piece)) return false;
+        var on = On(unlocked, key, id);
+        if (!on.Contains(piece)) on.Add(piece);
+        else if (on.Count > MinPerColumn) on.Remove(piece);
+        else return false;
+        PlayerPrefs.SetString(key, string.Join(",", unlocked.Except(on).Select(id)));
+        PlayerPrefs.Save();
+        return true;
     }
 
     public static void Clear()
     {
-        PlayerPrefs.DeleteKey(TilesKey);
-        PlayerPrefs.DeleteKey(TurretsKey);
+        PlayerPrefs.DeleteKey(TilesOffKey);
+        PlayerPrefs.DeleteKey(TurretsOffKey);
     }
+
+    private static string TileId(TileLayout tile) => tile.name;
 
     public static string TurretId(TurretDataSO turret)
     {

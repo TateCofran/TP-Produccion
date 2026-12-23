@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 5
     value: 0.3
+  heroNumber: '{0:+0.#;-0.#}s'
+  heroLabel: Stun tile duration
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 02000000
   requiresBasicTile: 0

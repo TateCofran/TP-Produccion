@@ -122,7 +122,10 @@ namespace ShadowRealms.Editor.Voxel
             if (File.Exists(TitleSource)) Set(ProgressionSettingsSO.Instance, "titleFont", CreateFont("Title", TitleSource));
             else Debug.LogWarning($"[GameUI] Falta {TitleSource}: los títulos usan la fuente de los textos");
             foreach (var mod in Assets<ModifierSO>())
+            {
                 Set(mod, "icon", UiKit.Sprite(ModifierGlyphs.TryGetValue(mod.id ?? string.Empty, out var glyph) ? glyph : "Core"));
+                FillCard(mod);
+            }
             AssetDatabase.SaveAssets();
         }
 
@@ -133,7 +136,74 @@ namespace ShadowRealms.Editor.Voxel
             ["O01"] = "Clock", ["O02"] = "Cards", ["O03"] = "Sword", ["O04"] = "Bolt", ["O05"] = "Eye", ["O06"] = "Fire", ["O07"] = "Bolt", ["O08"] = "Target",
             ["O09"] = "Bolt", ["O10"] = "Cards", ["O11"] = "Skull", ["O12"] = "Crown", ["O13"] = "Core", ["O14"] = "Sword", ["O15"] = "Skull",
             ["LN1"] = "Tile", ["LN2"] = "Fog", ["LN3"] = "Tile", ["LO1"] = "Crown", ["LO2"] = "Swap", ["LO3"] = "Turret",
+            ["N16"] = "Fire", ["N17"] = "Snow", ["N18"] = "Bolt", ["O16"] = "Target", ["O17"] = "Turret", ["O18"] = "Turret", ["LO4"] = "Crown",
         };
+
+        // Number, label, what does not fit in the number, cost and whether it improves every turret. {0} is the value of the first entry.
+        private const string Percent = "{0:+0%;-0%}", Whole = "{0:+0;-0}";
+        private static readonly Dictionary<string, (string number, string label, string more, string cost, bool turrets)> ModifierCards = new()
+        {
+            ["N01"] = (Percent, "Tile bar speed", null, null, false),
+            ["N02"] = (Whole, "Tile option per choice", null, null, false),
+            ["N03"] = ("{0:0}x", "Reroll per tile choice", null, null, false),
+            ["N04"] = (Percent, "Damage tile power", null, null, false),
+            ["N05"] = (Percent, "Slow tile power", null, null, false),
+            ["N06"] = ("{0:+0.#;-0.#}s", "Stun tile duration", null, null, false),
+            ["N07"] = (Whole, "Damage per hit on basic paths", null, null, false),
+            ["N08"] = ("{0:+0.#;-0.#}s", "Slow and stun after leaving the tile", null, null, false),
+            ["N09"] = ("{0:0%}", "Chance of an extra copy when placing a tile", null, null, false),
+            ["N10"] = (Percent, "Enemy speed", null, null, false),
+            ["N11"] = (Whole, "Mortal Essence per fog tile", null, null, false),
+            ["N12"] = ("+1", "Copy from Free copy zones", "Reward zones are always visible", null, false), // 0.5 rounds up in RewardZoneSystem
+            ["N13"] = (Percent, "Mortal Essence", null, null, false),
+            ["N14"] = ("{1:+0%;-0%}", "Tile bar speed", null, "{0:+0;-0} tile option", false),
+            ["N15"] = (Whole, "Tile bar when entering Mortal", null, null, false),
+            ["O01"] = (Percent, "Turret bar speed", null, null, false),
+            ["O02"] = (Whole, "Turret option per choice", null, null, false),
+            ["O03"] = (Percent, "Turret damage", null, null, true),
+            ["O04"] = (Percent, "Turret fire rate", null, null, true),
+            ["O05"] = (Percent, "Turret range", null, null, true),
+            ["O06"] = (null, "Burn spreads when its target dies", null, null, false),
+            ["O07"] = (Whole, "Tesla target", null, null, false),
+            ["O08"] = ("x2", "Damage every {0:0}th Sniper shot", null, null, false),
+            ["O09"] = (Percent, "Energy from energy turrets", null, null, false),
+            ["O10"] = ("{0:0%}", "Chance of an extra copy when choosing a turret", null, null, false),
+            ["O11"] = (Percent, "Damage below 25% health", null, null, true),
+            ["O12"] = (Percent, "Damage to bosses and mini bosses", null, null, true),
+            ["O13"] = (Percent, "Shadow Essence", null, null, false),
+            ["O14"] = (Percent, "Turret damage", null, "{1:+0;-0} core max health", true),
+            ["O15"] = ("x2", "Essence per kill", null, "{0:+0%;-0%} enemies", false),
+            // The value is what it adds to the normal weight: 2 is x3
+            ["N16"] = ("x3", "Chance of damage tiles", null, null, false),
+            ["N17"] = ("x3", "Chance of slow tiles", null, null, false),
+            ["N18"] = ("x3", "Chance of stun tiles", null, null, false),
+            ["O16"] = ("x3", "Chance of your highest level turret", null, null, false),
+            ["O17"] = ("x3", "Chance of Mortal turrets", null, null, false),
+            ["O18"] = ("x3", "Chance of Shadow turrets", null, null, false),
+            ["LN1"] = (null, "Tiles with the same effect level up together", null, null, false),
+            ["LN2"] = ("2", "Tiles of fog cleared around the path", "Zones always visible, +1 free copy", null, false),
+            ["LN3"] = (null, "Tiles use both effects in both realms", null, null, false),
+            ["LO1"] = ("+30%", "Affinity bonus in both realms", "No off-world penalty", null, true), // affinityBonus of every turret
+            ["LO2"] = ("{0:-0%}", "Realm switch cooldown", null, null, false),
+            ["LO3"] = (Whole, "Copy of every placed turret type", "Each time you place a turret", null, true),
+            ["LO4"] = ("{0:0}", "Turret option is always your highest level turret", null, null, false),
+        };
+
+        /// <summary>Only empty cards: what is written in the asset stays.</summary>
+        private static void FillCard(ModifierSO mod)
+        {
+            if (mod.id == null || !ModifierCards.TryGetValue(mod.id, out var card)) return;
+            Edit(mod, "heroLabel", p =>
+            {
+                if (!string.IsNullOrEmpty(p.stringValue)) return;
+                p.stringValue = card.label;
+                var so = p.serializedObject;
+                so.FindProperty("heroNumber").stringValue = card.number;
+                so.FindProperty("heroMore").stringValue = card.more;
+                so.FindProperty("heroCost").stringValue = card.cost;
+                so.FindProperty("improvesTurrets").boolValue = card.turrets;
+            });
+        }
 
         /// <summary>Static atlas: playing in the editor does not rewrite the asset.</summary>
         private static TMP_FontAsset CreateFont(string weight, string ttf)
@@ -203,6 +273,7 @@ namespace ShadowRealms.Editor.Voxel
             BuildTurretPanel(hud);
             BuildBoss(hud);
             BuildModifierPanel(hud);
+            SetRewardIcons();
             StyleOtherPanels(ui, canvas.transform);
 
             // It only fed the materials of the old bars
@@ -465,6 +536,7 @@ namespace ShadowRealms.Editor.Voxel
             Set(gameHud, "shiftIcon", icon);
             Set(gameHud, "realmText", realm);
             Set(gameHud, "shiftHint", hint);
+            button.gameObject.AddComponent<AffinityArrows>();
         }
 
         private static void BuildMessages(RectTransform hud, GameHud gameHud)
@@ -612,6 +684,15 @@ namespace ShadowRealms.Editor.Voxel
             return UiKit.Text(key, "Text", (i + 1).ToString(), 18f, TextAlignmentOptions.Center, UiKit.Ink, true);
         }
 
+        private static TextMeshProUGUI FavoredBadge(RectTransform art)
+        {
+            var plate = UiKit.Rect(art, "Favored", Vector2.one, Vector2.one, new Vector2(-48f, -34f), new Vector2(-4f, -4f));
+            UiKit.Box(plate, UiKit.Gold);
+            var label = UiKit.Text(plate, "Text", "x3", 20f, TextAlignmentOptions.Center, UiKit.DarkInk, true);
+            plate.gameObject.SetActive(false);
+            return label;
+        }
+
         private static RectTransform IconLine(RectTransform card, string name, out Image icon, out TextMeshProUGUI label)
         {
             var row = Line(card, name, 9f, TextAnchor.MiddleLeft);
@@ -646,6 +727,7 @@ namespace ShadowRealms.Editor.Voxel
             KeyBadge(card, i);
 
             var option = card.gameObject.AddComponent<TileOptionButton>();
+            Set(option, "favoredLabel", FavoredBadge(inner));
             Set(option, "button", button);
             Set(option, "preview", preview);
             Set(option, "nameLabel", name);
@@ -673,6 +755,7 @@ namespace ShadowRealms.Editor.Voxel
             KeyBadge(card, i);
 
             var option = card.gameObject.AddComponent<TurretOptionButton>();
+            Set(option, "favoredLabel", FavoredBadge(inner));
             Set(option, "button", button);
             Set(option, "preview", preview);
             Set(option, "nameLabel", name);
@@ -822,60 +905,148 @@ namespace ShadowRealms.Editor.Voxel
         {
             var holder = UiKit.Fill(hud, "ModifierChoice");
             var panel = UiKit.Fill(holder, "Panel");
-            UiKit.Image(panel, new Color(0.035f, 0.03f, 0.06f, 0.78f), true);
-            var column = UiKit.Column(panel, 0f);
-            column.childAlignment = TextAnchor.MiddleCenter;
-            column.childForceExpandWidth = false;
-            var title = UiKit.Title(panel, "Title", "Choose a modifier", 70f, TextAlignmentOptions.Center, UiKit.Ink);
-            Label(panel, "Sub", "It stays active for the rest of the run.", 22f, UiKit.Ink2);
-            Gap(panel, 31f);
-            var row = Line(panel, "Cards", 31f, TextAnchor.MiddleCenter);
-            row.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
-            UiKit.Size(row, -1f, -1f).flexibleHeight = 0f;
-            var belt = UiKit.Fill(panel, "Belt");
-            UiKit.Size(belt, -1f, 36f);
-            belt.gameObject.AddComponent<UiMatchWidth>().target = row;
-            UiBelt.Create(belt, 40f, 0.9f);
+            var dim = UiKit.Image(panel, new Color(0.035f, 0.03f, 0.06f, 0.76f), true);
+            var center = new Vector2(0.5f, 0.5f);
+            var row = Anchored(panel, "Cards", center, center, new Vector2(0f, -21f), Vector2.zero);
+            UiKit.Row(row, 45f, TextAnchor.MiddleCenter);
+            var fit = row.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Over the chains
+            var header = Anchored(panel, "Header", center, center, new Vector2(0f, 396f), Vector2.zero);
+            UiKit.Box(header, UiKit.Well);
+            var headerColumn = UiKit.Column(header, 0f, 42, 14, true);
+            headerColumn.childAlignment = TextAnchor.UpperCenter;
+            headerColumn.childForceExpandWidth = false;
+            header.GetComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var title = UiKit.Title(header, "Title", "Choose a modifier", 63f, TextAlignmentOptions.Center, UiKit.Ink);
+            Label(header, "Sub", "It stays active for the rest of the run.", 22f, UiKit.Ink2);
+
+            var peekRect = Anchored(panel, "SeeBoard", center, center, new Vector2(0f, -435f), new Vector2(0f, 69f));
+            var peek = peekRect.gameObject.AddComponent<Button>();
+            peek.targetGraphic = UiKit.Image(peekRect, Color.white, true);
+            UiKit.Skin(peek, "Block", "BlockHover");
+            UiKit.Row(peekRect, 14f, TextAnchor.MiddleCenter).padding = new RectOffset(24, 24, 8, 16);
+            peekRect.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            UiKit.Glyph(peekRect, "Eye", UiKit.Ink, 33f);
+            var peekLabel = Label(peekRect, "Label", "See the board", 22f, UiKit.Ink, true);
+            peekLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            var peekKey = UiKit.Fill(peekRect, "Key");
+            UiKit.Size(peekKey, 33f, 33f);
+            UiKit.Box(peekKey, UiKit.Well);
+            UiKit.Text(peekKey, "Text", "V", 18f, TextAlignmentOptions.Center, UiKit.Ink, true);
             panel.gameObject.SetActive(false);
 
-            var root = new GameObject("Temp", typeof(RectTransform));
-            var card = Card((RectTransform)root.transform, "ModifierCard", 351f, out var button);
-            UiKit.Skin(button, "SlabMortal", "SlabGold");
-            UiKit.Size(card, 351f, -1f, 0f).minHeight = 428f;
-            var layout = card.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(31, 31, 31, 45);
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childForceExpandWidth = false;
-            var stone = UiKit.Fill(card, "Rune");
-            UiKit.Size(stone, 153f, 153f);
-            var stoneImage = UiKit.Image(stone, UiKit.NormalColor);
-            stoneImage.sprite = UiKit.Sprite("RuneStone");
-            var icon = UiKit.Glyph(stone, "Core", UiKit.NormalColor, 82f);
-            Gap(card, 8f);
-            var name = UiKit.Title(card, "Name", "Modifier", 42f, TextAlignmentOptions.Center, UiKit.Ink);
-            name.lineSpacing = -20f;
-            var kind = Label(card, "Kind", "Improves tiles", 22f, UiKit.NormalColor, true);
-            var text = Label(card, "Text", "Description", 22f, UiKit.Ink);
-            kind.alignment = text.alignment = TextAlignmentOptions.Center;
-            var key = KeyBadge(card, 0);
-            var ui = card.gameObject.AddComponent<ModifierCardUI>();
-            Set(ui, "button", button);
-            Set(ui, "nameText", name);
-            Set(ui, "kindText", kind);
-            Set(ui, "descriptionText", text);
-            Set(ui, "iconImage", icon);
-            Set(ui, "runeStone", stoneImage);
-            Set(ui, "keyText", key);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(card.gameObject, CardPrefabPath);
-            UnityEngine.Object.DestroyImmediate(root);
-
+            var prefab = BuildModifierCard();
             var selection = holder.gameObject.AddComponent<ModifierPanelSelection>();
             Set(selection, "panel", panel.gameObject);
             Set(selection, "cardContainer", row);
             Set(selection, "cardNormalWorldPrefab", prefab);
             Set(selection, "titleText", title);
+            Set(selection, "dim", dim);
+            Set(selection, "header", header.gameObject);
+            Set(selection, "peekButton", peek);
+            Set(selection, "peekLabel", peekLabel);
             foreach (var trigger in new MonoBehaviour[] { Find<ModifierWaveTrigger>(), Find<LegendaryTrigger>() })
                 if (trigger != null) Set(trigger, "panel", selection);
+        }
+
+        /// <summary>The root keeps the place in the row and the body hangs from it, so it can go up and down.</summary>
+        private static GameObject BuildModifierCard()
+        {
+            const float width = 360f, height = 612f;
+            var root = new GameObject("ModifierCard", typeof(RectTransform));
+            var rootRect = (RectTransform)root.transform;
+            rootRect.sizeDelta = new Vector2(width, height);
+            UiKit.Size(rootRect, width, height);
+            var body = UiKit.Fill(rootRect, "Body");
+
+            for (int i = 0; i < 2; i++)
+            {
+                var chain = UiKit.Rect(body, "Chain", new Vector2(i, 1f), new Vector2(i, 1f), Vector2.zero, Vector2.zero);
+                chain.pivot = new Vector2(i, 0f);
+                chain.sizeDelta = new Vector2(22.5f, 1620f);
+                chain.anchoredPosition = new Vector2(i == 0 ? 36f : -36f, -4.5f);
+                var links = UiKit.Image(chain, Color.white);
+                links.sprite = UiKit.Sprite("Chain");
+                links.type = Image.Type.Tiled;
+                links.pixelsPerUnitMultiplier = 1f / VoxelArt.Block;
+            }
+
+            var card = UiKit.Fill(body, "Card");
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = UiKit.Image(card, Color.white, true);
+            UiKit.Skin(button, "SlabMortal", "SlabGold");
+            var layout = UiKit.Column(card, 0f);
+            layout.padding = new RectOffset(27, 27, 27, 45);
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childForceExpandWidth = false;
+
+            var kind = Label(card, "Kind", "Mortal Realm", 22f, UiKit.NormalColor, true);
+            Gap(card, 12f);
+            var stone = UiKit.Fill(card, "Rune");
+            UiKit.Size(stone, 153f, 153f);
+            var stoneImage = UiKit.Image(stone, UiKit.NormalColor);
+            stoneImage.sprite = UiKit.Sprite("RuneStone");
+            var icon = UiKit.Glyph(stone, "Core", UiKit.NormalColor, 99f);
+            Gap(card, 12f);
+            var name = Label(card, "Name", "Modifier", 22f, UiKit.Ink2, true);
+            var number = UiKit.Title(card, "Number", "+20%", 85f, TextAlignmentOptions.Center, UiKit.Gold);
+            number.margin = new Vector4(0f, -6f, 0f, -9f);
+            var label = UiKit.Title(card, "Label", "Tile bar speed", 36f, TextAlignmentOptions.Center, UiKit.Ink);
+            label.lineSpacing = -20f;
+            var more = Label(card, "More", "What else it does", 21f, UiKit.Ink2);
+            more.margin = new Vector4(0f, 6f, 0f, 0f);
+            Gap(card, 12f);
+            var cost = UiKit.Fill(card, "Cost");
+            UiKit.Box(cost, Color.Lerp(UiKit.Well, UiKit.Penalty, 0.24f));
+            UiKit.Row(cost, 0f, TextAnchor.MiddleCenter, 18, 5);
+            var costText = Label(cost, "Text", "-1 tile option", 22f, UiKit.Penalty, true);
+
+            var space = UiKit.Fill(card, "Space");
+            space.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+            var total = Label(card, "Total", "With your runes: +35%", 20f, UiKit.Ink2);
+            total.margin = new Vector4(0f, 0f, 0f, 7f);
+            var targets = Line(card, "Targets", 4.5f, TextAnchor.MiddleCenter);
+            var none = Label(card, "NoTargets", "You have none yet", 20f, UiKit.Penalty, true);
+            foreach (var text in new[] { kind, name, more, total, none }) text.alignment = TextAlignmentOptions.Center;
+
+            var key = UiKit.Rect(card, "Key", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-31.5f, -22.5f), new Vector2(31.5f, 22.5f));
+            key.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var keyPlate = UiKit.Box(key, UiKit.NormalColor);
+            var keyText = UiKit.Title(key, "Text", "1", 36f, TextAlignmentOptions.Center, UiKit.DarkInk);
+
+            var sparkles = Anchored(card, "Sparkles", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, height));
+            sparkles.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            sparkles.gameObject.AddComponent<LegendaryCardFX>();
+            sparkles.gameObject.SetActive(false);
+            var light = UiKit.Fill(card, "Light");
+            light.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiKit.Box(light, new Color(1f, 1f, 1f, 0.12f));
+            light.gameObject.SetActive(false);
+
+            var ui = root.AddComponent<ModifierCardUI>();
+            Set(ui, "body", body);
+            Set(ui, "button", button);
+            Set(ui, "kindText", kind);
+            Set(ui, "runeStone", stoneImage);
+            Set(ui, "iconImage", icon);
+            Set(ui, "nameText", name);
+            Set(ui, "numberText", number);
+            Set(ui, "labelText", label);
+            Set(ui, "moreText", more);
+            Set(ui, "costChip", cost.gameObject);
+            Set(ui, "costText", costText);
+            Set(ui, "totalText", total);
+            Set(ui, "targets", targets);
+            Set(ui, "noTargets", none.gameObject);
+            Set(ui, "keyPlate", keyPlate);
+            Set(ui, "keyText", keyText);
+            Set(ui, "sparkles", sparkles.gameObject);
+            Set(ui, "chosenLight", light.gameObject);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, CardPrefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
         }
 
         // ---------------------------------------------------------------- panels that keep their layout
@@ -910,7 +1081,47 @@ namespace ShadowRealms.Editor.Voxel
         }
 
         /// <summary>The menu scene has the same three panels.</summary>
-        internal static void StyleOptionPanels(Transform canvas) => StylePanels(canvas.Find("OptionsMenu"), canvas.Find("AudioPanel"), canvas.Find("ScreenPanel"));
+        internal static void StyleOptionPanels(Transform canvas)
+        {
+            AddReduceFlashes(canvas.Find("ScreenPanel/Btn_Panel"));
+            StylePanels(canvas.Find("OptionsMenu"), canvas.Find("AudioPanel"), canvas.Find("ScreenPanel"));
+        }
+
+        /// <summary>Third row of the Screen panel, under the resolution.</summary>
+        private static void AddReduceFlashes(Transform rows)
+        {
+            const string labelName = "ReduceFlashesText", toggleName = "ReduceFlashes";
+            foreach (var name in new[] { labelName, toggleName })
+                if (rows.Find(name) != null) UnityEngine.Object.DestroyImmediate(rows.Find(name).gameObject);
+
+            RectTransform mode = (RectTransform)rows.Find("Text (TMP)"), resolution = (RectTransform)rows.Find("Text (TMP) (1)"), dropdown = (RectTransform)rows.Find("resolution");
+            var label = UnityEngine.Object.Instantiate(resolution.gameObject, rows).GetComponent<TMP_Text>();
+            label.name = labelName;
+            label.text = "Reduce flashes";
+            label.rectTransform.anchoredPosition += resolution.anchoredPosition - mode.anchoredPosition;
+
+            var box = UiKit.Rect(rows, toggleName, dropdown.anchorMin, dropdown.anchorMax, Vector2.zero, Vector2.zero);
+            box.sizeDelta = new Vector2(49.5f, 49.5f);
+            box.anchoredPosition = dropdown.anchoredPosition + new Vector2(0f, resolution.anchoredPosition.y - mode.anchoredPosition.y);
+            var toggle = box.gameObject.AddComponent<Toggle>();
+            toggle.targetGraphic = UiKit.Box(box, UiKit.Well, true);
+            toggle.graphic = UiKit.Glyph(box, "Check", UiKit.Gold, 33f);
+            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+            toggle.isOn = false;
+            box.gameObject.AddComponent<ReduceFlashesToggle>();
+        }
+
+        /// <summary>What the tile preview shows over a reward zone.</summary>
+        private static void SetRewardIcons() => Edit(Find<RewardZoneSystem>(), "icons", list =>
+        {
+            var icons = new[] { (RewardType.FreeCopy, "Cards"), (RewardType.BarSurge, "Bolt"), (RewardType.ExtraModifierPick, "Core") };
+            list.arraySize = icons.Length;
+            for (int i = 0; i < icons.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("type").intValue = (int)icons[i].Item1;
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("sprite").objectReferenceValue = UiKit.Sprite(icons[i].Item2);
+            }
+        });
 
         private static void StylePanels(params Transform[] panels)
         {

@@ -184,7 +184,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   radius: 5
-  speedMultiplier: 300
+  speedMultiplier: 1.5
   refreshInterval: 0.05
   affectSelf: 0
   drawGizmos: 1

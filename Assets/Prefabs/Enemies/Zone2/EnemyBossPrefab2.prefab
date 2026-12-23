@@ -184,7 +184,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   linkedMinionType: 5
   minionCount: 5
-  spawnSpreadRadius: 0.5
+  firstMinionDistance: 1.3
+  minionSpacing: 0.7
   spawnVfxPrefab: {fileID: 5381419357482790964, guid: e9e918ffdb728b24a8b3c786bc89abd1, type: 3}
   shieldActiveVfxPrefab: {fileID: 6532098636526810749, guid: b397489d2fbe1bf43844ef6159f9aecc, type: 3}
   vfxLifetime: 2

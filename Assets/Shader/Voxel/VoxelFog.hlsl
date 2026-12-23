@@ -5,7 +5,6 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 TEXTURE2D(_FogMap);   SAMPLER(sampler_FogMap); // per cell: cleared, reward, cursed, aimed at
-TEXTURE2D(_FogEdge);  SAMPLER(sampler_FogEdge); // per cell: 1 where the fog ends and fades into the background
 
 float4 _FogWindow;  // world x, z of the map corner; size in cells x, z
 float4 _FogGrid;    // cell size, unit (m of the Studio), columns per side, time
@@ -14,7 +13,7 @@ float4 _FogOrigin;  // world x, z where the sweep starts
 float4 _FogPulse[4]; // x, z, age, strength
 float4 _FogMortal[4];
 float4 _FogShadow[4];
-float4 _FogBack;
+float _FogWispSize; // side of the square where the wisps repeat
 float4 _FogGold;
 float4 _FogCurse;
 
@@ -39,7 +38,6 @@ float FogNoise(float2 p)
 
 float2 FogUV(float2 xz) { return (xz - _FogWindow.xy) / CELL / _FogWindow.zw; }
 float4 FogMapAt(float2 xz) { return SAMPLE_TEXTURE2D_LOD(_FogMap, sampler_FogMap, FogUV(xz), 0); }
-float FogFarAt(float2 xz) { return smoothstep(0.05, 0.95, SAMPLE_TEXTURE2D_LOD(_FogEdge, sampler_FogEdge, FogUV(xz), 0).r); }
 float FogWorldAt(float2 xz)
 {
     return lerp(_FogWorld.y, _FogWorld.x, smoothstep(_FogWorld.z - 2.5 * UNIT, _FogWorld.z, distance(xz, _FogOrigin.xy)));

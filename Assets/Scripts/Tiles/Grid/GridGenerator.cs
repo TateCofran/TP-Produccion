@@ -145,7 +145,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
         }
         if (result.Count == 0) return;
         candidateLayouts = result;
-        Log.Info(nameof(GridGenerator), $"Candidate layouts set from loadout: {result.Count}");
+        Log.Info(nameof(GridGenerator), $"Candidate layouts set from the collection: {result.Count}");
     }
 
 
@@ -698,19 +698,16 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
             if (settings != null && settings.fallbackTiles != null)
                 foreach (var f in settings.fallbackTiles)
                     if (f != null && !pool.Contains(f) && LayoutFitsAnyExit(f)) pool.Add(f);
-            Debug.LogWarning($"[GridGenerator] No loadout tile fits any exit. Using {pool.Count} fallback tiles");
+            Debug.LogWarning($"[GridGenerator] No tile of the collection fits any exit. Using {pool.Count} fallback tiles");
         }
 
-        for (int i = 0; i < pool.Count; i++)
+        // A layout and its mirror are the same piece: together they have the chances of one
+        var picked = OfferDraw.Pick(pool.Select(l => l.DupeKey).Distinct(), count, rng.NextDouble);
+        return picked.ConvertAll(piece =>
         {
-            int j = rng.Next(i, pool.Count);
-            (pool[i], pool[j]) = (pool[j], pool[i]);
-        }
-
-        if (pool.Count > count)
-            pool.RemoveRange(count, pool.Count - count);
-
-        return pool;
+            var variants = pool.FindAll(l => l.DupeKey == piece);
+            return variants[rng.Next(variants.Count)];
+        });
     }
 
     public int OpenExitCount

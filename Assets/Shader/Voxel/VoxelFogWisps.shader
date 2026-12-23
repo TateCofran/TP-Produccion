@@ -21,7 +21,7 @@ Shader "Shadow Realms/Voxel Fog Wisps"
             struct Attributes
             {
                 float3 positionOS : POSITION;
-                float4 wisp : TEXCOORD0; // x, z (0..1 of the window), height, size
+                float4 wisp : TEXCOORD0; // x, z (0..1 of the square), height, size
             };
 
             struct Varyings
@@ -33,12 +33,13 @@ Shader "Shadow Realms/Voxel Fog Wisps"
             Varyings vert(Attributes v)
             {
                 Varyings o;
-                float2 size = _FogWindow.zw * CELL;
-                float2 xz = _FogWindow.xy + frac((v.wisp.xy * size + FOG_TIME * float2(0.42, 0.18) * UNIT) / size) * size;
+                float2 at = frac(v.wisp.xy + FOG_TIME * float2(0.42, 0.18) * UNIT / _FogWispSize);
+                float2 xz = float2(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m23) + at * _FogWispSize;
+                float2 border = smoothstep(0.0, 0.05, min(at, 1.0 - at)); // it shrinks before jumping to the other side
                 float4 m = FogMapAt(xz);
-                float gone = max(smoothstep(0.02, 0.4, m.r), max(max(m.g, m.b), m.a));
+                float gone = max(max(smoothstep(0.02, 0.4, m.r), max(max(m.g, m.b), m.a)), 1.0 - border.x * border.y);
                 float s = v.wisp.w * (0.7 + 0.3 * sin(FOG_TIME * 0.6 + v.wisp.z * 30.0)) * (1.0 - gone);
-                o.a = float2((1.0 - gone) * (1.0 - FogFarAt(xz)) * 0.34, FogWorldAt(xz));
+                o.a = float2((1.0 - gone) * 0.34, FogWorldAt(xz));
                 float3 p = v.positionOS * float3(s, 0.1 * step(0.02, s), s * 0.55);
                 p.y += v.wisp.z + 0.06 * sin(FOG_TIME * 0.8 + v.wisp.x * 30.0);
                 o.positionCS = TransformWorldToHClip(p * UNIT + float3(xz.x, _FogOrigin.z, xz.y));

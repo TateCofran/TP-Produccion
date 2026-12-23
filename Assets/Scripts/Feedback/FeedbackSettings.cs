@@ -58,6 +58,12 @@ public class FeedbackSettings : ScriptableObject
     [Tooltip("When off, the world shift slow motion is skipped and the boss death slow motion is halved at x2 and x3.")]
     public bool slowMotionAtHighSpeed = false;
 
+    [Header("World UI")]
+    public Material rangeMaterial;
+    public Material healthBarMaterial;
+    [Tooltip("Text material of the title font, drawn over everything.")]
+    public Material damageTextMaterial;
+
     [Header("Build")]
     [Tooltip("Materials that keep shader variants enabled at runtime (for example URP Lit with _EMISSION for the hit flash) included in builds.")]
     public Material[] shaderVariantMaterials;
@@ -82,5 +88,18 @@ public class FeedbackSettings : ScriptableObject
         }
     }
 
-    public float FlashMultiplier => !flashEnabled ? 0f : (reduceFlashes ? reducedFlashMultiplier : 1f);
+    public float FlashMultiplier => !flashEnabled ? 0f : (reduceFlashes || ReduceFlashesOption ? reducedFlashMultiplier : 1f);
+
+    public const string ReduceFlashesPrefKey = "Options_ReduceFlashes";
+
+    /// <summary>What the player chose in Options.</summary>
+    public static bool ReduceFlashesOption
+    {
+        get => PlayerPrefs.GetInt(ReduceFlashesPrefKey, 0) == 1;
+        set
+        {
+            PlayerPrefs.SetInt(ReduceFlashesPrefKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
 }

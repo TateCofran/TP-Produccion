@@ -1,50 +1,48 @@
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 
+/// <summary>Numbers over the enemies. Hits close in time to the same enemy add up in one.</summary>
 [DisallowMultipleComponent]
+[DefaultExecutionOrder(100)]
 public class DamageNumbers : MonoBehaviour
 {
     public static DamageNumbers Instance { get; private set; }
 
     [Header("Pool")]
     [SerializeField, Min(1)] private int maxActive = 40;
-    [SerializeField] private TMP_FontAsset font;
 
     [Header("Look")]
-    [SerializeField, Min(0.1f)] private float fontSize = 4f;
-    [SerializeField] private Color normalColor = new Color(1f, 0.95f, 0.85f, 1f);
-    [SerializeField] private Color bigHitColor = new Color(1f, 0.55f, 0.1f, 1f);
-    [SerializeField, Min(1f)] private float bigHitScale = 1.6f;
-    [Tooltip("A hit counts as big when it removes more than this fraction of the max health.")]
-    [SerializeField, Range(0f, 1f)] private float bigHitThreshold = 0.3f;
+    [SerializeField, Min(0.1f)] private float textSize = 5f;
+    [SerializeField] private Color turretColor = new Color32(0xff, 0xf4, 0xdc, 255);
+    [SerializeField] private Color strongColor = new Color32(0xff, 0xc8, 0x33, 255);
+    [SerializeField] private Color blockedColor = new Color32(0x7a, 0xd8, 0xff, 255);
+    [Tooltip("A single hit is strong when it removes more than this fraction of the max health.")]
+    [SerializeField, Range(0f, 1f)] private float strongHit = 0.4f;
     [SerializeField] private Vector3 spawnOffset = new Vector3(0f, 1.8f, 0f);
-    [SerializeField, Min(0f)] private float randomSpread = 0.35f;
 
     [Header("Merge")]
     [Tooltip("Damage to the same enemy within this window adds to the number already shown.")]
     [SerializeField, Min(0f)] private float mergeWindow = 0.25f;
-    [SerializeField, Min(1f)] private float mergePunchScale = 1.1f;
+    [SerializeField, Min(0f)] private float blockedInterval = 0.8f;
 
     private class Merge
     {
         public DamageTextPopup popup;
-        public float total;
-        public float lastTime;
-        public bool big;
+        public float total, lastTime;
+        public bool strong, tile;
     }
 
     private readonly Dictionary<EnemyHealth, Merge> merges = new();
-    private readonly Dictionary<DamageTextPopup, EnemyHealth> popupOwner = new();
-    private readonly Stack<Merge> mergePool = new();
-
-    public int MergedHits { get; private set; }
-
-    private readonly List<DamageTextPopup> all = new();
-    private readonly Queue<DamageTextPopup> free = new();
+    private readonly Dictionary<DamageTextPopup, EnemyHealth> owners = new();
+    private readonly Dictionary<EnemyHealth, float> blockedAt = new();
+    private readonly Stack<DamageTextPopup> free = new();
     private readonly List<DamageTextPopup> active = new();
     private Camera cam;
 
+    public int MergedHits { get; private set; }
     public int ActiveCount => active.Count;
 
     private void Awake()
@@ -60,11 +58,13 @@ public class DamageNumbers : MonoBehaviour
     private void OnEnable()
     {
         EnemyHealth.OnAnyDamageTaken += HandleDamage;
+        EnemyHealth.OnAnyBlocked += HandleBlocked;
     }
 
     private void OnDisable()
     {
         EnemyHealth.OnAnyDamageTaken -= HandleDamage;
+        EnemyHealth.OnAnyBlocked -= HandleBlocked;
     }
 
     private void OnDestroy()
@@ -72,138 +72,101 @@ public class DamageNumbers : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    private void LateUpdate()
+    {
+        if (cam == null || !cam.isActiveAndEnabled) cam = Camera.main;
+        if (cam == null) return;
+        for (int i = active.Count - 1; i >= 0; i--) active[i].Tick(Time.deltaTime, cam);
+    }
+
     private void HandleDamage(EnemyHealth health, float damage, Component source)
     {
         if (health == null || damage <= 0f) return;
-        float now = Time.time;
+        bool tile = source is PathCellEffect;
         float window = mergeWindow;
-        if (source is PathCellEffect)
-        {
-            var man = PathEffectManager.Instance;
-            window += man != null ? man.DamageTickInterval : 0.5f;
-        }
+        if (tile) window += PathEffectManager.Instance != null ? PathEffectManager.Instance.DamageTickInterval : 0.5f;
 
-        float threshold = health.GetMaxHealth() * bigHitThreshold;
-        if (merges.TryGetValue(health, out var merge) && merge.popup != null && merge.popup.gameObject.activeSelf && now - merge.lastTime <= window)
+        float share = damage / Mathf.Max(1f, health.GetMaxHealth());
+        bool strong = share > strongHit;
+        bool open = merges.TryGetValue(health, out var merge) && Time.time - merge.lastTime <= window;
+        // A strong hit deserves its own number, and the damage of the path is not mixed with the one of the turrets
+        if (open && merge.tile == tile && (merge.strong || !strong))
         {
             merge.total += damage;
-            merge.lastTime = now;
-            merge.popup.SetText(Format(merge.total));
-            if (!merge.big && merge.total > threshold)
-            {
-                merge.big = true;
-                merge.popup.SetStyle(bigHitColor, bigHitScale);
-            }
-            merge.popup.KeepAlive();
-            merge.popup.Punch(mergePunchScale);
+            merge.lastTime = Time.time;
+            merge.popup.Add(Format(merge.total));
             MergedHits++;
             return;
         }
 
-        bool big = damage > threshold;
-        var popup = Show(health.transform.position, damage, big);
-        if (popup == null) return;
-        if (merge == null)
-        {
-            merge = mergePool.Count > 0 ? mergePool.Pop() : new Merge();
-            merges[health] = merge;
-        }
-        merge.popup = popup;
-        merge.total = damage;
-        merge.lastTime = now;
-        merge.big = big;
-        popupOwner[popup] = health;
+        var color = strong ? strongColor : tile ? EffectPaletteSO.Current.dps : turretColor;
+        float size = strong ? 1.5f : Mathf.Lerp(0.85f, 1.2f, share / Mathf.Max(0.01f, strongHit));
+        var popup = Spawn(health.transform, Over(health), Format(damage), color, size, strong ? 1f : 0f);
+        merges[health] = new Merge { popup = popup, total = damage, lastTime = Time.time, strong = strong, tile = tile };
+        owners[popup] = health;
     }
 
-    private static string Format(float value)
+    /// <summary>Over the bar, and over the name of the elites.</summary>
+    private Vector3 Over(EnemyHealth health)
     {
-        return Mathf.Max(1, Mathf.RoundToInt(value)).ToString();
-    }
-
-    public DamageTextPopup Show(Vector3 worldPosition, float damage, bool big)
-    {
-        int value = Mathf.Max(1, Mathf.RoundToInt(damage));
-        if (active.Count >= maxActive)
-        {
-            var oldest = active[0];
-            oldest.Finish();
-        }
-
-        var popup = Get();
         if (cam == null) cam = Camera.main;
+        if (cam == null || !health.TryGetComponent<Enemy>(out var enemy) || enemy.HealthBar == null) return health.transform.position + spawnOffset;
+        var at = enemy.HealthBar.Above(cam);
+        return at + cam.transform.up * ((enemy.IsElite ? 0.55f : 0.12f) * HealthBarBillboarder.ZoomScale(cam, at));
+    }
 
-        Vector2 spread = Random.insideUnitCircle * randomSpread;
-        Vector3 pos = worldPosition + spawnOffset + new Vector3(spread.x, 0f, spread.y);
-        popup.transform.position = pos;
-        if (cam != null) popup.transform.rotation = cam.transform.rotation;
+    private void HandleBlocked(EnemyHealth health)
+    {
+        if (blockedAt.TryGetValue(health, out float last) && Time.time - last < blockedInterval) return;
+        blockedAt[health] = Time.time;
+        Spawn(health.transform, Over(health), "Blocked", blockedColor, 0.8f, 0f);
+    }
 
-        popup.SetText(value.ToString());
-        popup.SetStyle(big ? bigHitColor : normalColor, big ? bigHitScale : 1f);
+    public void ShowCoreHit(Vector3 worldPosition, int lost) =>
+        Spawn(null, worldPosition + spawnOffset + Vector3.up, $"-{lost}", EffectPaletteSO.Current.threat, 2.9f, 1f);
+
+    /// <summary>1250 is shown as 1.2k.</summary>
+    public static string Format(float value)
+    {
+        int whole = Mathf.Max(1, Mathf.RoundToInt(value));
+        return whole < 1000 ? whole.ToString(CultureInfo.InvariantCulture) : (Mathf.Floor(whole / 100f) / 10f).ToString("0.#", CultureInfo.InvariantCulture) + "k";
+    }
+
+    private DamageTextPopup Spawn(Transform target, Vector3 at, string text, Color color, float size, float strength)
+    {
+        if (active.Count >= maxActive) active[0].Finish();
+        var popup = free.Count > 0 ? free.Pop() : Create();
         popup.gameObject.SetActive(true);
-        popup.Play();
+        popup.Play(target, at, text, color, size, strength);
         active.Add(popup);
+        if (cam == null) cam = Camera.main;
+        if (cam != null) popup.Tick(0f, cam);
         return popup;
     }
 
-    public void ShowCoreHit(Vector3 worldPosition, int lost)
+    private DamageTextPopup Create()
     {
-        var popup = Show(worldPosition + Vector3.up, lost, true);
-        if (popup == null) return;
-        popup.SetText($"-{lost}");
-        popup.SetStyle(EffectPaletteSO.Current.threat, bigHitScale * 1.8f);
-    }
-
-    private DamageTextPopup Get()
-    {
-        while (free.Count > 0)
-        {
-            var p = free.Dequeue();
-            if (p != null) return p;
-        }
-
         var go = new GameObject("DamageNumber");
         go.transform.SetParent(transform, false);
-        go.SetActive(false);
-        var tmp = go.AddComponent<TextMeshPro>();
-        if (font != null) tmp.font = font;
-        tmp.fontSize = fontSize;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.outlineWidth = 0.2f;
-        tmp.rectTransform.sizeDelta = new Vector2(4f, 1.5f);
+        var text = go.AddComponent<TextMeshPro>();
+        if (UiKit.TitleFont != null) text.font = UiKit.TitleFont;
+        var material = FeedbackSettings.Current.damageTextMaterial;
+        if (material != null) text.fontSharedMaterial = material;
+        text.fontSize = textSize;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.rectTransform.sizeDelta = new Vector2(4f, 1.5f);
+        text.renderer.shadowCastingMode = ShadowCastingMode.Off;
         var popup = go.AddComponent<DamageTextPopup>();
-        popup.ConfigureWorldSpace(1.2f);
         popup.Finished += HandleFinished;
-        all.Add(popup);
         return popup;
     }
 
     private void HandleFinished(DamageTextPopup popup)
     {
         active.Remove(popup);
-        free.Enqueue(popup);
-        if (popupOwner.TryGetValue(popup, out var owner))
-        {
-            popupOwner.Remove(popup);
-            if (owner != null && merges.TryGetValue(owner, out var merge) && merge.popup == popup)
-            {
-                merges.Remove(owner);
-                merge.popup = null;
-                mergePool.Push(merge);
-            }
-            else if (owner == null)
-            {
-                PruneDestroyed();
-            }
-        }
-    }
-
-    private readonly List<EnemyHealth> pruneBuffer = new();
-
-    private void PruneDestroyed()
-    {
-        pruneBuffer.Clear();
-        foreach (var kv in merges) if (kv.Key == null) pruneBuffer.Add(kv.Key);
-        foreach (var k in pruneBuffer) merges.Remove(k);
+        free.Push(popup);
+        if (!owners.Remove(popup, out var health)) return;
+        if (merges.TryGetValue(health, out var merge) && merge.popup == popup) merges.Remove(health);
     }
 }

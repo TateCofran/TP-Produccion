@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 3
     value: 0.25
+  heroNumber: '{0:+0%;-0%}'
+  heroLabel: Damage tile power
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 00000000
   requiresBasicTile: 0

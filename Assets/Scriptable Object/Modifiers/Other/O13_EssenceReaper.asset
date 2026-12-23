@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 27
     value: 0.25
+  heroNumber: '{0:+0%;-0%}'
+  heroLabel: Shadow Essence
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

@@ -239,6 +239,8 @@ public class TileGhostPreview : MonoBehaviour
         {
             rewardIcon.sprite = rewardZones.GetIcon(zone.Reward);
             rewardIcon.gameObject.SetActive(rewardIcon.sprite != null);
+            // The size is in meters, whatever the pixels of the sprite
+            if (rewardIcon.sprite != null) rewardIcon.transform.localScale = Vector3.one * (rewardIconSize / rewardIcon.sprite.bounds.size.y);
             rewardLabel.text = "Reward!";
         }
 
@@ -258,7 +260,7 @@ public class TileGhostPreview : MonoBehaviour
         rewardIcon = new GameObject("RewardIcon").AddComponent<SpriteRenderer>();
         rewardIcon.transform.SetParent(labelRoot, false);
         rewardIcon.transform.localPosition = new Vector3(0f, 1.2f, 0f);
-        rewardIcon.transform.localScale = Vector3.one * rewardIconSize;
+        rewardIcon.color = rewardLabelColor;
 
         rewardLabel = CreateLabel("RewardLabel", new Vector3(0f, 0f, 0f), rewardLabelColor);
         fogLabel = CreateLabel("FogLabel", new Vector3(0f, -0.9f, 0f), fogLabelColor);

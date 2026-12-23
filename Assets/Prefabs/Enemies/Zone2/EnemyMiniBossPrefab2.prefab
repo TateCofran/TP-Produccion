@@ -184,7 +184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   revivePercent: 0.5
   onlyOncePerSpawn: 1
-  speedMultiplier: 9.5
+  speedMultiplier: 2
   speedBuffDuration: 0
   reviveVfx: {fileID: 2764390919578903355, guid: 3838e9cfd6d931e4ca2d08f1297ae834, type: 3}
 --- !u!114 &4768553535370272858

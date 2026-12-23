@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 7
     value: 1
+  heroNumber: '{0:+0.#;-0.#}s'
+  heroLabel: Slow and stun after leaving the tile
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 0100000002000000
   requiresBasicTile: 0

@@ -183,8 +183,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 709a8a3faa8667044befdc40accb22fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spawnType: 0
-  countOnDeath: 1
+  spawnType: 10
+  countOnDeath: 3
   spreadRadius: 0.75
   onlyOnce: 1
   spawnVfxPrefab: {fileID: 5381419357482790964, guid: e9e918ffdb728b24a8b3c786bc89abd1, type: 3}

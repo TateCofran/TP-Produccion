@@ -23,7 +23,6 @@ public class EliteController : MonoBehaviour
 
     [Header("Visual")]
     [SerializeField, Min(0.1f)] private float auraRadius = 0.7f;
-    [SerializeField] private float labelHeight = 2.3f;
 
     private Enemy enemy;
     private EnemyHealth health;
@@ -31,7 +30,6 @@ public class EliteController : MonoBehaviour
     private LineRenderer aura;
     private TextMeshPro label;
     private float regenAccumulator;
-    private bool subscribedDeath;
 
     public bool IsElite { get; private set; }
     public EliteAffix Affix { get; private set; }
@@ -52,11 +50,6 @@ public class EliteController : MonoBehaviour
         enemy = GetComponent<Enemy>();
         health = GetComponent<EnemyHealth>();
         effects = GetComponent<EnemyEffects>();
-    }
-
-    private void OnDestroy()
-    {
-        if (subscribedDeath && health != null) health.OnDied -= HandleDied;
     }
 
     public static Color ColorFor(EliteAffix affix)
@@ -107,13 +100,6 @@ public class EliteController : MonoBehaviour
             case EliteAffix.Shielded:
                 health.TryApplyShieldAuraBoost(shieldMultiplier);
                 break;
-            case EliteAffix.Splitter:
-                if (!subscribedDeath)
-                {
-                    health.OnDied += HandleDied;
-                    subscribedDeath = true;
-                }
-                break;
         }
 
         ShowVisual(ColorFor(affix));
@@ -130,6 +116,15 @@ public class EliteController : MonoBehaviour
         if (label != null) label.gameObject.SetActive(false);
     }
 
+    private void LateUpdate()
+    {
+        var cam = Camera.main;
+        if (!IsElite || label == null || enemy.HealthBar == null || cam == null) return;
+        var at = enemy.HealthBar.Above(cam);
+        label.transform.SetPositionAndRotation(at, cam.transform.rotation);
+        label.transform.localScale = Vector3.one * HealthBarBillboarder.ZoomScale(cam, at);
+    }
+
     private void Update()
     {
         if (!IsElite) return;
@@ -144,15 +139,10 @@ public class EliteController : MonoBehaviour
                 if (health.GetCurrentHealth() < health.GetMaxHealth()) health.Heal(amount);
             }
         }
-
-        if (label != null && label.gameObject.activeSelf)
-        {
-            var cam = Camera.main;
-            if (cam != null) label.transform.rotation = cam.transform.rotation;
-        }
     }
 
-    private void HandleDied()
+    /// <summary>Splitter: spawns the children. Enemy calls it when it dies.</summary>
+    public void HandleDeath()
     {
         if (!IsElite || Affix != EliteAffix.Splitter || enemy == null || enemy.ReachedCore) return;
         if (EnemyPool.Instance == null || enemy.Data == null) return;
@@ -212,15 +202,16 @@ public class EliteController : MonoBehaviour
         {
             var go = new GameObject("EliteLabel");
             go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(0f, labelHeight, 0f);
             label = go.AddComponent<TextMeshPro>();
-            label.fontSize = 3f;
-            label.alignment = TextAlignmentOptions.Center;
-            label.fontStyle = FontStyles.Bold;
-            label.outlineWidth = 0.2f;
-            label.rectTransform.sizeDelta = new Vector2(6f, 1.6f);
+            if (UiKit.TitleFont != null) label.font = UiKit.TitleFont;
+            if (FeedbackSettings.Current.damageTextMaterial != null) label.fontSharedMaterial = FeedbackSettings.Current.damageTextMaterial;
+            label.fontSize = 3.6f;
+            label.alignment = TextAlignmentOptions.Bottom;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.rectTransform.pivot = new Vector2(0.5f, 0f);
+            label.rectTransform.sizeDelta = new Vector2(6f, 0.4f);
         }
-        label.text = $"{DisplayName}\n<size=60%>{Description}</size>";
+        label.text = Description;
         label.color = color;
         label.gameObject.SetActive(true);
     }

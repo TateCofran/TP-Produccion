@@ -4,29 +4,28 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Collection tab: what is on travels on the belts to the portal, and the shelves turn each piece on or off.</summary>
 [DisallowMultipleComponent]
 public class LoadoutPanelUI : MonoBehaviour
 {
-    private const string HintSeenKey = "Loadout_HintSeen";
     private const string CollapseKey = "Loadout_Collapse";
     private const float SideWidth = 315f;
+    private const int BeltSlots = 7;
 
     [Header("Layout")]
     [SerializeField, Min(1)] private int poolColumns = 4;
     [SerializeField] private bool dimBackground;
 
-    private readonly List<TileLayout> selectedTiles = new List<TileLayout>();
-    private readonly List<TurretDataSO> selectedTurrets = new List<TurretDataSO>();
+    private List<TileLayout> tilesOn = new List<TileLayout>();
+    private List<TurretDataSO> turretsOn = new List<TurretDataSO>();
 
     private RectTransform root;
-    private Button startButton;
-    private TextMeshProUGUI statusText;
     private TextMeshProUGUI collapseText;
     private RectTransform detail;
     private readonly RectTransform[] pools = new RectTransform[2];
     private TileLayout focusTile;
     private TurretDataSO focusTurret;
-    private string fullMessage;
+    private string warning;
     private int collapseLevel;
 
     public int CollapseLevel => collapseLevel;
@@ -37,9 +36,6 @@ public class LoadoutPanelUI : MonoBehaviour
 
     public bool DimBackground { get => dimBackground; set => dimBackground = value; }
     public bool IsOpen => root != null && gameObject.activeInHierarchy;
-    public IReadOnlyList<TileLayout> SelectedTiles => selectedTiles;
-    public IReadOnlyList<TurretDataSO> SelectedTurrets => selectedTurrets;
-    public bool CanStart => InRange(selectedTiles.Count) && InRange(selectedTurrets.Count);
 
     private void OnEnable()
     {
@@ -50,21 +46,15 @@ public class LoadoutPanelUI : MonoBehaviour
     {
         onStart = startAction;
         onBack = backAction;
-        LoadoutStore.Load(out var tiles, out var turrets);
-        selectedTiles.Clear();
-        selectedTiles.AddRange(tiles);
-        selectedTurrets.Clear();
-        selectedTurrets.AddRange(turrets);
-        fullMessage = null;
+        warning = null;
         gameObject.SetActive(true);
         Rebuild();
     }
 
-    private static bool InRange(int count) => count >= LoadoutStore.MinPerColumn && count <= LoadoutStore.MaxPerColumn;
-
     public void Rebuild()
     {
         built = true;
+        LoadoutStore.Load(out tilesOn, out turretsOn);
         if (root != null) Destroy(root.gameObject);
 
         if (dimBackground)
@@ -95,9 +85,8 @@ public class LoadoutPanelUI : MonoBehaviour
         BuildShelf(box, false, turrets.Count, null, i => turrets[i], scroll[1]);
         BuildSide(box);
 
-        if (focusTile == null && focusTurret == null) focusTurret = selectedTurrets.Count > 0 ? selectedTurrets[0] : null;
+        if (focusTile == null && focusTurret == null) focusTurret = turretsOn.Count > 0 ? turretsOn[0] : null;
         Focus(focusTile, focusTurret);
-        RefreshStatus();
     }
 
     private float ScrollOf(int i) => pools[i] != null ? pools[i].anchoredPosition.y : 0f;
@@ -116,10 +105,10 @@ public class LoadoutPanelUI : MonoBehaviour
         UiKit.Size(detail, -1f, -1f).flexibleHeight = 1f;
 
         BuildCollapseSelector(side);
-        statusText = UiKit.Text(side, "Status", string.Empty, 19f, TextAlignmentOptions.Center, UiKit.Ink2);
-        startButton = UiKit.Button(side, "StartButton", onStart != null ? "Start" : "Save", new Vector2(SideWidth, 66f), Confirm, true);
-        UiKit.Size(startButton, -1f, 66f);
-        if (onStart != null) UiKit.Size(UiKit.Button(side, "BackButton", "Back", new Vector2(SideWidth, 60f), Back), -1f, 60f);
+        UiKit.Text(side, "Status", warning ?? "Click a piece to turn it on or off. New unlocks start on.", 19f, TextAlignmentOptions.Center, warning != null ? UiKit.Error : UiKit.Ink2);
+        if (onStart == null) return;
+        UiKit.Size(UiKit.Button(side, "StartButton", "Start", new Vector2(SideWidth, 66f), Confirm, true), -1f, 66f);
+        UiKit.Size(UiKit.Button(side, "BackButton", "Back", new Vector2(SideWidth, 60f), Back), -1f, 60f);
     }
 
     private void Focus(TileLayout tile, TurretDataSO turret)
@@ -186,38 +175,46 @@ public class LoadoutPanelUI : MonoBehaviour
         }
     }
 
-    /// <summary>What is chosen travels on the belt toward the portal.</summary>
+    /// <summary>Cards of a choice, without runes.</summary>
+    private const float Choices = 3f;
+
+    /// <summary>What is on travels on the belt toward the portal, the newest first.</summary>
     private void BuildLane(RectTransform box, bool isTiles)
     {
         Color tone = isTiles ? UiKit.NormalColor : UiKit.OtherColor;
         var lane = UiKit.Rect(box, isTiles ? "TilesLane" : "TurretsLane", new Vector2(isTiles ? 0f : 0.5f, 1f), new Vector2(isTiles ? 0.5f : 1f, 1f),
             new Vector2(isTiles ? 22f : 94f, -222f), new Vector2(isTiles ? -94f : -22f, -22f));
         UiKit.Image(lane, UiKit.Half(tone));
-        int count = isTiles ? selectedTiles.Count : selectedTurrets.Count;
-        int max = LoadoutStore.MaxPerColumn;
+        int count = isTiles ? tilesOn.Count : turretsOn.Count;
+        int unlocked = isTiles ? ProgressionStore.GetUnlockedTiles().Count : ProgressionStore.GetUnlockedTurrets().Count;
         var side = isTiles ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
         var header = UiKit.Rect(lane, "Header", new Vector2(0f, 1f), Vector2.one, new Vector2(22f, -60f), new Vector2(-22f, -12f));
         UiKit.Row(header, 15f, side).reverseArrangement = !isTiles;
         UiKit.Title(header, "Title", isTiles ? "Tiles" : "Turrets", 45f, TextAlignmentOptions.Left, tone).textWrappingMode = TextWrappingModes.NoWrap;
-        UiKit.Text(header, "Count", $"{count} / {max}", 23f, TextAlignmentOptions.Left, UiKit.Ink2, true).textWrappingMode = TextWrappingModes.NoWrap;
+        UiKit.Text(header, "Count", $"{count} of {unlocked} on", 23f, TextAlignmentOptions.Left, UiKit.Ink2, true).textWrappingMode = TextWrappingModes.NoWrap;
+
+        if (count < unlocked)
+        {
+            var all = UiKit.Text(header, "AllOn", "<u>Turn all on</u>", 20f, TextAlignmentOptions.Left, UiKit.Gold, true);
+            all.textWrappingMode = TextWrappingModes.NoWrap;
+            all.raycastTarget = true;
+            all.gameObject.AddComponent<Button>().onClick.AddListener(() => TurnAllOn(isTiles));
+        }
+        string chance = $"Each one appears in <b><color=#{ColorUtility.ToHtmlStringRGB(UiKit.Gold)}>{Mathf.Min(100, Mathf.RoundToInt(100f * Choices / Mathf.Max(1, count)))}%</color></b> of choices";
+        UiKit.Text(UiKit.Rect(lane, "Chance", new Vector2(0f, 1f), Vector2.one, new Vector2(22f, -86f), new Vector2(-22f, -58f)), "Text", chance, 19f, isTiles ? TextAlignmentOptions.Left : TextAlignmentOptions.Right, UiKit.Ink2);
 
         UiBelt.Create(UiKit.Rect(lane, "Belt", Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, 4f), new Vector2(0f, 40f)), isTiles ? 10f : -10f);
 
-        float step = Mathf.Min(125f, (lane.rect.width - 60f) / max);
-        for (int s = 0; s < max; s++)
+        float step = Mathf.Min(100f, (lane.rect.width - 60f) / BeltSlots);
+        int shown = count > BeltSlots ? BeltSlots - 1 : count;
+        for (int s = 0; s < shown || s == shown && shown < count; s++)
         {
             // The first one is the closest to the portal
             float x = isTiles ? -40f - (s + 1) * step : 40f + s * step;
             var anchor = new Vector2(isTiles ? 1f : 0f, 0f);
-            var slot = UiKit.Rect(lane, "Slot" + s, anchor, anchor, new Vector2(x + 4f, 31f), new Vector2(x + step - 4f, 140f));
-            if (s >= count)
-            {
-                var empty = UiKit.Rect(slot, "Empty", new Vector2(0.18f, 0.08f), new Vector2(0.82f, 0.66f), Vector2.zero, Vector2.zero);
-                UiKit.Frame(empty, new Color32(0x56, 0x53, 0x6f, 255));
-                continue;
-            }
-            AddButton(slot, isTiles ? selectedTiles[s] : null, isTiles ? null : selectedTurrets[s]);
-            UiKit.Icon(slot, "Icon", isTiles ? selectedTiles[s] : null, isTiles ? null : selectedTurrets[s], false);
+            var slot = UiKit.Rect(lane, "Slot" + s, anchor, anchor, new Vector2(x + 4f, 31f), new Vector2(x + step - 4f, 112f));
+            if (s == shown) UiKit.Title(slot, "More", $"+{count - shown}", 36f, TextAlignmentOptions.Center, UiKit.Ink2);
+            else UiKit.Icon(slot, "Icon", isTiles ? tilesOn[count - 1 - s] : null, isTiles ? null : turretsOn[count - 1 - s], false);
         }
     }
 
@@ -250,22 +247,26 @@ public class LoadoutPanelUI : MonoBehaviour
                 continue;
             }
 
-            bool selected = isTiles ? selectedTiles.Contains(tile) : selectedTurrets.Contains(turret);
+            bool on = isTiles ? tilesOn.Contains(tile) : turretsOn.Contains(turret);
             AddButton(cell, tile, turret);
             var art = UiKit.Rect(cell, "Art", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-50f, -98f), new Vector2(50f, -8f));
-            var icon = UiKit.Icon(art, "Icon", tile, turret, selected);
-            if (selected)
-            {
-                // It is already on the belt
-                icon.color = new Color(0.22f, 0.22f, 0.28f, 1f);
-                UiCubes.Dress(UiKit.Image(UiKit.Sized(art, "Chosen", new Vector2(27f, 27f)), Color.white), "CubeGold", 27f);
-            }
-            var name = UiKit.Text(cell, "Name", NameOf(tile, turret), 18f, TextAlignmentOptions.Center, selected ? UiKit.Gold : UiKit.Ink, true);
+            var icon = UiKit.Icon(art, "Icon", tile, turret, false);
+            if (!on) icon.color = OffTint;
+            var name = UiKit.Text(cell, "Name", NameOf(tile, turret), 18f, TextAlignmentOptions.Center, on ? UiKit.Ink : new Color32(0x92, 0x8e, 0xa8, 255), true);
             name.rectTransform.offsetMin = new Vector2(4f, 20f);
             name.rectTransform.offsetMax = new Vector2(-4f, -100f);
             name.enableAutoSizing = true;
             name.fontSizeMin = 13f;
             name.fontSizeMax = 18f;
+
+            int level = ProgressionStore.GetLevel(isTiles ? ShiftingWorldMechanic.World.Normal : ShiftingWorldMechanic.World.Other);
+            bool isNew = level > 1 && (isTiles ? ProgressionStore.RequiredLevel(tile) : ProgressionStore.RequiredLevel(turret)) == level;
+            if (!on || isNew)
+            {
+                var tag = UiKit.Rect(cell, "Tag", Vector2.one, Vector2.one, new Vector2(-56f, -34f), new Vector2(-6f, -8f));
+                UiKit.Box(tag, on ? UiKit.Gold : UiKit.Well);
+                UiKit.Text(tag, "Text", on ? "New" : "Off", 17f, TextAlignmentOptions.Center, on ? UiKit.DarkInk : UiKit.Ink2, true);
+            }
 
             // Effect of the tile, or realm where the turret hits harder
             Color color = Color.white;
@@ -273,7 +274,7 @@ public class LoadoutPanelUI : MonoBehaviour
             if (isTiles) TileOptionButton.EffectName(tile, out color);
             else if (glyph != null) color = EffectPaletteSO.Current.Realm(turret.affinity);
             if (glyph is null or "Tile") continue;
-            var mark = UiKit.Glyph(cell, glyph, color, 26f);
+            var mark = UiKit.Glyph(cell, glyph, on ? color : color * OffTint, 26f);
             mark.rectTransform.anchorMin = mark.rectTransform.anchorMax = new Vector2(0f, 1f);
             mark.rectTransform.anchoredPosition = new Vector2(22f, -26f);
         }
@@ -282,6 +283,8 @@ public class LoadoutPanelUI : MonoBehaviour
         float hidden = Mathf.Max(0f, content.rect.height - area.rect.height);
         content.anchoredPosition = new Vector2(0f, Mathf.Clamp(scroll, 0f, hidden));
     }
+
+    private static readonly Color OffTint = new Color(0.3f, 0.3f, 0.36f, 1f);
 
     private static void BuildCrate(RectTransform cell, TileLayout tile, TurretDataSO turret)
     {
@@ -309,7 +312,7 @@ public class LoadoutPanelUI : MonoBehaviour
         if (tile == null || !ProgressionStore.IsUnlocked(tile)) return;
         focusTile = tile;
         focusTurret = null;
-        Toggle(selectedTiles, tile, "tiles");
+        Saved(LoadoutStore.Toggle(tile), "tiles");
     }
 
     public void ToggleTurret(TurretDataSO turret)
@@ -317,64 +320,30 @@ public class LoadoutPanelUI : MonoBehaviour
         if (turret == null || !ProgressionStore.IsUnlocked(turret)) return;
         focusTile = null;
         focusTurret = turret;
-        Toggle(selectedTurrets, turret, "turrets");
+        Saved(LoadoutStore.Toggle(turret), "turrets");
     }
 
-    private void Toggle<T>(List<T> list, T item, string label)
+    public void TurnAllOn(bool tiles)
     {
-        fullMessage = null;
-        if (list.Contains(item)) list.Remove(item);
-        else if (list.Count < LoadoutStore.MaxPerColumn) list.Add(item);
-        else fullMessage = $"Only {LoadoutStore.MaxPerColumn} {label}. Remove one first.";
+        LoadoutStore.TurnAllOn(tiles);
+        Saved(true, null);
+    }
+
+    /// <summary>Every change is saved at once: there is nothing to confirm.</summary>
+    private void Saved(bool done, string label)
+    {
+        warning = done ? null : $"Keep at least {LoadoutStore.MinPerColumn} {label} on.";
+        RunLoadout.Reset();
         Rebuild();
-    }
-
-    private bool IsDirty()
-    {
-        LoadoutStore.Load(out var tiles, out var turrets);
-        return !Same(tiles, selectedTiles) || !Same(turrets, selectedTurrets);
-    }
-
-    // The store keeps the table order, so only the content counts
-    private static bool Same<T>(List<T> saved, List<T> selected) => saved.Count == selected.Count && saved.TrueForAll(selected.Contains);
-
-    private void RefreshStatus()
-    {
-        bool dirty = IsDirty();
-        string text = fullMessage;
-        if (text == null && !CanStart)
-        {
-            bool tiles = !InRange(selectedTiles.Count), turrets = !InRange(selectedTurrets.Count);
-            text = $"Choose at least {LoadoutStore.MinPerColumn} {(tiles && turrets ? "tiles and turrets" : tiles ? "tiles" : "turrets")}.";
-        }
-        if (statusText != null)
-        {
-            bool firstTime = onStart != null && PlayerPrefs.GetInt(HintSeenKey, 0) == 0;
-            statusText.text = text ?? (firstTime ? "Only these tiles and turrets show up during the run. Pick 3 to 5 of each." : dirty ? "Unsaved changes" : "Saved");
-            statusText.color = text != null ? UiKit.Error : firstTime ? UiKit.Gold : UiKit.Ink2;
-        }
-        if (startButton == null) return;
-        startButton.interactable = CanStart && (onStart != null || dirty);
-        startButton.GetComponentInChildren<TMP_Text>().color = startButton.interactable ? UiKit.DarkInk : new Color32(0x85, 0x83, 0x9a, 255);
     }
 
     public void Confirm()
     {
-        if (!CanStart) return;
-        LoadoutStore.Save(selectedTiles, selectedTurrets);
-        RunLoadout.Set(selectedTiles, selectedTurrets);
-        RunLoadout.CollapseLevel = collapseLevel;
-        Log.Info(nameof(LoadoutPanelUI), $"Loadout saved: {selectedTiles.Count} tiles, {selectedTurrets.Count} turrets");
         OptionTooltip.HideTooltip();
-        fullMessage = null;
-        RefreshStatus();
-        if (onStart == null) return;
-        PlayerPrefs.SetInt(HintSeenKey, 1);
-        PlayerPrefs.Save();
         var action = onStart;
         onStart = null;
         gameObject.SetActive(false);
-        action();
+        action?.Invoke();
     }
 
     public void Back()

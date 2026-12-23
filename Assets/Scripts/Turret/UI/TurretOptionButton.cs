@@ -21,6 +21,8 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
     [SerializeField] private TMP_Text fireRateLabel;
     [SerializeField] private Image affinityIcon;
     [SerializeField] private CopiesBarUI copies;
+    [Tooltip("Shown when a rune makes this piece more likely.")]
+    [SerializeField] private TMP_Text favoredLabel;
 
     private TurretDataSO turret;
     private TurretLevelData level;
@@ -76,6 +78,7 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (damageLabel != null) damageLabel.text = $"{damage:0.#}";
         if (rangeLabel != null) rangeLabel.text = $"{range:0.#}";
         if (fireRateLabel != null) fireRateLabel.text = fireRate > 0f ? $"{fireRate:0.##}/s" : "Aura";
+        OfferDraw.ShowFavored(favoredLabel, so);
         if (copies != null) copies.Show(level != null ? level.currentDupes : 0, level != null ? level.dupesRequiredForNextLevel : 0, level != null ? level.currentLevel : 1, true);
     }
 

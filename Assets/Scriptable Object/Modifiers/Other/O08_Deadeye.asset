@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 22
     value: 4
+  heroNumber: x2
+  heroLabel: Damage every {0:0}th Sniper shot
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 04000000
   requiresAnyTileEffect: 
   requiresBasicTile: 0

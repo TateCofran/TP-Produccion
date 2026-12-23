@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 25
     value: 0.5
+  heroNumber: '{0:+0%;-0%}'
+  heroLabel: Damage below 25% health
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 1
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

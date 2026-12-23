@@ -24,7 +24,7 @@ public class Ability_ShieldOnLowHP : MonoBehaviour, IEnemyAbility
     public void OnDamaged(float dmg, float currentHP, object source)
     {
         if (_used && onlyOnce) return;
-        if (_ctx.Health == null) return;
+        if (_ctx.Health == null || currentHP <= 0f) return; // a killing blow leaves no time for the shield
 
         float max = _ctx.Health.GetMaxHealth();
         if (max <= 0f) return;

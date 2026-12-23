@@ -24,6 +24,11 @@ MonoBehaviour:
     value: 1
   - stat: 27
     value: 1
+  heroNumber: x2
+  heroLabel: Essence per kill
+  heroMore: 
+  heroCost: '{0:+0%;-0%} enemies'
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

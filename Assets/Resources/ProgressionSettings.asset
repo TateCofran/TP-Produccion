@@ -21,7 +21,6 @@ MonoBehaviour:
   uiFont: {fileID: 11400000, guid: ffb443b5a33881c4a8a65d9969115f97, type: 2}
   titleFont: {fileID: 11400000, guid: 8f7d693b99814d149a2b0b91694d31de, type: 2}
   minPerColumn: 3
-  maxPerColumn: 5
   fallbackTiles:
   - {fileID: 11400000, guid: c61d5635d1d30b24490139bea635675a, type: 2}
   - {fileID: 11400000, guid: a90150de0d4f5484098b53709c915b8a, type: 2}

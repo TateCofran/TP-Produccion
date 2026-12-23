@@ -24,12 +24,12 @@ public class ProgressionSettingsSO : ScriptableObject
     [Tooltip("Pixel font for titles and big numbers. When empty, the UI font is used in bold.")]
     public TMPro.TMP_FontAsset titleFont;
 
-    [Header("Loadout")]
+    [Header("Collection")]
+    [Tooltip("Tiles and turrets that always stay on.")]
     [Min(1)] public int minPerColumn = 3;
-    [Min(1)] public int maxPerColumn = 5;
 
     [Header("Fallback tiles")]
-    [Tooltip("Tiles added to the options when no loadout tile fits any exit, so the run never gets stuck.")]
+    [Tooltip("Tiles added to the options when no tile of the collection fits any exit, so the run never gets stuck.")]
     public TileLayout[] fallbackTiles = new TileLayout[0];
 
     private static ProgressionSettingsSO cached;

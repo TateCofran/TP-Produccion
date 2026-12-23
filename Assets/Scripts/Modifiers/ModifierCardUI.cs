@@ -5,230 +5,146 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+/// <summary>Rune hanging from two chains: a big number, what it improves, what it costs and which pieces of the player get it.</summary>
 public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [Header("Refs")]
-    [SerializeField] private TMP_Text nameText;
-    [SerializeField] private TMP_Text descriptionText;
-    [SerializeField] private TMP_Text kindText;
-    [SerializeField] private Image iconImage;
+    /// <summary>Enough to leave the screen by the top.</summary>
+    public const float Away = 1161f;
+    private const float EntryDelay = 0.09f, EntryDuration = 0.66f, LeaveDuration = 0.36f;
+    private const int MaxTargets = 4;
+
+    [Tooltip("Everything that moves. The root keeps the place in the row.")]
+    [SerializeField] private RectTransform body;
     [SerializeField] private Button button;
-    [Tooltip("Stone behind the rune. When set, the card uses the block frames instead of the glow.")]
+    [SerializeField] private TMP_Text kindText;
     [SerializeField] private Image runeStone;
+    [SerializeField] private Image iconImage;
+    [SerializeField] private TMP_Text nameText;
+    [SerializeField] private TMP_Text numberText;
+    [SerializeField] private TMP_Text labelText;
+    [SerializeField] private TMP_Text moreText;
+    [SerializeField] private GameObject costChip;
+    [SerializeField] private TMP_Text costText;
+    [SerializeField] private TMP_Text totalText;
+    [SerializeField] private RectTransform targets;
+    [SerializeField] private GameObject noTargets;
+    [SerializeField] private Image keyPlate;
     [SerializeField] private TMP_Text keyText;
+    [SerializeField] private GameObject sparkles;
+    [Tooltip("Light over the chosen card.")]
+    [SerializeField] private GameObject chosenLight;
 
-    [Header("Entry (unscaled)")]
-    [SerializeField, Min(0f)] private float entryDelayPerCard = 0.08f;
-    [SerializeField, Min(0.01f)] private float entryDuration = 0.2f;
-    [SerializeField, Range(0.1f, 1f)] private float entryStartScale = 0.8f;
+    private Color tone;
+    private bool interactive, hovered;
 
-    [Header("Hover")]
-    [SerializeField, Min(1f)] private float hoverScale = 1.05f;
-    [SerializeField, Min(0.01f)] private float hoverSpeed = 14f;
-    [SerializeField] private Color normalGlow = new Color(0.35f, 0.65f, 1f, 0.9f);
-    [SerializeField] private Color otherGlow = new Color(1f, 0.35f, 0.3f, 0.9f);
-    [SerializeField] private Vector2 glowDistance = new Vector2(6f, 6f);
-
-    [Header("Confirm")]
-    [SerializeField, Min(1f)] private float chosenScale = 1.15f;
-
-    private CanvasGroup group;
-    private Outline glow;
-    private Vector3 baseScale = Vector3.one;
-    private float targetScale = 1f;
-    private float currentScale = 1f;
-    private bool interactive;
-    private bool baseCaptured;
-    private bool entryPending;
-    private float pendingDelay;
-
-    public bool Hovered { get; private set; }
-    public float CurrentScale => currentScale;
-    public float Alpha => group != null ? group.alpha : 1f;
-
-    private void EnsureComponents()
-    {
-        if (!baseCaptured)
-        {
-            baseScale = transform.localScale;
-            baseCaptured = true;
-        }
-        if (group == null) group = GetComponent<CanvasGroup>();
-        if (group == null) group = gameObject.AddComponent<CanvasGroup>();
-        if (glow == null && runeStone == null)
-        {
-            var graphic = GetComponent<Graphic>();
-            if (graphic != null)
-            {
-                glow = GetComponent<Outline>();
-                if (glow == null) glow = gameObject.AddComponent<Outline>();
-                glow.effectDistance = glowDistance;
-                glow.enabled = false;
-            }
-        }
-    }
-
-    public void Bind(ModifierSO mod, Action onClick)
-    {
-        Bind(mod, onClick, 0);
-    }
+    public RectTransform Rune => runeStone.rectTransform;
 
     public void Bind(ModifierSO mod, Action onClick, int index)
     {
-        if (button == null) button = GetComponentInChildren<Button>(true);
-        EnsureComponents();
+        tone = GameHud.ColorOf(mod.Category);
+        bool legendary = GameModifiersManager.IsLegendary(mod.Category);
 
-        if (nameText) nameText.text = mod != null ? mod.displayName : string.Empty;
-        if (descriptionText) descriptionText.text = mod != null ? mod.description : string.Empty;
+        kindText.text = ModifierInfo.Kind(mod);
+        kindText.color = iconImage.color = keyPlate.color = tone;
+        iconImage.sprite = mod.icon;
+        iconImage.enabled = mod.icon != null;
+        nameText.text = mod.displayName;
+        keyText.text = (index + 1).ToString();
+        sparkles.SetActive(legendary);
+        UiKit.Skin(button, legendary ? "SlabGold" : mod.Category == ModifierCategory.OtherWorld ? "SlabShadow" : "SlabMortal", "SlabGold");
 
-        if (iconImage)
-        {
-            iconImage.sprite = mod != null ? mod.icon : null;
-            iconImage.enabled = iconImage.sprite != null;
-        }
+        bool hasNumber = !string.IsNullOrEmpty(mod.HeroNumber);
+        Show(numberText, mod.HeroNumber);
+        Show(labelText, mod.HeroLabel);
+        UiKit.SetTitle(labelText, hasNumber ? 36f : 40f);
+        labelText.color = hasNumber ? UiKit.Ink : UiKit.Gold;
+        Show(moreText, mod.HeroMore);
+        costText.text = mod.HeroCost;
+        costChip.SetActive(!string.IsNullOrEmpty(mod.HeroCost));
 
-        bool legendary = mod != null && GameModifiersManager.IsLegendary(mod.Category);
-        if (glow != null)
-        {
-            bool other = mod != null && (mod.Category == ModifierCategory.OtherWorld || mod.Category == ModifierCategory.LegendaryOther);
-            glow.effectColor = legendary ? LegendaryCardFX.Gold : other ? otherGlow : normalGlow;
-        }
-        if (legendary)
-        {
-            var fx = GetComponent<LegendaryCardFX>();
-            if (fx == null) fx = gameObject.AddComponent<LegendaryCardFX>();
-            fx.Build();
-            if (nameText && !kindText) nameText.text = "<color=#FFC733>LEGENDARY</color>\n" + mod.displayName;
-        }
+        string total = ModifierInfo.Total(mod);
+        Show(totalText, total == null ? ModifierInfo.Odds(mod) : $"With your runes: <b><color=#{ColorUtility.ToHtmlStringRGB(UiKit.Good)}>{total}</color></b>");
+        ShowTargets(ModifierInfo.Targets(mod));
 
-        if (kindText && mod != null)
-        {
-            kindText.text = legendary ? "Legendary" : mod.Category == ModifierCategory.OtherWorld ? "Improves turrets" : mod.Category == ModifierCategory.NormalWorld ? "Improves tiles" : "Affects both realms";
-            kindText.color = GameHud.ColorOf(mod.Category);
-        }
-
-        if (runeStone && mod != null)
-        {
-            Color tone = GameHud.ColorOf(mod.Category);
-            runeStone.color = Color.Lerp(UiKit.Well, tone, 0.26f);
-            iconImage.color = tone;
-            UiKit.Skin(button, legendary ? "SlabGold" : mod.Category == ModifierCategory.OtherWorld ? "SlabShadow" : "SlabMortal", "SlabGold");
-        }
-        if (keyText) keyText.text = (index + 1).ToString();
-
-        if (button)
-        {
-            button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => { if (interactive) onClick?.Invoke(); });
-            button.interactable = true;
-        }
-        else
-        {
-            Debug.LogWarning("[ModifierCardUI] No Button found on the card");
-        }
-
-        StopAllCoroutines();
-        pendingDelay = index * entryDelayPerCard;
-        if (isActiveAndEnabled)
-        {
-            entryPending = false;
-            StartCoroutine(EntryRoutine(pendingDelay));
-        }
-        else
-        {
-            entryPending = true;
-            SetScale(entryStartScale);
-            group.alpha = 0f;
-        }
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(() => { if (interactive) onClick?.Invoke(); });
+        ShowHover(false);
+        StartCoroutine(Enter(index * EntryDelay));
     }
 
-    private void OnEnable()
+    private static void Show(TMP_Text text, string value)
     {
-        if (!entryPending) return;
-        entryPending = false;
-        StartCoroutine(EntryRoutine(pendingDelay));
+        text.text = value;
+        text.gameObject.SetActive(!string.IsNullOrEmpty(value));
     }
 
-    private void OnDisable()
+    private void ShowTargets(System.Collections.Generic.List<UnityEngine.Object> found)
     {
-        if (!interactive && group != null && group.alpha < 1f) entryPending = true;
-    }
-
-    private IEnumerator EntryRoutine(float delay)
-    {
-        interactive = false;
-        targetScale = 1f;
-        SetScale(entryStartScale);
-        group.alpha = 0f;
-
-        float wait = 0f;
-        while (wait < delay)
+        targets.gameObject.SetActive(found != null && found.Count > 0);
+        noTargets.SetActive(found != null && found.Count == 0);
+        if (found == null) return;
+        for (int i = 0; i < found.Count && i < MaxTargets; i++)
         {
-            wait += Time.unscaledDeltaTime;
+            var box = UiKit.Fill(targets, "Target");
+            UiKit.Size(box, 58.5f, 58.5f);
+            UiKit.Box(box, UiKit.Well);
+            var icon = UiKit.Icon(UiKit.Rect(box, "Inner", Vector2.zero, Vector2.one, new Vector2(4.5f, 4.5f), new Vector2(-4.5f, -4.5f)), "Icon", found[i] as TileLayout, found[i] as TurretDataSO, false);
+            icon.raycastTarget = false;
+        }
+        if (found.Count > MaxTargets) UiKit.Text(targets, "More", $"+{found.Count - MaxTargets}", 22f, TextAlignmentOptions.Center, UiKit.Ink2, true);
+    }
+
+    private void SetHeight(float y) => body.anchoredPosition = new Vector2(0f, Mathf.Round(y / VoxelArt.Block) * VoxelArt.Block);
+
+    /// <summary>Goes down with the crane, passes its place and settles.</summary>
+    private IEnumerator Enter(float delay)
+    {
+        SetHeight(Away);
+        for (float t = -delay; t < EntryDuration; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.Clamp01(t / EntryDuration);
+            SetHeight(k < 0.6f ? Mathf.Lerp(Away, -22.5f, Mathf.Floor(k / 0.6f * 11f) / 11f) : k < 0.75f ? Mathf.Lerp(-22.5f, 9f, (k - 0.6f) / 0.15f) : k < 0.88f ? Mathf.Lerp(9f, -4.5f, (k - 0.75f) / 0.13f) : Mathf.Lerp(-4.5f, 0f, (k - 0.88f) / 0.12f));
             yield return null;
         }
-
-        float t = 0f;
-        while (t < entryDuration)
-        {
-            t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / entryDuration);
-            float eased = 1f - (1f - k) * (1f - k);
-            SetScale(Mathf.Lerp(entryStartScale, 1f, eased));
-            group.alpha = eased;
-            yield return null;
-        }
-
-        SetScale(1f);
-        group.alpha = 1f;
         interactive = true;
-    }
-
-    private void Update()
-    {
-        if (!interactive) return;
-        float next = Mathf.MoveTowards(currentScale, targetScale, hoverSpeed * Time.unscaledDeltaTime * Mathf.Max(0.01f, Mathf.Abs(targetScale - currentScale)) + 0.0005f);
-        if (!Mathf.Approximately(next, currentScale)) SetScale(next);
+        ShowHover(hovered);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        Hovered = true;
-        if (!interactive) return;
-        targetScale = hoverScale;
-        if (glow != null) glow.enabled = true;
+        hovered = true;
+        if (interactive) ShowHover(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        Hovered = false;
-        targetScale = 1f;
-        if (glow != null) glow.enabled = false;
+        hovered = false;
+        if (interactive) ShowHover(false);
     }
 
-    public IEnumerator PlayConfirm(bool chosen, float duration)
+    private void ShowHover(bool on)
     {
-        EnsureComponents();
-        interactive = false;
-        if (button) button.interactable = false;
-        float startScale = currentScale;
-        float startAlpha = group.alpha;
-        if (chosen && glow != null) glow.enabled = true;
+        runeStone.color = Color.Lerp(UiKit.Well, tone, on ? 0.48f : 0.26f);
+        if (interactive) SetHeight(on ? -9f : 0f);
+    }
 
-        float t = 0f;
-        while (t < duration)
+    /// <summary>The chosen one stays with more light. The others go up with the crane.</summary>
+    public void Confirm(bool chosen)
+    {
+        interactive = false;
+        chosenLight.SetActive(chosen);
+        button.transition = Selectable.Transition.None;
+        if (chosen) UiKit.Slab((Image)button.targetGraphic, "SlabGold");
+        else StartCoroutine(Leave());
+    }
+
+    private IEnumerator Leave()
+    {
+        for (float t = 0f; t < LeaveDuration; t += Time.unscaledDeltaTime)
         {
-            t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / duration);
-            if (chosen) SetScale(Mathf.Lerp(startScale, chosenScale, 1f - (1f - k) * (1f - k)));
-            else group.alpha = Mathf.Lerp(startAlpha, 0f, k);
+            SetHeight(Away * Mathf.Ceil(t / LeaveDuration * 9f) / 9f);
             yield return null;
         }
-    }
-
-    private void SetScale(float s)
-    {
-        currentScale = s;
-        transform.localScale = baseScale * s;
+        SetHeight(Away);
     }
 }

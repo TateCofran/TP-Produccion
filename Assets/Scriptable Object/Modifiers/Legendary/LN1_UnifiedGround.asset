@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 31
     value: 1
+  heroNumber: 
+  heroLabel: Tiles with the same effect level up together
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

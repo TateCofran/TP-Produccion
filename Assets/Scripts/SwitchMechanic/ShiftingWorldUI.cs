@@ -220,14 +220,4 @@ public partial class ShiftingWorldUI : MonoBehaviour
         if (turretPanelRoot) turretPanelRoot.SetActive(false);
         HideExitButtons();
     }
-
-    private static void Shuffle<T>(IList<T> list)
-    {
-        var rng = new System.Random();
-        for (int i = 0; i < list.Count; i++)
-        {
-            int j = rng.Next(i, list.Count);
-            (list[i], list[j]) = (list[j], list[i]);
-        }
-    }
 }

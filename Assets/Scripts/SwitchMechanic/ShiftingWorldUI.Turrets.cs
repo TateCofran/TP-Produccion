@@ -34,7 +34,7 @@ public partial class ShiftingWorldUI
                 foreach (var t in turretDatabase.allTurrets) if (t && !pool.Contains(t)) pool.Add(t);
             if (turretPool != null)
                 foreach (var t in turretPool) if (t && !pool.Contains(t)) pool.Add(t);
-            Debug.LogWarning("[ShiftingWorldUI] Loadout has no turrets. Using the turret database");
+            Debug.LogWarning("[ShiftingWorldUI] The collection has no turrets. Using the turret database");
         }
 
         if (pool.Count == 0)
@@ -43,9 +43,8 @@ public partial class ShiftingWorldUI
             return;
         }
 
-        Shuffle(pool);
-
-        int optionsCount = GetOptionsCount(ModifierStat.TurretOptionsCount, turretButtons);
+        int optionsCount = OptionsCount(false);
+        pool = OfferDraw.PickTurrets(pool, optionsCount, () => UnityEngine.Random.value);
         int buttonCount = turretButtons != null ? turretButtons.Length : 0;
         for (int i = 0; i < buttonCount; i++)
         {

@@ -70,6 +70,9 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
         }
         r.sharedMaterial = _healBlockMaterial;
     }
+
+    private const float MaxSpeedBuff = 2f;
+
     public float CurrentSpeedMultiplier
     {
         get
@@ -83,9 +86,8 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
             foreach (var kv in _speedMults)
                 mult *= Mathf.Max(0f, kv.Value.value);
 
-            mult *= Mathf.Clamp01(1f - _currentSlow);
-
-            return Mathf.Clamp(mult, 0f, 2f);
+            // Cap the buffs before the slow: otherwise a big buff absorbs it
+            return Mathf.Min(mult, MaxSpeedBuff) * Mathf.Clamp01(1f - _currentSlow);
         }
     }
 

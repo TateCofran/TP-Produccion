@@ -63,6 +63,8 @@ public class GameModifiersManager : MonoBehaviour
             return;
         }
 
+        // The last run may have unlocked pieces
+        RunLoadout.Reset();
         ResetRun();
     }
 
@@ -144,7 +146,8 @@ public class GameModifiersManager : MonoBehaviour
             if (mod == null) continue;
             if (appliedModifiers.Contains(mod)) continue;
             if (!ProgressionStore.IsUnlocked(mod)) continue;
-            if (mod.HasLoadoutRequirements && !mod.MeetsLoadout(RunLoadout.Turrets, RunLoadout.Tiles)) continue;
+            if (mod.HasLoadoutRequirements && !mod.MeetsLoadout(OfferDraw.PlacedTurrets(), RunLoadout.Tiles)) continue;
+            if (!OfferDraw.IsUseful(mod)) continue;
             if (result.Contains(mod)) continue;
             result.Add(mod);
         }

@@ -204,14 +204,15 @@ public class ResultProgressionUI : MonoBehaviour
 
     private IEnumerator Flash(RectTransform holder)
     {
+        float alpha = 0.8f * FeedbackSettings.Current.FlashMultiplier;
         var flash = UiKit.Fill(holder, "Flash");
         flash.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-        var img = UiKit.Image(flash, new Color(1f, 1f, 1f, 0.8f));
+        var img = UiKit.Image(flash, new Color(1f, 1f, 1f, alpha));
         float t = 0f;
         while (t < flashDuration)
         {
             t += Time.unscaledDeltaTime;
-            img.color = new Color(1f, 1f, 1f, 0.8f * (1f - t / flashDuration));
+            img.color = new Color(1f, 1f, 1f, alpha * (1f - t / flashDuration));
             yield return null;
         }
         Destroy(flash.gameObject);

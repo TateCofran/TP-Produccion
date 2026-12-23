@@ -134,6 +134,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     }
 
     public static event System.Action<EnemyHealth, float, Component> OnAnyDamageTaken;
+    /// <summary>A hit that an invulnerable enemy ignored.</summary>
+    public static event System.Action<EnemyHealth> OnAnyBlocked;
 
     public void TakeDamage(float amount)
     {
@@ -157,6 +159,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         if (invulnerable && (flags & DamageFlags.IgnoreInvulnerable) == 0)
         {
             OnDamaged?.Invoke(currentHealth, maxHealth);
+            if (healthBarConcrete != null) healthBarConcrete.ShowBlocked();
+            OnAnyBlocked?.Invoke(this);
             return;
         }
 
@@ -206,14 +210,16 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         return true;
     }
 
-    public void Heal(float amount)
+    /// <summary>False when nothing was healed: dead, at full health or heal blocked.</summary>
+    public bool Heal(float amount)
     {
-        if (isDead || amount <= 0f) return;
+        if (isDead || amount <= 0f || currentHealth >= maxHealth) return false;
         if (statusEffects == null) statusEffects = GetComponent<EnemyEffects>();
-        if (statusEffects != null && statusEffects.IsHealBlocked) return;
+        if (statusEffects != null && statusEffects.IsHealBlocked) return false;
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         healthBarDisplay?.UpdateHealthBar(currentHealth, maxHealth);
         OnDamaged?.Invoke(currentHealth, maxHealth);
+        return true;
     }
 
     public void MultiplyMaxHealth(float multiplier)

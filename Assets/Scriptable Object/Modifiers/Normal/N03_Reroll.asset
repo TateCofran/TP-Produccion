@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 2
     value: 1
+  heroNumber: '{0:0}x'
+  heroLabel: Reroll per tile choice
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

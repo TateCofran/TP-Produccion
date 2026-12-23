@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 19
     value: 0.15
+  heroNumber: '{0:+0%;-0%}'
+  heroLabel: Turret range
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 1
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

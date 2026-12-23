@@ -18,7 +18,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
     [SerializeField, Range(0f, 100f)] private float otherProgress = 0f;
 
     [Header("Speed Settings")]
-    [SerializeField] private float speedPerSecond = 20f;
+    [SerializeField] private float speedPerSecond = 10f;
     [SerializeField, Range(0f, 1f)] private float passiveMultiplier = 0.25f;
 
     [Header("Open Lanes")]
@@ -28,13 +28,11 @@ public class ShiftingWorldMechanic : MonoBehaviour
     [Header("World Switch")]
     [SerializeField] private KeyCode toggleKey = KeyCode.J;
     [SerializeField, Tooltip("Cooldown in seconds before the world can be switched again")]
-    private float toggleCooldownSeconds = 5f;
+    private float toggleCooldownSeconds = 10f;
     private float toggleCooldownLeft = 0f;
 
     public float EffectiveCooldownSeconds => toggleCooldownSeconds * (1f - Mathf.Clamp01(GameModifiersManager.Stat(ModifierStat.ShiftCooldownReduction)));
 
-    private bool normalPanelOpen = false;
-    private bool otherPanelOpen = false;
     private bool normalWaitingChoice = false;
     private bool otherWaitingChoice = false;
     private bool isOtherWorld = false;
@@ -216,50 +214,44 @@ public class ShiftingWorldMechanic : MonoBehaviour
         if (ui != null)
             ui.SetWorldProgress(normalProgress / 100f, otherProgress / 100f);
 
-        TryFireNormalReached();
-        TryFireOtherReached();
+        MarkFullBars();
     }
 
-    private void TryFireNormalReached()
+    /// <summary>A full bar waits until the player presses it.</summary>
+    private void MarkFullBars()
     {
-        if (normalWaitingChoice || normalPanelOpen) return;
-        if (ModalPanelQueue.ModifierPanelActive) return;
-        if (Mathf.FloorToInt(normalProgress) >= 100)
-        {
-            normalWaitingChoice = true;
-            normalPanelOpen = true;
-            if (ui != null)
-            {
-                ModalPanelQueue.Instance.Enqueue(() => ui.ShowNormalReached(() =>
-                {
-                    normalPanelOpen = false;
-                    normalWaitingChoice = false;
-                    normalProgress = 0f;
-                    OnBarReset?.Invoke(World.Normal);
-                }), () => ui != null && ui.IsTileChoiceActive, ModalPriority.TileOrTurret, "Tile panel");
-            }
-        }
+        if (Mathf.FloorToInt(normalProgress) >= 100) normalWaitingChoice = true;
+        if (Mathf.FloorToInt(otherProgress) >= 100) otherWaitingChoice = true;
     }
 
-    private void TryFireOtherReached()
+    /// <summary>What pressing a bar of the HUD does: opens its choice if the bar is full and nothing else is open.</summary>
+    public bool TryOpenChoice(World bar)
     {
-        if (otherWaitingChoice || otherPanelOpen) return;
-        if (ModalPanelQueue.ModifierPanelActive) return;
-        if (Mathf.FloorToInt(otherProgress) >= 100)
+        if (ui == null || GameTime.IsPaused || !IsBarWaiting(bar)) return false;
+        if (ui.IsTileChoiceActive || ui.IsTurretChoiceActive || ModalPanelQueue.Instance.HasOpenPanel) return false;
+
+        if (bar == World.Normal)
+            ModalPanelQueue.Instance.Enqueue(() => ui.ShowNormalReached(() => ResetBar(World.Normal)), () => ui != null && ui.IsTileChoiceActive, ModalPriority.TileOrTurret, "Tile panel");
+        else
+            ModalPanelQueue.Instance.Enqueue(() => ui.ShowOtherReached(() => ResetBar(World.Other)), () => ui != null && ui.IsTurretChoiceActive, ModalPriority.TileOrTurret, "Turret panel");
+        return true;
+    }
+
+    // Placing a turret reports it twice: the second one must not erase the banked charge
+    private void ResetBar(World bar)
+    {
+        if (!IsBarWaiting(bar)) return;
+        if (bar == World.Normal)
         {
-            otherWaitingChoice = true;
-            otherPanelOpen = true;
-            if (ui != null)
-            {
-                ModalPanelQueue.Instance.Enqueue(() => ui.ShowOtherReached(() =>
-                {
-                    otherPanelOpen = false;
-                    otherWaitingChoice = false;
-                    otherProgress = 0f;
-                    OnBarReset?.Invoke(World.Other);
-                }), () => ui != null && ui.IsTurretChoiceActive, ModalPriority.TileOrTurret, "Turret panel");
-            }
+            normalProgress = 0f;
+            normalWaitingChoice = false;
         }
+        else
+        {
+            otherProgress = 0f;
+            otherWaitingChoice = false;
+        }
+        OnBarReset?.Invoke(bar);
     }
 
     private void OnDestroy()
@@ -280,22 +272,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
 
     private void HandleTurretChosen(TurretDataSO so) {  }
 
-    private void HandleTurretPlacedSuccessfully(World world)
-    {
-        if (world == World.Normal)
-        {
-            normalProgress = 0f;
-            normalWaitingChoice = false;
-            normalPanelOpen = false;
-        }
-        else
-        {
-            otherProgress = 0f;
-            otherWaitingChoice = false;
-            otherPanelOpen = false;
-        }
-        OnBarReset?.Invoke(world);
-    }
+    private void HandleTurretPlacedSuccessfully(World world) => ResetBar(world);
 
     public int GetNormalInt() => Mathf.Min(100, Mathf.FloorToInt(normalProgress));
     public int GetOtherInt() => Mathf.Min(100, Mathf.FloorToInt(otherProgress));

@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 36
     value: 1
+  heroNumber: '{0:+0;-0}'
+  heroLabel: Copy of every placed turret type
+  heroMore: Each time you place a turret
+  heroCost: 
+  improvesTurrets: 1
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

@@ -65,7 +65,7 @@ public class Turret : MonoBehaviour
 
     private void Start()
     {
-        RefreshRangeDisplay(silent: true);
+        RefreshRangeDisplay();
 
         if (showRangeOnStart) ShowRange();
         else HideRange();
@@ -73,24 +73,12 @@ public class Turret : MonoBehaviour
 
     private void HandleStatsChanged()
     {
-        RefreshRangeDisplay(silent: !IsRangeVisible());
+        RefreshRangeDisplay();
     }
 
-    private void RefreshRangeDisplay(bool silent)
+    private void RefreshRangeDisplay()
     {
-        if (rangeDisplay == null || stats == null) return;
-
-        float r = stats.Range;
-
-        if (IsRangeVisible())
-        {
-            rangeDisplay.Show(r);
-        }
-        else if (silent)
-        {
-            if (rangeDisplay is TurretRangeVisualizer viz)
-                viz.SetRadius(r, forceRedraw: false);
-        }
+        if (stats != null && IsRangeVisible()) rangeDisplay.Show(stats.Range);
     }
 
     public void ShowRange()

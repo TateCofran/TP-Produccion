@@ -95,6 +95,19 @@ public class GameHud : MonoBehaviour
             Unfocus();
         });
 
+        for (int i = 0; i < barPanels.Length; i++)
+        {
+            var bar = i == 0 ? World.Normal : World.Other;
+            var button = barPanels[i].gameObject.AddComponent<Button>();
+            button.targetGraphic = barPanels[i];
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                if (mechanic != null) mechanic.TryOpenChoice(bar);
+                Unfocus();
+            });
+        }
+
         GameTime.OnSpeedChanged += ShowSpeed;
         WorldState.OnWorldChanged += ShowRealm;
         if (GameModifiersManager.Instance != null) GameModifiersManager.Instance.OnModifierApplied += HandleModifier;
@@ -162,6 +175,7 @@ public class GameHud : MonoBehaviour
 
     private void ShowModifiers()
     {
+        lastRune = null;
         foreach (var list in runes)
             for (int i = list.childCount - 1; i >= 0; i--) Destroy(list.GetChild(i).gameObject);
         var manager = GameModifiersManager.Instance;
@@ -171,15 +185,54 @@ public class GameHud : MonoBehaviour
             if (entry is not ModifierSO mod) continue;
             // Each rune goes on the side of the realm it improves
             bool shadow = mod.Category is ModifierCategory.OtherWorld or ModifierCategory.LegendaryOther;
-            Color tone = ColorOf(mod.Category);
             var item = UiKit.Fill(runes[shadow ? 1 : 0], "Rune");
-            UiKit.Size(item, 49.5f, 49.5f);
-            UiKit.Box(item, UiKit.PanelColor, true);
-            UiKit.Image(UiKit.Rect(item, "Line", Vector2.zero, new Vector2(1f, 0f), new Vector2(4.5f, 0f), new Vector2(-4.5f, 4.5f)), tone);
-            var icon = UiKit.Glyph(item, "Core", tone, 30f);
-            if (mod.icon != null) icon.sprite = mod.icon;
-            item.gameObject.AddComponent<TooltipArea>().text = $"<b>{mod.displayName}</b>\n{mod.description}";
+            UiKit.Size(item, RuneSize, RuneSize);
+            DrawRune(item, mod, true);
+            var tip = item.gameObject.AddComponent<TooltipArea>();
+            (tip.head, tip.text) = ModifierInfo.Detail(mod);
+            lastRune = item;
         }
+    }
+
+    private const float RuneSize = 49.5f;
+    private RectTransform lastRune;
+
+    private static void DrawRune(RectTransform item, ModifierSO mod, bool raycast)
+    {
+        Color tone = ColorOf(mod.Category);
+        UiKit.Box(item, UiKit.PanelColor, raycast);
+        UiKit.Image(UiKit.Rect(item, "Line", Vector2.zero, new Vector2(1f, 0f), new Vector2(4.5f, 0f), new Vector2(-4.5f, 4.5f)), tone);
+        var icon = UiKit.Glyph(item, "Core", tone, 30f);
+        if (mod.icon != null) icon.sprite = mod.icon;
+    }
+
+    /// <summary>The chosen rune leaves its card and goes to its place in the machine. It has to be applied already.</summary>
+    public void FlyRune(ModifierSO mod, RectTransform from)
+    {
+        if (lastRune == null) return;
+        var fly = UiKit.Sized(transform, "FlyingRune", new Vector2(RuneSize, RuneSize));
+        DrawRune(fly, mod, false);
+        fly.position = from.position;
+        float scale = from.rect.width / RuneSize;
+        fly.localScale = Vector3.one * scale;
+        StartCoroutine(FlyRoutine(fly, lastRune, fly.position, scale));
+    }
+
+    private IEnumerator FlyRoutine(RectTransform fly, RectTransform slot, Vector3 from, float scale)
+    {
+        const float duration = 0.52f;
+        var hidden = slot.gameObject.AddComponent<CanvasGroup>();
+        hidden.alpha = 0f;
+        for (float t = 0f; t < duration && slot != null; t += Time.unscaledDeltaTime)
+        {
+            // Two parts, like the voxel animations: it arrives a bit bigger and then fits
+            float k = Mathf.Floor(t / duration * 16f) / 16f, move = Mathf.Clamp01(k / 0.85f);
+            fly.position = Vector3.Lerp(from, slot.position, move);
+            fly.localScale = Vector3.one * (move < 1f ? Mathf.Lerp(scale, 1.5f, move) : Mathf.Lerp(1.5f, 1f, (k - 0.85f) / 0.15f));
+            yield return null;
+        }
+        Destroy(fly.gameObject);
+        if (hidden != null) hidden.alpha = 1f;
     }
 
     public static Color ColorOf(ModifierCategory category)
@@ -253,14 +306,15 @@ public class GameHud : MonoBehaviour
         int tenths = Mathf.CeilToInt(mechanic.CooldownLeft * 10f);
         if (tenths == shownCooldown) return;
         shownCooldown = tenths;
-        shiftHint.text = tenths > 0 ? $"{tenths / 10f:0.0}s" : "Shift (J)";
+        shiftHint.text = tenths > 0 ? $"{tenths / 10}.{tenths % 10}s" : "Shift (J)";
         shiftIcon.color = tenths > 0 ? new Color(1f, 1f, 1f, 0.4f) : UiKit.Ink;
     }
 
     private void UpdateBar(int i, World bar)
     {
         bool ready = mechanic.IsBarWaiting(bar);
-        bool placing = ready && Choices != null && Choices.PlacementHint != null;
+        // Both bars can be waiting: only the one being placed says so
+        bool placing = ready && Choices != null && Choices.PlacementHint != null && (i == 0 ? Choices.IsTileChoiceActive : Choices.IsTurretChoiceActive);
         float progress = mechanic.GetProgress(bar) / ShiftingWorldMechanic.FullBar;
         barFills[i].Set(ready ? 1f : progress);
         // Two steps, like the voxel animations

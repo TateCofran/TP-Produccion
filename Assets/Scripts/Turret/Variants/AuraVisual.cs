@@ -5,22 +5,15 @@ using UnityEngine;
 public class AuraVisual : MonoBehaviour
 {
     [SerializeField] private Color color = new Color(1f, 0.8f, 0.3f, 0.6f);
-    [SerializeField, Min(8)] private int segments = 48;
-    [SerializeField, Min(0.005f)] private float width = 0.05f;
-    [SerializeField] private float yOffset = 0.06f;
     [SerializeField, Min(0.005f)] private float linkWidth = 0.025f;
 
-    private LineRenderer ring;
+    private readonly RangeDisc ring = new();
     private readonly List<LineRenderer> links = new();
     private Material material;
-    private float radius;
     private Turret turret;
+    private bool hasRadius;
 
-    public void SetColor(Color c)
-    {
-        color = c;
-        if (ring != null) { ring.startColor = color; ring.endColor = color; }
-    }
+    public void SetColor(Color c) => color = c;
 
     private void Awake()
     {
@@ -29,23 +22,22 @@ public class AuraVisual : MonoBehaviour
 
     public void SetRadius(float newRadius)
     {
-        if (Mathf.Approximately(radius, newRadius) && ring != null) return;
-        radius = newRadius;
-        EnsureRing();
-        Vector3 c = transform.position;
-        float y = GroundY() + yOffset;
-        ring.positionCount = segments;
-        for (int i = 0; i < segments; i++)
-        {
-            float a = i / (float)segments * Mathf.PI * 2f;
-            ring.SetPosition(i, new Vector3(c.x + Mathf.Cos(a) * radius, y, c.z + Mathf.Sin(a) * radius));
-        }
+        ring.Show(newRadius);
+        hasRadius = true;
+    }
+
+    private bool IsSelected => turret != null && TurretInfoPanel.Instance != null && TurretInfoPanel.Instance.Current == turret;
+
+    private void LateUpdate()
+    {
+        if (!hasRadius) return;
+        // While it is selected its range already draws the same circle
+        ring.Draw(transform.position, IsSelected ? Color.clear : color, 0f);
     }
 
     public void SetLinks(IReadOnlyList<Transform> targets)
     {
-        bool selected = turret != null && TurretInfoPanel.Instance != null && TurretInfoPanel.Instance.Current == turret;
-        int needed = selected && targets != null ? targets.Count : 0;
+        int needed = IsSelected && targets != null ? targets.Count : 0;
 
         while (links.Count < needed) links.Add(CreateLine("AuraLink", linkWidth));
         for (int i = 0; i < links.Count; i++)
@@ -61,13 +53,6 @@ public class AuraVisual : MonoBehaviour
 
     // Turrets stand on top of the cell (BaseAnchor is at their origin), so their own height is the ground.
     private float GroundY() => transform.position.y;
-
-    private void EnsureRing()
-    {
-        if (ring != null) return;
-        ring = CreateLine("AuraRing", width);
-        ring.loop = true;
-    }
 
     private LineRenderer CreateLine(string name, float lineWidth)
     {

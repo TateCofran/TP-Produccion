@@ -21,6 +21,11 @@ MonoBehaviour:
   entries:
   - stat: 34
     value: 1
+  heroNumber: +30%
+  heroLabel: Affinity bonus in both realms
+  heroMore: No off-world penalty
+  heroCost: 
+  improvesTurrets: 1
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

@@ -21,17 +21,44 @@ public class ModifierSO : ScriptableObject, IGameModifier
     [Header("Effects")]
     public List<ModifierEntry> entries = new List<ModifierEntry>();
 
-    [Header("Loadout Requirements")]
-    [Tooltip("Offered only if the run loadout has at least one of these turrets. Empty means no requirement.")]
+    [Header("Card")]
+    [Tooltip("Big number, for example {0:+0%;-0%}. {0} is the value of the first entry, {1} the second. Empty when the effect has no number.")]
+    [SerializeField] private string heroNumber;
+    [Tooltip("What the number improves. The description is used when empty.")]
+    [SerializeField] private string heroLabel;
+    [Tooltip("What does not fit in the number.")]
+    [SerializeField] private string heroMore;
+    [Tooltip("What the player loses.")]
+    [SerializeField] private string heroCost;
+    [Tooltip("The card shows the placed turrets. Turrets or tiles in the requirements below are always shown.")]
+    [SerializeField] private bool improvesTurrets;
+
+    [Header("Requirements")]
+    [Tooltip("Offered only if at least one of these turrets is on the board. Empty means no requirement.")]
     public TurretType[] requiresAnyTurret = new TurretType[0];
-    [Tooltip("Offered only if the run loadout has at least one tile with one of these effects. Empty means no requirement.")]
+    [Tooltip("Offered only if the collection has at least one tile with one of these effects. Empty means no requirement.")]
     public TileEffectKind[] requiresAnyTileEffect = new TileEffectKind[0];
-    [Tooltip("Offered only if the run loadout has at least one tile without effects.")]
+    [Tooltip("Offered only if the collection has at least one tile without effects.")]
     public bool requiresBasicTile;
 
     public string Name => displayName;
     public string Description => description;
     public ModifierCategory Category => category;
+
+    public string HeroNumber => Fill(heroNumber);
+    public string HeroLabel => string.IsNullOrEmpty(heroLabel) ? description : Fill(heroLabel);
+    public string HeroMore => Fill(heroMore);
+    public string HeroCost => Fill(heroCost);
+    public bool ImprovesTurrets => improvesTurrets;
+
+    /// <summary>The numbers come from the entries, so the card never says something else.</summary>
+    private string Fill(string format)
+    {
+        if (string.IsNullOrEmpty(format)) return string.Empty;
+        var values = new object[entries.Count];
+        for (int i = 0; i < values.Length; i++) values[i] = entries[i].value;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, format, values);
+    }
 
     public void Apply(GameModifiersManager manager)
     {

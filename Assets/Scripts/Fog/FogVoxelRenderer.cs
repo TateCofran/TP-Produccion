@@ -4,7 +4,8 @@ using UnityEngine.Rendering;
 
 /// <summary>
 /// Draws the voxel fog designed in Enemy Studio (fogOfWar.js): one mesh of columns per cell, two translucent veils,
-/// drifting wisps, loose cubes and the reward icons. FogOfWarSystem decides which cells exist; this only shows them.
+/// drifting wisps, loose cubes and the reward icons. FogOfWarSystem decides which cells are part of the board;
+/// everything else the camera sees is covered too, so the fog never ends at any zoom.
 /// </summary>
 [DisallowMultipleComponent]
 public class FogVoxelRenderer : MonoBehaviour
@@ -14,6 +15,10 @@ public class FogVoxelRenderer : MonoBehaviour
     private const float ClaimTime = 0.9f;
     private const int MaxBatch = 500;
     private const int BitCount = 220;
+    private const int WispCells = 15;
+    private const float MaxViewDistance = 320f;
+    // Cells farther than this from the camera use half the columns per side
+    private const float FarDistance = 85f;
 
     [Header("Materials")]
     [SerializeField] private Material solid;
@@ -52,7 +57,7 @@ public class FogVoxelRenderer : MonoBehaviour
     private class Cell
     {
         public Vector2Int index;
-        public float clear, hover, edge, zone;
+        public float clear, hover, zone;
         public bool clearing, hovered;
         public float delay;
         public Zone reward;
@@ -75,7 +80,6 @@ public class FogVoxelRenderer : MonoBehaviour
     }
 
     private static readonly int MapId = Shader.PropertyToID("_FogMap");
-    private static readonly int EdgeId = Shader.PropertyToID("_FogEdge");
     private static readonly int WindowId = Shader.PropertyToID("_FogWindow");
     private static readonly int GridId = Shader.PropertyToID("_FogGrid");
     private static readonly int WorldId = Shader.PropertyToID("_FogWorld");
@@ -83,14 +87,18 @@ public class FogVoxelRenderer : MonoBehaviour
     private static readonly int PulseId = Shader.PropertyToID("_FogPulse");
     private static readonly int MortalId = Shader.PropertyToID("_FogMortal");
     private static readonly int ShadowId = Shader.PropertyToID("_FogShadow");
-    private static readonly int BackId = Shader.PropertyToID("_FogBack");
+    private static readonly int WispSizeId = Shader.PropertyToID("_FogWispSize");
     private static readonly int GoldId = Shader.PropertyToID("_FogGold");
     private static readonly int CurseId = Shader.PropertyToID("_FogCurse");
     private static readonly int BitColorId = Shader.PropertyToID("_BitColor");
 
     // Every cell the fog ever had. Cleared ones stay so their neighbours know where to go down
     private readonly Dictionary<Vector2Int, Cell> cells = new();
-    private readonly List<Matrix4x4> drawn = new();
+    private readonly List<Matrix4x4> near = new();
+    private readonly List<Matrix4x4> far = new();
+    private readonly Plane[] frustum = new Plane[6];
+    private Vector3 viewMin, viewMax;
+    private Matrix4x4 lastView;
     private readonly List<Zone> claimed = new();
     private readonly Vector4[] pulses = new Vector4[4];
     private readonly Bit[] bits = new Bit[BitCount];
@@ -99,9 +107,9 @@ public class FogVoxelRenderer : MonoBehaviour
     private readonly Dictionary<(RewardType, bool), Mesh> iconMeshes = new();
 
     private MaterialPropertyBlock block, bitBlock, itemBlock;
-    private Mesh columnMesh, topMesh, wispMesh, cubeMesh, beamMesh;
-    private Texture2D map, edge;
-    private Color32[] mapPixels, edgePixels;
+    private Mesh columnMesh, topMesh, farColumnMesh, farTopMesh, wispMesh, cubeMesh, beamMesh;
+    private Texture2D map;
+    private Color32[] mapPixels;
     private Vector2Int windowMin, windowSize;
     private Vector3 origin;
     private float step, time, sweep = 999f;
@@ -129,8 +137,11 @@ public class FogVoxelRenderer : MonoBehaviour
         block.SetVector(CurseId, curse.linear);
         block.SetVector(OriginId, new Vector4(origin.x, origin.z, origin.y));
         for (int i = 0; i < pulses.Length; i++) pulses[i] = new Vector4(0f, 0f, 99f, 0f);
-        columnMesh = BuildColumns(false);
-        topMesh = BuildColumns(true);
+        block.SetFloat(WispSizeId, WispCells * step);
+        columnMesh = BuildColumns(columns, false);
+        topMesh = BuildColumns(columns, true);
+        farColumnMesh = BuildColumns(columns / 2, false);
+        farTopMesh = BuildColumns(columns / 2, true);
         wispMesh = BuildWisps();
         cubeMesh = BuildBoxes("FogBit", new List<(Vector3, Vector3, Color)> { (Vector3.zero, Vector3.one, Color.white) });
         beamMesh = BuildBoxes("FogBeam", new List<(Vector3, Vector3, Color)> { (Vector3.up * 0.5f, new Vector3(0.5f, 1f, 0.5f), Color.white) });
@@ -139,8 +150,7 @@ public class FogVoxelRenderer : MonoBehaviour
     public void AddCell(Vector2Int index, bool cleared)
     {
         if (cells.ContainsKey(index)) return;
-        // New fog rises from the background colour instead of popping up at the rim
-        cells[index] = new Cell { index = index, clear = cleared ? 1f : 0f, edge = cleared ? 0f : 1f };
+        cells[index] = new Cell { index = index, clear = cleared ? 1f : 0f };
         windowDirty = cellsDirty = true;
     }
 
@@ -209,27 +219,25 @@ public class FogVoxelRenderer : MonoBehaviour
         // Always in real time: picking a modifier or pausing does not freeze the fog halfway
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
         time += dt;
-        sweep += dt * SweepSpeed * unit;
+        sweep += dt * (SweepSpeed * unit + sweep * 1.5f); // faster and faster, to reach what is far in time
         for (int i = 0; i < pulses.Length; i++) pulses[i].z += dt;
 
         if (windowDirty) RebuildWindow();
         UpdateCells(dt);
-        if (cellsDirty) CollectCells();
+        if (cam == null) cam = Camera.main;
+        CollectCells();
 
         block.SetTexture(MapId, map);
-        block.SetTexture(EdgeId, edge);
         block.SetVector(GridId, new Vector4(step, unit, columns, time));
         block.SetVector(WorldId, new Vector4(worldFrom, worldTo, sweep));
         block.SetVectorArray(PulseId, pulses);
-        if (cam == null) cam = Camera.main;
-        if (cam != null) block.SetVector(BackId, cam.backgroundColor.linear);
 
-        var bounds = new Bounds(origin + new Vector3((windowMin.x + windowSize.x * 0.5f - 0.5f) * step, 2f, (windowMin.y + windowSize.y * 0.5f - 0.5f) * step),
-            new Vector3(windowSize.x * step, 20f, windowSize.y * step));
-        DrawCells(solid, columnMesh, bounds);
-        DrawCells(veilLow, topMesh, bounds);
-        DrawCells(veilHigh, topMesh, bounds);
-        Graphics.RenderMesh(Params(wispMaterial, block, bounds), wispMesh, 0, Matrix4x4.identity);
+        var bounds = new Bounds();
+        bounds.SetMinMax(viewMin + Vector3.down * 10f, viewMax + Vector3.up * 20f);
+        DrawCells(solid, columnMesh, farColumnMesh, bounds);
+        DrawCells(veilLow, topMesh, farTopMesh, bounds);
+        DrawCells(veilHigh, topMesh, farTopMesh, bounds);
+        DrawWisps(bounds);
         DrawZones(dt, bounds);
         DrawBits(dt, bounds);
     }
@@ -237,27 +245,36 @@ public class FogVoxelRenderer : MonoBehaviour
     private RenderParams Params(Material m, MaterialPropertyBlock props, Bounds bounds) =>
         new(m) { matProps = props, worldBounds = bounds, layer = gameObject.layer, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
 
-    private void DrawCells(Material m, Mesh mesh, Bounds bounds)
+    private void DrawCells(Material m, Mesh nearMesh, Mesh farMesh, Bounds bounds)
     {
         var rp = Params(m, block, bounds);
-        for (int i = 0; i < drawn.Count; i += MaxBatch) Graphics.RenderMeshInstanced(rp, mesh, 0, drawn, Mathf.Min(MaxBatch, drawn.Count - i), i);
+        for (int i = 0; i < near.Count; i += MaxBatch) Graphics.RenderMeshInstanced(rp, nearMesh, 0, near, Mathf.Min(MaxBatch, near.Count - i), i);
+        for (int i = 0; i < far.Count; i += MaxBatch) Graphics.RenderMeshInstanced(rp, farMesh, 0, far, Mathf.Min(MaxBatch, far.Count - i), i);
+    }
+
+    /// <summary>The same clouds repeat in big squares fixed to the ground.</summary>
+    private void DrawWisps(Bounds bounds)
+    {
+        if (cam == null) return;
+        float size = WispCells * step;
+        var rp = Params(wispMaterial, block, bounds);
+        for (int x = Mathf.FloorToInt(viewMin.x / size); x * size < viewMax.x; x++)
+        {
+            for (int z = Mathf.FloorToInt(viewMin.z / size); z * size < viewMax.z; z++)
+            {
+                var corner = new Vector3(x * size, origin.y, z * size);
+                if (GeometryUtility.TestPlanesAABB(frustum, new Bounds(corner + new Vector3(size, 6f, size) * 0.5f, new Vector3(size, 6f, size))))
+                    Graphics.RenderMesh(rp, wispMesh, 0, Matrix4x4.Translate(corner));
+            }
+        }
     }
 
     private void UpdateCells(float dt)
     {
         ClearingCount = 0;
         bool mapDirty = false;
-        bool edgeDirty = false;
         foreach (var c in cells.Values)
         {
-            float edgeGoal = EdgeGoal(c);
-            if (!Mathf.Approximately(c.edge, edgeGoal))
-            {
-                c.edge = Mathf.MoveTowards(c.edge, edgeGoal, dt * 1.4f);
-                edgePixels[Pixel(c.index)] = new Color(c.edge, 0f, 0f);
-                edgeDirty = true;
-            }
-
             float hover = Mathf.MoveTowards(c.hover, c.hovered ? 1f : 0f, dt * 6f);
             float zone = Mathf.MoveTowards(c.zone, c.reward is { visible: true } ? 1f : 0f, dt * 1.6f);
             bool changed = hover != c.hover || zone != c.zone;
@@ -289,7 +306,6 @@ public class FogVoxelRenderer : MonoBehaviour
             mapDirty = true;
         }
         if (mapDirty) Upload(map, mapPixels);
-        if (edgeDirty) Upload(edge, edgePixels);
     }
 
     private static Color MapColor(Cell c)
@@ -302,17 +318,6 @@ public class FogVoxelRenderer : MonoBehaviour
     {
         t.SetPixels32(pixels);
         t.Apply(false);
-    }
-
-    /// <summary>1 at the last ring of fog, 0.45 at the one before, 0 inside.</summary>
-    private float EdgeGoal(Cell c)
-    {
-        if (c.clear > 0f || c.clearing) return 0f;
-        for (int ring = 1; ring <= 2; ring++)
-            for (int x = -ring; x <= ring; x++)
-                for (int z = -ring; z <= ring; z++)
-                    if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) == ring && !cells.ContainsKey(c.index + new Vector2Int(x, z))) return ring == 1 ? 1f : 0.45f;
-        return 0f;
     }
 
     private Vector3 Center(Vector2Int i) => new(origin.x + i.x * step, origin.y, origin.z + i.y * step);
@@ -335,32 +340,58 @@ public class FogVoxelRenderer : MonoBehaviour
         block.SetVector(WindowId, new Vector4(origin.x + (windowMin.x - 0.5f) * step, origin.z + (windowMin.y - 0.5f) * step, windowSize.x, windowSize.y));
 
         mapPixels = new Color32[windowSize.x * windowSize.y];
-        edgePixels = new Color32[mapPixels.Length];
-        System.Array.Fill(edgePixels, new Color32(255, 0, 0, 0));
-        foreach (var c in cells.Values)
+        foreach (var c in cells.Values) mapPixels[Pixel(c.index)] = MapColor(c);
+        if (map == null || map.width != windowSize.x || map.height != windowSize.y)
         {
-            mapPixels[Pixel(c.index)] = MapColor(c);
-            edgePixels[Pixel(c.index)] = new Color(c.edge, 0f, 0f);
+            if (map != null) Destroy(map);
+            map = new Texture2D(windowSize.x, windowSize.y, TextureFormat.RGBA32, false, true) { name = "FogMap", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         }
-        Resize(ref map, "FogMap");
-        Resize(ref edge, "FogEdge");
         Upload(map, mapPixels);
-        Upload(edge, edgePixels);
     }
 
-    private void Resize(ref Texture2D t, string id)
-    {
-        if (t != null && t.width == windowSize.x && t.height == windowSize.y) return;
-        if (t != null) Destroy(t);
-        t = new Texture2D(windowSize.x, windowSize.y, TextureFormat.RGBA32, false, true) { name = id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-    }
-
+    /// <summary>Every cell in front of the camera that has not been cleared, inside the board or not.</summary>
     private void CollectCells()
     {
+        if (cam == null) return;
+        var view = cam.projectionMatrix * cam.worldToCameraMatrix;
+        if (!cellsDirty && view == lastView) return;
         cellsDirty = false;
-        drawn.Clear();
-        foreach (var c in cells.Values)
-            if (c.clear < 1f) drawn.Add(Matrix4x4.Translate(Center(c.index)));
+        lastView = view;
+        near.Clear();
+        far.Clear();
+        GeometryUtility.CalculateFrustumPlanes(view, frustum);
+
+        viewMin = viewMax = GroundAt(0f, 0f);
+        for (int i = 1; i < 4; i++)
+        {
+            var p = GroundAt(i & 1, i >> 1);
+            viewMin = Vector3.Min(viewMin, p);
+            viewMax = Vector3.Max(viewMax, p);
+        }
+        var eye = cam.transform.position;
+        var size = new Vector3(step * 1.2f, 5f * unit, step * 1.2f); // the cubes fly out of the cell while it clears
+        int x0 = Mathf.RoundToInt((viewMin.x - origin.x) / step) - 1, x1 = Mathf.RoundToInt((viewMax.x - origin.x) / step) + 1;
+        int z0 = Mathf.RoundToInt((viewMin.z - origin.z) / step) - 1, z1 = Mathf.RoundToInt((viewMax.z - origin.z) / step) + 1;
+        for (int z = z0; z <= z1; z++)
+        {
+            for (int x = x0; x <= x1; x++)
+            {
+                var index = new Vector2Int(x, z);
+                var center = Center(index);
+                if (!GeometryUtility.TestPlanesAABB(frustum, new Bounds(center + Vector3.up * (size.y * 0.5f), size))) continue;
+                if (cells.TryGetValue(index, out var c) && c.clear >= 1f) continue;
+                ((center - eye).sqrMagnitude > FarDistance * FarDistance ? far : near).Add(Matrix4x4.Translate(center));
+            }
+        }
+    }
+
+    private Vector3 GroundAt(float x, float y)
+    {
+        var ray = cam.ViewportPointToRay(new Vector3(x, y, 0f));
+        float distance = ray.direction.y < -0.001f ? (origin.y - ray.origin.y) / ray.direction.y : MaxViewDistance;
+        var p = ray.GetPoint(Mathf.Clamp(distance, 0f, MaxViewDistance));
+        p.y = origin.y;
+        return p;
     }
 
     private void DrawZones(float dt, Bounds bounds)
@@ -472,17 +503,17 @@ public class FogVoxelRenderer : MonoBehaviour
         tris.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
     }
 
-    private Mesh BuildColumns(bool onlyTop)
+    private Mesh BuildColumns(int side, bool onlyTop)
     {
-        float w = step / columns;
+        float w = step / side;
         var verts = new List<Vector3>();
         var normals = new List<Vector3>();
         var uvs = new List<Vector2>();
         var cols = new List<Vector2>();
         var tris = new List<int>();
-        for (int x = 0; x < columns; x++)
+        for (int x = 0; x < side; x++)
         {
-            for (int z = 0; z < columns; z++)
+            for (int z = 0; z < side; z++)
             {
                 for (int f = 0; f < (onlyTop ? 1 : 5); f++)
                 {
@@ -571,7 +602,7 @@ public class FogVoxelRenderer : MonoBehaviour
 
     private void OnDestroy()
     {
-        foreach (var o in new Object[] { columnMesh, topMesh, wispMesh, cubeMesh, beamMesh, map, edge })
+        foreach (var o in new Object[] { columnMesh, topMesh, farColumnMesh, farTopMesh, wispMesh, cubeMesh, beamMesh, map })
             if (o != null) Destroy(o);
         foreach (var m in iconMeshes.Values) Destroy(m);
     }

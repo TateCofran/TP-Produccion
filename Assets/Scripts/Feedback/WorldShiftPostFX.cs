@@ -25,7 +25,7 @@ public class WorldShiftPostFX : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float rippleAlpha = 0.45f;
     [Tooltip("Ring thickness relative to the ripple radius.")]
     [SerializeField, Range(0.02f, 0.5f)] private float rippleThickness = 0.12f;
-    [Tooltip("Used instead of the ripple when camera shake is off in the options (reduced effects).")]
+    [Tooltip("Used instead of the ripple when camera shake is off or flashes are reduced in the options.")]
     [SerializeField, Min(0.05f)] private float reducedFadeDuration = 0.2f;
     [SerializeField, Range(0f, 1f)] private float reducedFadeAlpha = 0.25f;
     [SerializeField] private int rippleSortingOrder = 900;
@@ -72,7 +72,8 @@ public class WorldShiftPostFX : MonoBehaviour
         float mult = FeedbackSettings.Current.FlashMultiplier;
         if (mult <= 0f) return;
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(PulseRoutine(mult));
+        volume.weight = 0f;
+        routine = FeedbackSettings.ReduceFlashesOption ? null : StartCoroutine(PulseRoutine(mult));
         PlayRipple(EffectPaletteSO.Current.Realm(WorldState.Current), mult);
     }
 
@@ -80,7 +81,7 @@ public class WorldShiftPostFX : MonoBehaviour
     {
         EnsureRippleCanvas();
         if (rippleCanvas == null) return;
-        bool reduced = CameraShake.OptionMultiplier <= 0f;
+        bool reduced = CameraShake.OptionMultiplier <= 0f || FeedbackSettings.ReduceFlashesOption;
         LastRippleWasReduced = reduced;
         RipplesPlayed++;
         if (rippleRoutine != null) StopCoroutine(rippleRoutine);

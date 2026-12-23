@@ -30,7 +30,7 @@ public class Ability_DestroyRandomTurretOnLowHP : MonoBehaviour, IEnemyAbility
     public void OnDamaged(float dmg, float currentHP, object source)
     {
         if (_used && onlyOncePerSpawn) return;
-        if (_ctx.Health == null) return;
+        if (_ctx.Health == null || currentHP <= 0f) return; // a killing blow leaves no time to cast
 
         float max = _ctx.Health.GetMaxHealth();
         if (max <= 0f) return;

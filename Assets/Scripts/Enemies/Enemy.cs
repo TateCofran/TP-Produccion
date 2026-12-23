@@ -314,6 +314,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
         foreach (var ab in _abilities)
             ab.OnDeath();
+        Elite.HandleDeath(); // before leaving the wave, so it does not end without the children
 
         BeginExitSequence(isCoreAttack: false);
     }

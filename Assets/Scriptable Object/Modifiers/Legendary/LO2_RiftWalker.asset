@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 35
     value: 0.8
+  heroNumber: '{0:-0%}'
+  heroLabel: Realm switch cooldown
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

@@ -29,7 +29,7 @@ public class Ability_SelfHealPeriodic : MonoBehaviour, IEnemyAbility
         float healAmount = healPercentOfMaxHP * max;
         if (healAmount <= 0f) return;
 
-        _ctx.Health.Heal(healAmount);
+        if (!_ctx.Health.Heal(healAmount)) return;
         if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
 
         AbilityVfxSO.PlayBody(AbilityVfx.SelfHeal, _ctx.Enemy);

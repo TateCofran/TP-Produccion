@@ -178,17 +178,7 @@ public class TurretStats : MonoBehaviour, ITurretStats
     {
         if (rangeDisplay == null) return;
 
-        if (rangeDisplay.IsVisible())
-        {
-            rangeDisplay.Show(currentRange);
-        }
-        else
-        {
-            if (rangeDisplay is TurretRangeVisualizer concrete)
-            {
-                concrete.SetRadius(currentRange, forceRedraw: false);
-            }
-        }
+        if (rangeDisplay.IsVisible()) rangeDisplay.Show(currentRange);
     }
 
     public void ShowRange()

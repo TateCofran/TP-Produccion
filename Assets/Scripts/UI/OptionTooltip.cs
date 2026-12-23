@@ -18,7 +18,10 @@ public class OptionTooltip : MonoBehaviour
     [SerializeField] private Color background = new Color(0.043f, 0.043f, 0.078f, 0.96f);
     [SerializeField, Min(8f)] private float fontSize = 18f;
 
+    private const float HeadWidth = 315f;
+
     private Canvas canvas;
+    private TMP_Text headLabel;
 
     private void Awake()
     {
@@ -37,11 +40,11 @@ public class OptionTooltip : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public static void Show(string text, RectTransform anchor)
+    public static void Show(string text, RectTransform anchor, string head = null)
     {
         if (string.IsNullOrEmpty(text) || anchor == null) return;
         var tooltip = GetOrCreate(anchor);
-        if (tooltip != null) tooltip.ShowInternal(text, anchor);
+        if (tooltip != null) tooltip.ShowInternal(text, anchor, head);
     }
 
     public static void HideTooltip()
@@ -103,14 +106,33 @@ public class OptionTooltip : MonoBehaviour
         transform.SetAsLastSibling();
     }
 
-    private void ShowInternal(string text, RectTransform anchor)
+    private void ShowInternal(string text, RectTransform anchor, string head)
     {
         EnsureBuilt();
+        // Texts that were never active measure almost zero
+        panel.gameObject.SetActive(true);
         label.text = text;
 
-        Vector2 preferred = label.GetPreferredValues(text, maxWidth, 0f);
-        float width = Mathf.Min(maxWidth, preferred.x) + padding.x * 2f;
-        float height = label.GetPreferredValues(text, width - padding.x * 2f, 0f).y + padding.y * 2f;
+        bool hasHead = !string.IsNullOrEmpty(head);
+        float limit = hasHead ? HeadWidth : maxWidth, headHeight = 0f;
+        float width = Mathf.Min(limit, label.GetPreferredValues(text, limit, 0f).x);
+        if (hasHead)
+        {
+            if (headLabel == null)
+            {
+                headLabel = UiKit.Title(panel, "Head", string.Empty, 32f, TextAlignmentOptions.Top, UiKit.Ink);
+                headLabel.lineSpacing = -20f;
+                headLabel.rectTransform.offsetMin = padding;
+                headLabel.rectTransform.offsetMax = -padding;
+            }
+            headLabel.text = head;
+            width = Mathf.Max(width, Mathf.Min(limit, headLabel.GetPreferredValues(head, limit, 0f).x));
+            headHeight = headLabel.GetPreferredValues(head, width, 0f).y + padding.y;
+        }
+        if (headLabel != null) headLabel.gameObject.SetActive(hasHead);
+        label.rectTransform.offsetMax = -padding - new Vector2(0f, headHeight);
+        width += padding.x * 2f;
+        float height = headHeight + label.GetPreferredValues(text, width - padding.x * 2f, 0f).y + padding.y * 2f;
         panel.sizeDelta = new Vector2(width, height);
 
         var corners = new Vector3[4];
@@ -121,7 +143,6 @@ public class OptionTooltip : MonoBehaviour
         KeepOnScreen(corners);
 
         transform.SetAsLastSibling();
-        panel.gameObject.SetActive(true);
     }
 
     private void KeepOnScreen(Vector3[] anchorCorners)

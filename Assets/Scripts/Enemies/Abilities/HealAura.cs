@@ -45,7 +45,7 @@ public class Ability_HealAura : MonoBehaviour, IEnemyAbility
             float healAmount = healPercentOfMaxHP * max;
             if (healAmount <= 0f) continue;
 
-            e.Health.Heal(healAmount);
+            if (!e.Health.Heal(healAmount)) continue;
             AbilityVfxSO.PlayBody(AbilityVfx.HealReceived, e);
             healed = true;
         }

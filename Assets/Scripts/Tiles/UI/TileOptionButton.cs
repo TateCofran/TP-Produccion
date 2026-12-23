@@ -20,6 +20,8 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [SerializeField] private TMP_Text effectLabel;
     [SerializeField] private Image effectIcon;
     [SerializeField] private CopiesBarUI copies;
+    [Tooltip("Shown when a rune makes this piece more likely.")]
+    [SerializeField] private TMP_Text favoredLabel;
 
     private TileLayout layout;
     private TileLevelData level;
@@ -74,6 +76,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
                 effectIcon.color = color;
             }
         }
+        OfferDraw.ShowFavored(favoredLabel, layout);
         if (copies != null) copies.Show(level != null ? level.currentDupes : 0, levelable && level != null ? level.dupesRequiredForNextLevel : 0, level != null ? level.currentLevel : 1, true);
     }
 

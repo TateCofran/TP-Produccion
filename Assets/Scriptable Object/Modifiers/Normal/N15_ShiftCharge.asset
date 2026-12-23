@@ -20,6 +20,11 @@ MonoBehaviour:
   entries:
   - stat: 14
     value: 15
+  heroNumber: '{0:+0;-0}'
+  heroLabel: Tile bar when entering Mortal
+  heroMore: 
+  heroCost: 
+  improvesTurrets: 0
   requiresAnyTurret: 
   requiresAnyTileEffect: 
   requiresBasicTile: 0

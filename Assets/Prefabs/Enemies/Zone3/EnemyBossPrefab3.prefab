@@ -185,7 +185,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   radius: 20
-  disableDuration: 5
+  disableDuration: 10
   empInterval: 15
   towerLayers:
     serializedVersion: 2
