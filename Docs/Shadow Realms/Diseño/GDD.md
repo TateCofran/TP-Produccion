@@ -24,7 +24,7 @@ Shadow Realms is a tower defense with roguelite elements and a unique mechanic: 
 - **Path construction & exploration** — Description: The player builds a unique path and explores a map hidden by fog; Features: Tile choices when the tile bar is full; fog is revealed as the path grows; reward zones
 - **Duplicate-based upgrades** — Description: Turrets and tiles level up by placing copies, with no level cap; Features: Same duplicate system for turrets and tiles
 - **Run modifiers** — Description: Every 3 waves the player picks a modifier that changes the run; Features: 15 modifiers per mode, all combinable, plus legendary modifiers after each zone boss
-- **Loadout** — Description: Before each run the player builds a deck of 3–5 turrets and 3–5 tiles; only those appear during the run; Features: Unlocked through two XP bars, one per mode
+- **Collection** — Description: Every unlocked turret and tile can appear in the run; the player can turn off the ones they don't want (at least 3 of each stay on); Features: Unlocked through two XP bars, one per mode
 - **Turret–tile synergies** — Description: Turrets next to path cells with certain effects gain bonuses; Features: Where the path goes matters for where turrets go
 - **Dark Fantasy Aesthetic** — Description: Artwork and environments that capture the dark fantasy genre; Features: Low poly enhanced with dark graphical effects
 
@@ -98,7 +98,7 @@ There is no gold. Essences are the only resource.
 
 ### 2.1.1 Core Loop
 
-- **Loadout** — Description: Before the run, the player picks 3–5 turrets and 3–5 tiles from what is unlocked. Only those will be offered during the run.; Gameplay features: Deck building
+- **Collection** — Description: Everything unlocked is on and can be offered. The player can turn pieces off, keeping at least 3 turrets and 3 tiles.; Gameplay features: Deck building
 - **Prepare** — Description: The run starts with the bar of the active mode full. Placing the first tile or turret starts the first wave.; Gameplay features: Strategic planning
 - **Defend** — Description: Enemies walk the path. Turrets attack them and tile effects (DPS, Slow, Stun) apply. Each kill gives essences of the active realm, which also charge the build bar of that realm.; Gameplay features: Essences per kill
 - **Build** — Description: The bar of the active mode fills during the wave. It fills with time, with essences and faster with more open enemy lanes. When full, a panel shows options: tiles in the Mortal Realm, turrets in the Shadow Realm. Placing a copy of something already placed levels it up.; Gameplay features: Duplicate upgrades
@@ -208,7 +208,7 @@ From wave 4 (except boss waves), there is a 15% chance per wave that a golden bo
 
 ## 2.4 Turrets
 
-Turrets are placed from the turret panel when the Other World bar is full. Only turrets in the player's loadout are offered. Each turret has base stats, a unique property and a world affinity (bonus in its mode, penalty outside it).
+Turrets are placed from the turret panel when the Other World bar is full. Only turrets that are on in the collection are offered. Each turret has base stats, a unique property and a world affinity (bonus in its mode, penalty outside it).
 
 Design rule: **tiles control, turrets deal damage.** No turret applies slow or stun.
 
@@ -255,7 +255,7 @@ A turret placed on a grass cell next to a path cell with a specific effect gains
 
 ## 2.5 Path Building
 
-When the tile bar (Normal Mode) is full, the player is presented with 3 choices of pre-created tiles from their loadout. Each tile has a fixed shape (size and layout of cells) and an effect. Mirrored shapes count as the same tile.
+When the tile bar (Normal Mode) is full, the player is presented with 3 choices of pre-created tiles from their collection. Each tile has a fixed shape (size and layout of cells) and an effect. Mirrored shapes count as the same tile.
 
 - **Basic**: No effect
 - **DPS**: Damage over time while on the tile
@@ -325,12 +325,12 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 
 **Starting content**: tiles Straight Basic, Curve Basic and Straight DPS; turrets Basic, Fire and Tesla; modifiers N01, N02, N04, N09, N13 and O01, O02, O03, O04, O10.
 
-**Loadout**: before each run the player picks 3 to 5 different turrets and 3 to 5 different tiles from what is unlocked. During the run, only those are offered. All unlocked modifiers are available. Locked content is shown as a silhouette with the level that unlocks it. Content out of the release (Warden, Reaper, Straight DPS (Normal-locked), Straight Slow (Other-locked), Straight Exposure) is never shown.
+**Collection**: every unlocked turret and tile starts on and can be offered from the next run. The player can turn pieces off, keeping at least 3 turrets and 3 tiles on; each change is saved at once and the panel shows how often each piece appears. All unlocked modifiers are available. Locked content is shown as a silhouette with the level that unlocks it. Content out of the release (Warden, Reaper, Straight DPS (Normal-locked), Straight Slow (Other-locked), Straight Exposure) is never shown.
 
 - **Mortal level 2**: [[Tile Straight Slow|Straight Slow]], [[Tile T Basic|T Basic]], [[N05 Frozen Ground|N05]]
-- **Mortal level 3**: [[Tile Curve DPS|Curve DPS]], [[Tile Straight Stun|Straight Stun]], [[N06 Shock Stones|N06]]
-- **Mortal level 4**: [[Tile Serpent|Serpent]], [[Tile Curve Slow|Curve Slow]], [[N03 Reroll|N03]]
-- **Mortal level 5**: [[Tile Plaza|Plaza]], [[Tile Curve Stun|Curve Stun]], [[N10 Heavy Soil|N10]]
+- **Mortal level 3**: [[Tile Curve DPS|Curve DPS]], [[Tile Straight Stun|Straight Stun]], [[N06 Shock Stones|N06]], [[N16 Scorched Path|N16]]
+- **Mortal level 4**: [[Tile Serpent|Serpent]], [[Tile Curve Slow|Curve Slow]], [[N03 Reroll|N03]], [[N17 Frozen Path|N17]]
+- **Mortal level 5**: [[Tile Plaza|Plaza]], [[Tile Curve Stun|Curve Stun]], [[N10 Heavy Soil|N10]], [[N18 Shocking Path|N18]]
 - **Mortal level 6**: [[Tile Dead End|Dead End]], [[Tile Fork T|Fork T]], [[N14 Narrow Path|N14]]
 - **Mortal level 7**: [[Tile Hybrid Slow-DPS|Hybrid Slow+DPS]], [[Tile T DPS|T DPS]], [[Tile T Slow|T Slow]], [[N07 Toxic Trail|N07]], Legendary [[LN1 Unified Ground|LN1]]
 - **Mortal level 8**: [[Tile Hybrid Stun-DPS|Hybrid Stun+DPS]], [[Tile T Stun|T Stun]], [[Tile Curve Anti-heal|Curve Anti-heal]], [[N08 Lingering Curse|N08]], [[N11 Fog Harvest|N11]]
@@ -338,18 +338,18 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 - **Mortal level 10**: [[Tile Cross Slow|Cross Slow]], [[Tile Cross Stun|Cross Stun]], [[N15 Shift Charge|N15]], Legendary [[LN3 Primal Ground|LN3]]
 
 - **Shadow level 2**: [[Sniper Turret|Sniper]], [[O05 Eagle Eye|O05]]
-- **Shadow level 3**: [[Mortar]], [[O11 Executioner|O11]]
-- **Shadow level 4**: [[Ballista]], [[O13 Essence Reaper|O13]]
-- **Shadow level 5**: [[Energy Turret|Energy]], [[O09 Power Grid|O09]]
+- **Shadow level 3**: [[Mortar]], [[O11 Executioner|O11]], [[O16 Specialist|O16]]
+- **Shadow level 4**: [[Ballista]], [[O13 Essence Reaper|O13]], [[O17 Mortal Arms|O17]]
+- **Shadow level 5**: [[Energy Turret|Energy]], [[O09 Power Grid|O09]], [[O18 Shadow Arms|O18]]
 - **Shadow level 6**: [[War Banner]], [[O06 Wildfire|O06]]
 - **Shadow level 7**: [[Guillotine]], [[O07 Chain Lightning|O07]], Legendary [[LO1 Worldless|LO1]]
-- **Shadow level 8**: [[Purifier]], [[O08 Deadeye|O08]], [[O12 Boss Hunter|O12]]
+- **Shadow level 8**: [[Purifier]], [[O08 Deadeye|O08]], [[O12 Boss Hunter|O12]], Legendary [[LO4 Signature|LO4]]
 - **Shadow level 9**: [[Rift Cannon]], [[O14 Blood Price|O14]], Legendary [[LO2 Rift Walker|LO2]]
 - **Shadow level 10**: [[O15 Horde Bounty|O15]], Legendary [[LO3 Arsenal|LO3]]
 
 Unlocks by level, generated from `UnlockTable.asset`: [[Contenido.base#Desbloqueos]].
 
-**Collapse levels**: winning a run on Collapse N unlocks Collapse N+1 (up to 10). The Loadout panel shows a `Collapse: N` selector once Collapse 1 is unlocked. Each level adds, cumulatively: +12% enemy health, +3% enemy speed and +10% essences. Levels 3, 6 and 9 add 3 points of elite chance in every zone (zone 1 included); levels 5 and 10 remove 1 core max health (`CollapseTable.asset`). The HUD shows `Collapse N` next to the wave number, and ResultScene shows the level played and `Collapse N+1 unlocked`. There is no numeric score: Collapse levels replace it.
+**Collapse levels**: winning a run on Collapse N unlocks Collapse N+1 (up to 10). The Collection panel shows a `Collapse: N` selector once Collapse 1 is unlocked. Each level adds, cumulatively: +12% enemy health, +3% enemy speed and +10% essences. Levels 3, 6 and 9 add 3 points of elite chance in every zone (zone 1 included); levels 5 and 10 remove 1 core max health (`CollapseTable.asset`). The HUD shows `Collapse N` next to the wave number, and ResultScene shows the level played and `Collapse N+1 unlocked`. There is no numeric score: Collapse levels replace it.
 
 ### 2.6.2 Mode Switching
 
@@ -359,7 +359,7 @@ The player can switch modes during waves. Switching has a cooldown. Each mode ha
 
 - Every 5 waves (after waves 5, 10, 15, 20 and 25) the game pauses and shows **3 modifiers** of the **realm the player is currently in**. The player picks one. That makes 5 picks per run.
 - If the active realm has fewer than 3 available modifiers, the panel is filled with random ones from the other realm. If there are none at all, the panel does not open.
-- Modifiers that need something in the loadout are only offered when the loadout has it: O06 (Fire), O07 (Tesla), O08 (Sniper), O09 (Energy), N04 (a DPS tile), N05 (a Slow tile), N06 (a Stun tile), N08 (a Slow or Stun tile), N07 (a tile without effect).
+- Modifiers that need a turret are only offered when it is on the board, and the ones that need a tile when it is on in the collection: O06 (Fire), O07 (Tesla), O08 (Sniper), O09 (Energy), N04 (a DPS tile), N05 (a Slow tile), N06 (a Stun tile), N08 (a Slow or Stun tile), N07 (a tile without effect).
 - Each mode has **15 different modifiers**.
 - All modifiers **stack with each other**: bonuses to the same stat are added; bonuses to different stats apply independently. There are no exclusive modifiers.
 - Each modifier can be picked once per run. Already picked modifiers are not offered again.
@@ -383,6 +383,9 @@ The player can switch modes during waves. Switching has a cooldown. Each mode ha
 - [[N13 Essence Road|N13]] — Name: Essence Road; Effect: +25% Normal Essence per kill; Type: Economy
 - [[N14 Narrow Path|N14]] — Name: Narrow Path; Effect: The tile panel shows 1 less option, but the tile bar fills 35% faster; Type: Trade-off
 - [[N15 Shift Charge|N15]] — Name: Shift Charge; Effect: Switching to Normal Mode fills 15% of the tile bar instantly; Type: Shift
+- [[N16 Scorched Path|N16]] — Name: Scorched Path; Effect: Damage tiles are 3 times as likely to be offered; Type: Odds
+- [[N17 Frozen Path|N17]] — Name: Frozen Path; Effect: Slow tiles are 3 times as likely to be offered; Type: Odds
+- [[N18 Shocking Path|N18]] — Name: Shocking Path; Effect: Stun tiles are 3 times as likely to be offered; Type: Odds
 
 **Other World Mode modifiers (turrets)**
 
@@ -401,6 +404,9 @@ The player can switch modes during waves. Switching has a cooldown. Each mode ha
 - [[O13 Essence Reaper|O13]] — Name: Essence Reaper; Effect: +25% Other World Essence per kill; Type: Economy
 - [[O14 Blood Price|O14]] — Name: Blood Price; Effect: Turrets deal +40% damage, but the core loses 3 max health; Type: Trade-off
 - [[O15 Horde Bounty|O15]] — Name: Horde Bounty; Effect: 30% more enemies per wave, but essences per kill are doubled; Type: Trade-off
+- [[O16 Specialist|O16]] — Name: Specialist; Effect: Your highest level turret is 3 times as likely to be offered; Type: Odds
+- [[O17 Mortal Arms|O17]] — Name: Mortal Arms; Effect: Turrets of the Mortal Realm are 3 times as likely to be offered; Type: Odds
+- [[O18 Shadow Arms|O18]] — Name: Shadow Arms; Effect: Turrets of the Shadow Realm are 3 times as likely to be offered; Type: Odds
 
 **Legendary modifiers**
 
@@ -412,6 +418,7 @@ After beating the boss of zone 1 (wave 10) and zone 2 (wave 20), the player pick
 - [[LO1 Worldless|LO1]] — Name: Worldless; Effect: Turrets always get their affinity bonus and never their off-world penalty
 - [[LO2 Rift Walker|LO2]] — Name: Rift Walker; Effect: World switch cooldown −80%
 - [[LO3 Arsenal|LO3]] — Name: Arsenal; Effect: Each placed turret adds 1 copy to every placed turret type
+- [[LO4 Signature|LO4]] — Name: Signature; Effect: One turret option is always your highest level turret
 
 Modifier sheets: [[Contenido.base#Modificadores]].
 
@@ -496,8 +503,8 @@ Every decision, every mode switch, every tile and turret placement is part of a 
 ## 3.2 Scenes
 
 - **Splash Screen**: Game logo
-- **Main Menu**: Play (opens the Loadout), Progression (XP bars and upcoming unlocks), Options, Tutorial, Exit
-- **Loadout**: Pick 3–5 turrets and 3–5 tiles; locked content shown as silhouettes
+- **Main Menu**: Play (opens the Collection), Progression (XP bars and upcoming unlocks), Options, Tutorial, Exit
+- **Collection**: Turn unlocked turrets and tiles on or off (at least 3 of each on)
 - **Game Scene**: Main gameplay
 - **Result Screen**: Win or loss message, time, waves, kills, essences, score, XP bars filling and new unlocks
 
@@ -573,3 +580,4 @@ Takeaways (testing was done late in development):
 - **2026-11-16 (MD 15 D)**: Warden, Reaper, Straight DPS (Normal-locked), Straight Slow (Other-locked) and Straight Exposure out of the release. Purifier synergy with Anti-heal, Rift Cannon with any effect. 10 levels per XP bar and one-time milestone XP.
 - **2026-11-16 (MD 15 E)**: Collapse difficulty levels 0–10 after the first victory. Replaces starting from a zone and the numeric score.
 - **2026-11-16 (MD 15 F)**: Realms are called Mortal Realm and Shadow Realm; essences Mortal Essence and Shadow Essence. Fixed effect palette. Wave preview marks the realm where each enemy is vulnerable. Screen ripple on realm switch.
+- **2026-12-23**: The loadout becomes the Collection: everything unlocked can appear and pieces can be turned off. 7 modifiers that change the odds of the choices (N16–N18, O16–O18, LO4). Turret modifiers need that turret on the board.

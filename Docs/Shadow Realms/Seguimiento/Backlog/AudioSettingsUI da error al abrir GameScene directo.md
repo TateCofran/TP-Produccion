@@ -1,6 +1,6 @@
 ---
 tags: [shadow-realms, backlog]
-estado: "No hecho"
+estado: "Hecho"
 fecha: 2026-11-06
 probado_en_play_mode: "Sí"
 commit: ""
@@ -21,3 +21,7 @@ Está fuera del alcance de los MD.
 ## Falta implementar
 
 Opcional: chequear null de SoundManager.instance para poder probar GameScene directo.
+
+## 2026-12-23
+
+`Start` sale si `SoundManager.instance` es null. Comprobado en Play: sin errores.

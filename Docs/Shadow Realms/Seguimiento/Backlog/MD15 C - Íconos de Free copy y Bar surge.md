@@ -1,6 +1,6 @@
 ---
 tags: [shadow-realms, backlog]
-estado: "Falta en el Editor"
+estado: "Hecho"
 fecha: 2026-11-16
 probado_en_play_mode: "No"
 commit: "1fa6c22"
@@ -21,3 +21,7 @@ Los sprites se asignan en el Editor.
 ## Falta implementar
 
 GameScene → `RewardZones` → `RewardZoneSystem.icons`: agregar una entrada para `FreeCopy` y otra para `BarSurge` con su sprite.
+
+## 2026-12-23
+
+`GameUiInstaller` asigna los íconos de `FreeCopy`, `BarSurge` y `ExtraModifierPick`. Ya asignados en la escena. Falta ver el tamaño en el preview del tile.

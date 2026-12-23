@@ -1,6 +1,6 @@
 ---
 tags: [shadow-realms, backlog]
-estado: "Falta en el Editor"
+estado: "Hecho"
 fecha: 2026-11-07
 probado_en_play_mode: "Parcial"
 commit: "083d70c"
@@ -21,3 +21,7 @@ Primal Ground no se probó en Play Mode. El panel de modificadores (MD04) sigue 
 ## Falta implementar
 
 Armar el panel de modificadores en GameScene (checklist MD04). Probar Primal Ground.
+
+## 2026-12-23
+
+Las legendarias usan la carta nueva, con marco dorado y chispas. UI rearmada; vistas en Play (Worldless, Cartographer y Unified Ground). Falta probar el efecto de Primal Ground. Ver [[Runas de modificadores en Enemy Studio]].

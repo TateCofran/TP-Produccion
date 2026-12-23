@@ -22,4 +22,4 @@ Parte del [[Backlog]].
 
 ## Falta
 
-- Revisar los élites con escudo: pueden mostrar dos anillos a la vez.
+- Nada: los élites con escudo se revisaron en [[Correcciones de habilidades de enemigos]].
