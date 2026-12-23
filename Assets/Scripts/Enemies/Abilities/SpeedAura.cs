@@ -11,7 +11,10 @@ public class Ability_SpeedAura : MonoBehaviour, IEnemyAbility
     [SerializeField] private bool drawGizmos = true;
 
     private AbilityContext _ctx;
+    private const float PulseSeconds = 2.5f;
+
     private float _timer;
+    private float _nextPulse;
     private readonly List<Enemy> _buffer = new();
     private readonly HashSet<Enemy> _affected = new();
 
@@ -49,6 +52,13 @@ public class Ability_SpeedAura : MonoBehaviour, IEnemyAbility
             eff.AddSpeedMultiplier(this, speedMultiplier, refreshInterval + 0.05f);
 
             _affected.Add(e);
+            e.StatusVfx.SpeedBuff(refreshInterval + 0.1f);
+        }
+
+        if (_tmpInRange.Count > 0 && Time.time >= _nextPulse)
+        {
+            _nextPulse = Time.time + PulseSeconds;
+            AbilityVfxSO.PlayArea(AbilityVfx.SpeedAuraPulse, _ctx.Transform.position, radius);
         }
 
         _tmpToRemove.Clear();

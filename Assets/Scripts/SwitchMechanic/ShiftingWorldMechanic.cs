@@ -121,6 +121,18 @@ public class ShiftingWorldMechanic : MonoBehaviour
 
     public bool LastSwitchUsedSlowMotion { get; private set; }
 
+    public float CooldownLeft => toggleCooldownLeft;
+
+    /// <summary>What the key and the HUD button do.</summary>
+    public bool TrySwitchWorld()
+    {
+        if (GameTime.IsPaused) return false;
+        if (toggleCooldownLeft <= 0f) return SwitchWorld();
+        if (ui != null) ui.ShakeCooldownRing();
+        if (shiftingWorldAudio != null) shiftingWorldAudio.PlayUnavailable();
+        return false;
+    }
+
     public bool SwitchWorld()
     {
         if (TutorialManager.Instance != null && !TutorialManager.Instance.AllowWorldSwitch)
@@ -174,15 +186,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
                 : Mathf.Clamp01(1f - (toggleCooldownLeft / effectiveCooldown));
             ui.SetWorldToggleCooldown(cooldownNormalized);
         }
-        if (!GameTime.IsPaused && Input.GetKeyDown(toggleKey) && toggleCooldownLeft > 0f)
-        {
-            if (ui != null) ui.ShakeCooldownRing();
-            if (shiftingWorldAudio != null) shiftingWorldAudio.PlayUnavailable();
-        }
-        else if (!GameTime.IsPaused && Input.GetKeyDown(toggleKey) && toggleCooldownLeft <= 0f)
-        {
-            if (!SwitchWorld()) return;
-        }
+        if (Input.GetKeyDown(toggleKey)) TrySwitchWorld();
 
         float dt = Time.deltaTime;
         float laneMultiplier = LaneSpeedMultiplier;

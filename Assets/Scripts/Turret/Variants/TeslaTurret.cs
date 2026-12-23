@@ -48,14 +48,17 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
     private AudioSource audioSource;
     private readonly List<GameObject> activeBolts = new();
     private WaitForSeconds chainWait;
-    private bool voxelLightning;
+    private TurretAttackSync attackSync;
+    // Read when shooting: TurretAttackSync may not be ready yet in Awake.
+    private bool VoxelLightning => attackSync != null && attackSync.HasShotVisual;
+    private TurretImpactVfx impactFx;
 
     private void Awake()
     {
         stats = GetComponent<ITurretStats>();
         hostTurret = GetComponent<Turret>();
-        var sync = GetComponent<TurretAttackSync>();
-        voxelLightning = sync != null && sync.HasShotVisual;
+        attackSync = GetComponent<TurretAttackSync>();
+        impactFx = GetComponent<TurretImpactVfx>();
         if (!firePoint) Debug.LogWarning("[TeslaTurret] firePoint is not assigned");
 
         if (ensureAudioSource)
@@ -208,7 +211,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
         Vector3 toTarget = hit.point - start;
         float totalDist = toTarget.magnitude;
 
-        if (boltPrefab == null || totalDist <= 0.0001f || voxelLightning)
+        if (boltPrefab == null || totalDist <= 0.0001f || VoxelLightning)
         {
             Vector3 fallback = totalDist > 0.0001f ? toTarget / totalDist : shotDir;
             ResolveImpact(hit, enemyAtShot, spawnIdAtShot, -(hit.normal.sqrMagnitude > 0.0001f ? hit.normal : fallback));
@@ -246,7 +249,9 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
 
     private void ResolveImpact(RaycastHit hit, Enemy enemyAtShot, int spawnIdAtShot, Vector3 fallbackDir)
     {
-        SpawnImpactVfx(hit, fallbackDir);
+        var struck = enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot) ? enemyAtShot : null;
+        if (impactFx != null && impactFx.PlayHit(struck, hit.point, -hit.normal)) impactFx.PlayLoopOnce(struck);
+        else SpawnImpactVfx(hit, fallbackDir);
 
         if (enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot) && !enemyAtShot.Health.IsDead())
             enemyAtShot.Health.TakeDamage(TurretDamageCalculator.ComputeInt(stats.Damage, enemyAtShot, Turret.SynergyOf(hostTurret)), this);

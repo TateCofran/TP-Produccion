@@ -19,6 +19,6 @@ MonoBehaviour:
   damageToCore: 3
   essenceReward: 3
   abilityDescription: Its ability heals 10% HP every 5 seconds to allies in its range.
-  icon: {fileID: 21300000, guid: d87f26a86ae569b4d83b9a58dc8f63db, type: 3}
+  icon: {fileID: 21300000, guid: 31e56e844535b1e428fac79aa2d3cf5a, type: 3}
   type: 12
   vulnerableIn: 0

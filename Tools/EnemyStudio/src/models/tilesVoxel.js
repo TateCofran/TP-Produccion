@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { enableShadows, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
+import { TILE_RELIEF } from './relief/tileRelief.js';
+import { hash } from '../enemies/voxelDetail.js';
+import { buildTerrain, roadShape, terrainMesh } from './tileTerrain.js';
 
 // Cada tile mide exactamente 2.0 m x 2.0 m (16 x 16 voxels de 0.125 m) -> encajan perfecto en grilla de Unity!
 const TV = 0.125;
@@ -21,13 +24,17 @@ const TILE_PALETTE = [
   '#73ccff', // 11: Hielo claro (Slow)
   '#368ec9', // 12: Hielo profundo
   '#dceeff', // 13: Nieve
-  '#ffd933', // 14: Runa eléctrica dorada (Stun)
+  '#e8f0ff', // 14: Blanco eléctrico (Stun, EffectPalette)
   '#b87836', // 15: Bobina cobre
-  '#5d297a', // 16: Anti-Heal púrpura
-  '#38d868', // 17: Veneno / necrótico verde
+  '#5d297a', // 16: Púrpura arcano (Portal / Exposure)
+  '#7bc043', // 17: Verde anti-heal (EffectPalette)
   '#d832a8', // 18: Exposure magenta
   '#e3b542', // 19: Oro santuario (Core)
   '#f0eee8', // 20: Mármol blanco (Core)
+  '#35591f', // 21: Verde anti-heal oscuro
+  '#6d9150', // 22: Brizna de pasto
+  '#5f4a37', // 23: Tierra clara
+  '#8b8172', // 24: Piedra de cordón clara
 ];
 
 const C = {
@@ -37,13 +44,18 @@ const C = {
   ICE_L: 11, ICE_D: 12, SNOW: 13,
   STUN: 14, COPPER: 15,
   PURPLE: 16, TOXIC: 17, MAGENTA: 18,
-  GOLD: 19, MARBLE: 20,
+  GOLD: 19, MARBLE: 20, TOXIC_D: 21,
+  BLADE: 22, DIRT_L: 23, CURB_L: 24,
 };
 
 let sharedTileMat = null;
 function getTileMat() {
   if (!sharedTileMat) {
     sharedTileMat = createVoxelPaletteMaterial('Mat_ShadowRealmsTileVoxel', TILE_PALETTE, {
+      kinds: `- - - leather leather - - leather metal glow glow - - - glow metal - glow glow metal leather leather
+        - leather leather`,
+      relief: TILE_RELIEF,
+      names: C,
       roughness: 0.86,
       metalness: 0.08,
     });
@@ -52,72 +64,27 @@ function getTileMat() {
   return sharedTileMat;
 }
 
-/**
- * Helper: crea el bloque base de 16x16x3 voxels (x: -8..7, z: -8..7, y: 0..2 -> Y=0..0.375m)
- * y esculpe el camino modular según qué lados conectan (N=-Z, S=+Z, E=+X, W=-X).
- */
-function buildModularTileGrid({
-  connections = { N: true, S: true, E: false, W: false },
-  roadMain = C.ROAD_L,
-  roadAlt = C.ROAD_M,
-  curb = C.CURB,
-  grassMain = C.GRASS,
-  grassAlt = C.GRASS_L,
-  hasRoad = true,
-  accentProps = null,
-}) {
-  const g = new VoxelGrid();
+const SOIL = [C.DIRT, C.DIRT_L, C.ROCK];
+const GRASS = [C.GRASS, C.GRASS_L, C.GRASS_D];
+const MEADOW = { blade: C.BLADE, leaf: C.GRASS_L, dark: C.GRASS_D, flower: C.MARBLE, rock: C.CURB_L };
+const ROAD_OPTS = terrainMesh([C.ROAD_L, C.ROAD_M]);
 
-  // Estratos inferiores (roca y tierra) apoyados en Y = 0
-  g.fillBox(-8, 0, -8, 7, 0, 7, C.ROCK);
-  g.fillBox(-8, 1, -8, 7, 1, 7, C.DIRT);
+/** Colores del terreno por tipo de camino. */
+const THEMES = {
+  basic: { main: C.ROAD_L, alt: C.ROAD_M, joint: C.CURB_L, curb: C.CURB, curbAlt: C.CURB_L, ground: GRASS },
+  dps: { main: C.OBS, alt: C.ROCK, joint: C.OBS, hot: C.LAVA, hotRate: 0.45, curb: C.ROCK, curbAlt: C.OBS, ground: [C.ROCK, C.DIRT, C.OBS] },
+  slow: { main: C.ICE_L, alt: C.SNOW, joint: C.ICE_D, curb: C.SNOW, curbAlt: C.ICE_L, ground: [C.SNOW, C.SNOW, C.ICE_L] },
+  stun: { main: C.CURB, alt: C.CURB_L, joint: C.OBS, hot: C.STUN, hotRate: 0.2, curb: C.OBS, curbAlt: C.ROCK, ground: [C.ROCK, C.GRASS_D, C.OBS] },
+  antiHeal: { main: C.OBS, alt: C.TOXIC_D, joint: C.OBS, hot: C.TOXIC, hotRate: 0.3, curb: C.TOXIC_D, curbAlt: C.ROCK, ground: [C.GRASS_D, C.TOXIC_D, C.ROCK] },
+  arcane: { main: C.PURPLE, alt: C.OBS, joint: C.OBS, hot: C.MAGENTA, hotRate: 0.25, ground: [C.OBS, C.PURPLE, C.OBS] },
+};
+const WEEDS = { blade: C.TOXIC_D, leaf: C.TOXIC_D, dark: C.GRASS_D, rock: C.ROCK };
+const RUBBLE = { blade: C.OBS, leaf: C.ROCK, dark: C.OBS, rock: C.ROCK };
+const FROST = { blade: C.ICE_L, leaf: C.SNOW, dark: C.ICE_L, rock: C.SNOW };
 
-  // Superficie superior (y = 2)
-  for (let x = -8; x <= 7; x++) {
-    for (let z = -8; z <= 7; z++) {
-      const checker = ((x + z) & 1) === 0;
-      g.set(x, 2, z, checker ? grassMain : grassAlt);
-    }
-  }
-
-  if (hasRoad) {
-    const isRoadCell = (x, z) => {
-      const inCenter = x >= -3 && x <= 2 && z >= -3 && z <= 2;
-      if (inCenter) return true;
-      if (connections.N && x >= -3 && x <= 2 && z < -3) return true;
-      if (connections.S && x >= -3 && x <= 2 && z > 2) return true;
-      if (connections.E && z >= -3 && z <= 2 && x > 2) return true;
-      if (connections.W && z >= -3 && z <= 2 && x < -3) return true;
-      return false;
-    };
-
-    const isCurbCell = (x, z) => {
-      if (isRoadCell(x, z)) return false;
-      return (
-        isRoadCell(x + 1, z) ||
-        isRoadCell(x - 1, z) ||
-        isRoadCell(x, z + 1) ||
-        isRoadCell(x, z - 1)
-      );
-    };
-
-    for (let x = -8; x <= 7; x++) {
-      for (let z = -8; z <= 7; z++) {
-        if (isRoadCell(x, z)) {
-          // Adoquines hundidos ligeramente (y=2) con patrón de textura
-          const pattern = ((x * 3 + z * 5) & 3) === 0;
-          g.set(x, 2, z, pattern ? roadAlt : roadMain);
-        } else if (isCurbCell(x, z)) {
-          // Cordón de piedra elevado 1 voxel en el borde del camino (y=2..3)
-          g.set(x, 2, z, curb);
-          if (((x + z) & 1) === 0) g.set(x, 3, z, curb);
-        }
-      }
-    }
-  }
-
-  if (accentProps) accentProps(g);
-  return g;
+/** Tile modular de 2 m: camino con losas, cordón y terreno a los costados. */
+function buildRoadTile(connections, theme, props, plants = { colors: MEADOW }) {
+  return buildTerrain({ road: roadShape(connections), theme: THEMES[theme], soil: SOIL, plants, props });
 }
 
 // ============================================================================
@@ -128,25 +95,22 @@ export function buildTileGrass() {
   root.name = 'TileGrass_Root';
   const { material, colorCount } = getTileMat();
 
-  const g = buildModularTileGrid({
-    hasRoad: false,
-    accentProps: (grid) => {
+  const g = buildTerrain({
+    theme: THEMES.basic,
+    soil: SOIL,
+    plants: { colors: MEADOW, density: 0.45, allowed: (x, z) => Math.max(Math.abs(x), Math.abs(z)) > 11 },
+    props: (grid) => {
       // Marco sutil de piedra en las esquinas para marcar el slot de torreta
       for (const sx of [-7, 6]) {
         for (const sz of [-7, 6]) {
           grid.set(sx, 3, sz, C.CURB);
         }
       }
-      // Matitas de pasto y piedritas decorativas
-      grid.set(-5, 3, -4, C.GRASS_L);
-      grid.set(-4, 3, -5, C.GRASS_D);
-      grid.set(4, 3, 5, C.GRASS_L);
       grid.set(5, 3, -4, C.ROAD_M);
-      grid.set(-5, 3, 4, C.GRASS_L);
     },
   });
 
-  root.add(g.buildMesh('TileGrassMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileGrassMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -159,20 +123,15 @@ export function buildTileBasicStraight() {
   root.name = 'TilePathBasic_Straight';
   const { material, colorCount } = getTileMat();
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: true, E: false, W: false },
-    accentProps: (grid) => {
-      // Farolitos de piedra / hitos en las esquinas
-      grid.fillBox(-6, 3, -5, -6, 4, -5, C.CURB);
-      grid.set(-6, 5, -5, C.GOLD);
-      grid.fillBox(5, 3, 4, 5, 4, 4, C.CURB);
-      grid.set(5, 5, 4, C.GOLD);
-      grid.set(5, 3, -5, C.GRASS_L);
-      grid.set(-6, 3, 5, C.GRASS_L);
-    },
+  const g = buildRoadTile({ N: true, S: true }, 'basic', (grid) => {
+    // Farolitos de piedra / hitos en las esquinas
+    grid.fillBox(-6, 3, -5, -6, 4, -5, C.CURB);
+    grid.set(-6, 5, -5, C.GOLD);
+    grid.fillBox(5, 3, 4, 5, 4, 4, C.CURB);
+    grid.set(5, 5, 4, C.GOLD);
   });
 
-  root.add(g.buildMesh('TileBasicStraightMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileBasicStraightMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -185,18 +144,13 @@ export function buildTileBasicCorner() {
   root.name = 'TilePathBasic_Corner';
   const { material, colorCount } = getTileMat();
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: false, E: true, W: false },
-    accentProps: (grid) => {
-      // Señal de piedra en la esquina exterior
-      grid.fillBox(-6, 3, 5, -5, 4, 6, C.CURB);
-      grid.set(-6, 5, 5, C.ROAD_L);
-      grid.set(-6, 3, -5, C.GRASS_L);
-      grid.set(5, 3, 5, C.GRASS_L);
-    },
+  const g = buildRoadTile({ N: true, E: true }, 'basic', (grid) => {
+    // Señal de piedra en la esquina exterior
+    grid.fillBox(-6, 3, 5, -5, 4, 6, C.CURB);
+    grid.set(-6, 5, 5, C.ROAD_L);
   });
 
-  root.add(g.buildMesh('TileBasicCornerMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileBasicCornerMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -209,16 +163,13 @@ export function buildTileBasicFork() {
   root.name = 'TilePathBasic_ForkT';
   const { material, colorCount } = getTileMat();
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: false, E: true, W: true },
-    accentProps: (grid) => {
-      // Poste indicador medieval en el borde sur de la bifurcación
-      grid.fillBox(-1, 3, 5, 0, 5, 5, C.DIRT);
-      grid.fillBox(-3, 6, 5, 2, 6, 5, C.ROAD_L);
-    },
+  const g = buildRoadTile({ N: true, E: true, W: true }, 'basic', (grid) => {
+    // Poste indicador medieval en el borde sur de la bifurcación
+    grid.fillBox(-1, 3, 5, 0, 5, 5, C.DIRT);
+    grid.fillBox(-3, 6, 5, 2, 6, 5, C.ROAD_L);
   });
 
-  root.add(g.buildMesh('TileBasicForkMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileBasicForkMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -231,20 +182,17 @@ export function buildTileBasicCross() {
   root.name = 'TilePathBasic_Cross';
   const { material, colorCount } = getTileMat();
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: true, E: true, W: true },
-    accentProps: (grid) => {
-      // Roseta ornamental de piedra en el centro del cruce
-      grid.fillBox(-1, 2, -1, 0, 2, 0, C.GOLD);
-      for (const sx of [-6, 5]) {
-        for (const sz of [-6, 5]) {
-          grid.fillBox(sx, 3, sz, sx, 4, sz, C.CURB);
-        }
+  const g = buildRoadTile({ N: true, S: true, E: true, W: true }, 'basic', (grid) => {
+    // Roseta ornamental de piedra en el centro del cruce
+    grid.fillBox(-1, 2, -1, 0, 2, 0, C.GOLD);
+    for (const sx of [-6, 5]) {
+      for (const sz of [-6, 5]) {
+        grid.fillBox(sx, 3, sz, sx, 4, sz, C.CURB);
       }
-    },
+    }
   });
 
-  root.add(g.buildMesh('TileBasicCrossMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileBasicCrossMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -323,55 +271,47 @@ export function buildTileDps() {
   const lavaGlow = makeGlowMaterial('Mat_TileLava', 0xff5a1f, 0xe82400, 2.2);
   const emberGlow = makeGlowMaterial('Mat_TileEmber', 0xffc436, 0xff6200, 2.4);
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: true, E: false, W: false },
-    roadMain: C.OBS,
-    roadAlt: C.LAVA,
-    curb: C.ROCK,
-    grassMain: C.ROCK,
-    grassAlt: C.OBS,
-    accentProps: (grid) => {
-      // Grietas incandescentes esculpidas en el camino de obsidiana
-      for (const [rx, rz] of [[-2, -6], [-1, -5], [0, -5], [1, -3], [0, -2], [-1, 0], [-2, 1], [1, 3], [0, 4], [-1, 6]]) {
-        grid.set(rx, 2, rz, C.LAVA);
-      }
-      grid.set(-1, 2, -2, C.EMBER);
-      grid.set(1, 2, 3, C.EMBER);
+  const g = buildRoadTile({ N: true, S: true }, 'dps', (grid) => {
+    // Grietas incandescentes esculpidas en el camino de obsidiana
+    for (const [rx, rz] of [[-2, -6], [-1, -5], [0, -5], [1, -3], [0, -2], [-1, 0], [-2, 1], [1, 3], [0, 4], [-1, 6]]) {
+      grid.set(rx, 2, rz, C.LAVA);
+    }
+    grid.set(-1, 2, -2, C.EMBER);
+    grid.set(1, 2, 3, C.EMBER);
 
-      // Chimenea volcánica en esquina NW (-7..-5, -7..-5)
-      grid.fillBox(-7, 3, -7, -5, 4, -5, C.OBS);
-      grid.fillBox(-7, 5, -7, -5, 5, -5, C.ROCK);
-      grid.set(-6, 5, -6, C.LAVA);
-      grid.set(-7, 6, -6, C.OBS);
-      grid.set(-5, 6, -7, C.OBS);
-      grid.set(-6, 6, -5, C.EMBER);
+    // Chimenea volcánica en esquina NW (-7..-5, -7..-5)
+    grid.fillBox(-7, 3, -7, -5, 4, -5, C.OBS);
+    grid.fillBox(-7, 5, -7, -5, 5, -5, C.ROCK);
+    grid.set(-6, 5, -6, C.LAVA);
+    grid.set(-7, 6, -6, C.OBS);
+    grid.set(-5, 6, -7, C.OBS);
+    grid.set(-6, 6, -5, C.EMBER);
 
-      // Chimenea volcánica en esquina SE (4..6, 4..6)
-      grid.fillBox(4, 3, 4, 6, 4, 6, C.OBS);
-      grid.fillBox(4, 5, 4, 6, 5, 6, C.ROCK);
-      grid.set(5, 5, 5, C.LAVA);
-      grid.set(6, 6, 5, C.OBS);
-      grid.set(4, 6, 6, C.OBS);
-      grid.set(5, 6, 4, C.EMBER);
+    // Chimenea volcánica en esquina SE (4..6, 4..6)
+    grid.fillBox(4, 3, 4, 6, 4, 6, C.OBS);
+    grid.fillBox(4, 5, 4, 6, 5, 6, C.ROCK);
+    grid.set(5, 5, 5, C.LAVA);
+    grid.set(6, 6, 5, C.OBS);
+    grid.set(4, 6, 6, C.OBS);
+    grid.set(5, 6, 4, C.EMBER);
 
-      // Púas volcánicas dentadas y rocas calientes a ambos costados
-      for (const z of [-2, 2, 6]) {
-        grid.fillBox(-6, 3, z, -5, 4, z, C.OBS);
-        grid.set(-5, 5, z, C.OBS);
-        grid.set(-5, 6, z, C.EMBER);
-      }
-      for (const z of [-6, -2, 1]) {
-        grid.fillBox(4, 3, z, 5, 4, z, C.OBS);
-        grid.set(4, 5, z, C.OBS);
-        grid.set(4, 6, z, C.EMBER);
-      }
-      // Mini pozos de lava a los lados del cordón
-      grid.fillBox(-7, 2, 0, -6, 2, 1, C.LAVA);
-      grid.fillBox(5, 2, -4, 6, 2, -3, C.LAVA);
-    },
-  });
+    // Púas volcánicas dentadas y rocas calientes a ambos costados
+    for (const z of [-2, 2, 6]) {
+      grid.fillBox(-6, 3, z, -5, 4, z, C.OBS);
+      grid.set(-5, 5, z, C.OBS);
+      grid.set(-5, 6, z, C.EMBER);
+    }
+    for (const z of [-6, -2, 1]) {
+      grid.fillBox(4, 3, z, 5, 4, z, C.OBS);
+      grid.set(4, 5, z, C.OBS);
+      grid.set(4, 6, z, C.EMBER);
+    }
+    // Mini pozos de lava a los lados del cordón
+    grid.fillBox(-7, 2, 0, -6, 2, 1, C.LAVA);
+    grid.fillBox(5, 2, -4, 6, 2, -3, C.LAVA);
+  }, { colors: RUBBLE, density: 0.7 });
 
-  root.add(g.buildMesh('TileDpsMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileDpsMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // Grietas de lava emisivas que pulsan en el camino
   const lavaGroup = new THREE.Group();
@@ -432,44 +372,36 @@ export function buildTileSlow() {
   const iceGlow = makeGlowMaterial('Mat_TileIce', 0x8ae8ff, 0x22a8f0, 1.6);
   const snowGlow = makeGlowMaterial('Mat_TileSnowFlake', 0xe8f7ff, 0x80d4ff, 1.1);
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: true, E: false, W: false },
-    roadMain: C.ICE_L,
-    roadAlt: C.ICE_D,
-    curb: C.SNOW,
-    grassMain: C.SNOW,
-    grassAlt: C.ICE_L,
-    accentProps: (grid) => {
-      // Vetas de hielo cristalino profundo cruzando el camino
-      for (const [rx, rz] of [[-2, -6], [-1, -5], [0, -4], [1, -2], [0, 0], [-1, 1], [-2, 3], [0, 5], [1, 6]]) {
-        grid.set(rx, 2, rz, C.ICE_D);
-      }
-      // Montículos de nieve acumulada sobre los cordones
-      for (const z of [-7, -4, 0, 4, 6]) {
-        grid.set(-4, 3, z, C.SNOW);
-        grid.set(3, 3, z, C.SNOW);
-      }
-      // Gran grupo de estalagmitas glaciares NW
-      grid.fillBox(-7, 3, -6, -5, 5, -4, C.ICE_D);
-      grid.fillBox(-6, 6, -6, -5, 7, -5, C.ICE_L);
-      grid.set(-6, 8, -5, C.SNOW);
-      grid.fillBox(-7, 3, -3, -6, 4, -3, C.SNOW);
+  const g = buildRoadTile({ N: true, S: true }, 'slow', (grid) => {
+    // Vetas de hielo cristalino profundo cruzando el camino
+    for (const [rx, rz] of [[-2, -6], [-1, -5], [0, -4], [1, -2], [0, 0], [-1, 1], [-2, 3], [0, 5], [1, 6]]) {
+      grid.set(rx, 2, rz, C.ICE_D);
+    }
+    // Montículos de nieve acumulada sobre los cordones
+    for (const z of [-7, -4, 0, 4, 6]) {
+      grid.set(-4, 3, z, C.SNOW);
+      grid.set(3, 3, z, C.SNOW);
+    }
+    // Gran grupo de estalagmitas glaciares NW
+    grid.fillBox(-7, 3, -6, -5, 5, -4, C.ICE_D);
+    grid.fillBox(-6, 6, -6, -5, 7, -5, C.ICE_L);
+    grid.set(-6, 8, -5, C.SNOW);
+    grid.fillBox(-7, 3, -3, -6, 4, -3, C.SNOW);
 
-      // Pináculo de hielo inclinado SE
-      grid.fillBox(4, 3, 2, 6, 5, 5, C.ICE_L);
-      grid.fillBox(5, 6, 3, 6, 8, 4, C.ICE_D);
-      grid.set(5, 9, 4, C.SNOW);
-      grid.set(4, 6, 4, C.ICE_L);
+    // Pináculo de hielo inclinado SE
+    grid.fillBox(4, 3, 2, 6, 5, 5, C.ICE_L);
+    grid.fillBox(5, 6, 3, 6, 8, 4, C.ICE_D);
+    grid.set(5, 9, 4, C.SNOW);
+    grid.set(4, 6, 4, C.ICE_L);
 
-      // Cristales medianos NE y SW
-      grid.fillBox(4, 3, -6, 5, 5, -5, C.ICE_D);
-      grid.set(5, 6, -5, C.ICE_L);
-      grid.fillBox(-7, 3, 3, -5, 5, 5, C.ICE_L);
-      grid.set(-6, 6, 4, C.SNOW);
-    },
-  });
+    // Cristales medianos NE y SW
+    grid.fillBox(4, 3, -6, 5, 5, -5, C.ICE_D);
+    grid.set(5, 6, -5, C.ICE_L);
+    grid.fillBox(-7, 3, 3, -5, 5, 5, C.ICE_L);
+    grid.set(-6, 6, 4, C.SNOW);
+  }, { colors: FROST, density: 0.6 });
 
-  root.add(g.buildMesh('TileSlowMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileSlowMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // Dos cristales de escarcha tallados flotando y rotando a ambos lados
   const makeDiamondCrystal = (name, x, y, z) => {
@@ -526,51 +458,43 @@ export function buildTileStun() {
   const root = new THREE.Group();
   root.name = 'TilePath_Stun';
   const { material, colorCount } = getTileMat();
-  const stunGlow = makeGlowMaterial('Mat_TileStun', 0xffe84d, 0xf2b000, 2.4);
-  const boltCoreGlow = makeGlowMaterial('Mat_TileBoltCore', 0xffffff, 0xffe45e, 2.8);
+  const stunGlow = makeGlowMaterial('Mat_TileStun', 0xf2f6ff, 0xc2d2ff, 1.9);
+  const boltCoreGlow = makeGlowMaterial('Mat_TileBoltCore', 0xffffff, 0xe8f0ff, 2.6);
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: true, E: false, W: false },
-    roadMain: C.CURB,
-    roadAlt: C.OBS,
-    curb: C.COPPER,
-    grassMain: C.ROCK,
-    grassAlt: C.GRASS_D,
-    accentProps: (grid) => {
-      // Placas conductoras y runa de rayo incrustada en el centro del camino
-      for (const [rx, rz] of [[-1, -5], [0, -4], [-1, -3], [0, -1], [-1, 0], [0, 1], [-1, 3], [0, 4], [1, 5]]) {
-        grid.set(rx, 2, rz, C.STUN);
+  const g = buildRoadTile({ N: true, S: true }, 'stun', (grid) => {
+    // Placas conductoras y runa de rayo incrustada en el centro del camino
+    for (const [rx, rz] of [[-1, -5], [0, -4], [-1, -3], [0, -1], [-1, 0], [0, 1], [-1, 3], [0, 4], [1, 5]]) {
+      grid.set(rx, 2, rz, C.STUN);
+    }
+    grid.fillBox(-2, 2, -1, 1, 2, 0, C.OBS);
+    grid.set(-1, 2, -1, C.STUN);
+    grid.set(0, 2, 0, C.STUN);
+
+    // 4 torres pararrayos / bobinas Tesla detalladas con base, anillos y corona
+    for (const sx of [-6, 4]) {
+      for (const sz of [-6, 4]) {
+        // Pedestal 2x2 de piedra/cobre
+        grid.fillBox(sx, 3, sz, sx + 1, 3, sz + 1, C.OBS);
+        // Mástil central
+        const cx = sx === -6 ? -5 : 4;
+        const cz = sz === -6 ? -5 : 4;
+        grid.fillBox(cx, 4, cz, cx, 7, cz, C.COPPER);
+        // Anillo aislador a media altura
+        grid.set(cx + (sx === -6 ? -1 : 1), 5, cz, C.STUN);
+        grid.set(cx, 5, cz + (sz === -6 ? -1 : 1), C.STUN);
+        // Esfera/punta pararrayos arriba
+        grid.set(cx, 8, cz, C.STUN);
       }
-      grid.fillBox(-2, 2, -1, 1, 2, 0, C.COPPER);
-      grid.set(-1, 2, -1, C.STUN);
-      grid.set(0, 2, 0, C.STUN);
+    }
 
-      // 4 torres pararrayos / bobinas Tesla detalladas con base, anillos y corona
-      for (const sx of [-6, 4]) {
-        for (const sz of [-6, 4]) {
-          // Pedestal 2x2 de piedra/cobre
-          grid.fillBox(sx, 3, sz, sx + 1, 3, sz + 1, C.OBS);
-          // Mástil central
-          const cx = sx === -6 ? -5 : 4;
-          const cz = sz === -6 ? -5 : 4;
-          grid.fillBox(cx, 4, cz, cx, 7, cz, C.COPPER);
-          // Anillo aislador a media altura
-          grid.set(cx + (sx === -6 ? -1 : 1), 5, cz, C.GOLD);
-          grid.set(cx, 5, cz + (sz === -6 ? -1 : 1), C.GOLD);
-          // Esfera/punta pararrayos dorada arriba
-          grid.set(cx, 8, cz, C.STUN);
-        }
-      }
+    // Cables de cobre conectando las bobinas hacia el cordón del camino
+    for (const sz of [-5, 4]) {
+      grid.set(-4, 3, sz, C.STUN);
+      grid.set(3, 3, sz, C.STUN);
+    }
+  }, { colors: RUBBLE, density: 0.6 });
 
-      // Cables de cobre conectando las bobinas hacia el cordón del camino
-      for (const sz of [-5, 4]) {
-        grid.set(-4, 3, sz, C.GOLD);
-        grid.set(3, 3, sz, C.GOLD);
-      }
-    },
-  });
-
-  root.add(g.buildMesh('TileStunMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileStunMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // 3 RAYOS VERTICALES CAYENDO DESDE EL CIELO DIRECTO SOBRE EL CAMINO!
   const bolt1 = buildLightningBoltGroup('SkyBolt_1', 15, boltCoreGlow);
@@ -634,47 +558,39 @@ export function buildTileAntiHeal() {
   const root = new THREE.Group();
   root.name = 'TilePath_AntiHeal';
   const { material, colorCount } = getTileMat();
-  const toxicGlow = makeGlowMaterial('Mat_TileAntiHeal', 0x45ff82, 0x00c848, 2.0);
-  const curseGlow = makeGlowMaterial('Mat_TileCurse', 0xd84dff, 0x7b18c4, 1.7);
+  const toxicGlow = makeGlowMaterial('Mat_TileAntiHeal', 0x9ae05c, 0x62b02c, 1.8);
+  const curseGlow = makeGlowMaterial('Mat_TileCurse', 0x5f9e38, 0x3a7a1c, 1.3);
 
-  const g = buildModularTileGrid({
-    connections: { N: true, S: false, E: false, W: true },
-    roadMain: C.OBS,
-    roadAlt: C.PURPLE,
-    curb: C.PURPLE,
-    grassMain: C.GRASS_D,
-    grassAlt: C.ROCK,
-    accentProps: (grid) => {
-      // Grietas tóxicas en la curva del camino
-      for (const [rx, rz] of [[-5, -1], [-3, 0], [-1, 1], [0, -1], [0, -4], [-1, -6]]) {
-        grid.set(rx, 2, rz, C.TOXIC);
-      }
+  const g = buildRoadTile({ N: true, W: true }, 'antiHeal', (grid) => {
+    // Grietas tóxicas en la curva del camino
+    for (const [rx, rz] of [[-5, -1], [-3, 0], [-1, 1], [0, -1], [0, -4], [-1, -6]]) {
+      grid.set(rx, 2, rz, C.TOXIC);
+    }
 
-      // Espinas retorcidas púrpuras en la esquina exterior SE (3..6, 3..6)
-      grid.fillBox(4, 3, -6, 5, 6, -5, C.PURPLE);
-      grid.set(4, 7, -5, C.TOXIC);
-      grid.set(3, 5, -5, C.MAGENTA);
+    // Espinas retorcidas en la esquina exterior SE (3..6, 3..6)
+    grid.fillBox(4, 3, -6, 5, 6, -5, C.TOXIC_D);
+    grid.set(4, 7, -5, C.TOXIC);
+    grid.set(3, 5, -5, C.TOXIC);
 
-      // Tótem necrótico con cráneo voxel grande en la esquina SE (4..6, 3..5)
-      grid.fillBox(4, 3, 3, 6, 4, 5, C.OBS);
-      grid.fillBox(4, 5, 3, 6, 7, 5, C.MARBLE);
-      grid.set(4, 6, 4, C.OBS); // Cuenca ocular mirando al camino
-      grid.set(4, 5, 3, C.OBS);
-      grid.set(5, 8, 4, C.PURPLE);
+    // Tótem necrótico con cráneo voxel grande en la esquina SE (4..6, 3..5)
+    grid.fillBox(4, 3, 3, 6, 4, 5, C.OBS);
+    grid.fillBox(4, 5, 3, 6, 7, 5, C.MARBLE);
+    grid.set(4, 6, 4, C.OBS); // Cuenca ocular mirando al camino
+    grid.set(4, 5, 3, C.OBS);
+    grid.set(5, 8, 4, C.TOXIC_D);
 
-      // Enredadera espinosa en esquina SW (-7..-5, 4..6)
-      grid.fillBox(-6, 3, 4, -5, 5, 5, C.PURPLE);
-      grid.set(-5, 6, 4, C.MAGENTA);
-      grid.set(-6, 4, 6, C.TOXIC);
+    // Enredadera espinosa en esquina SW (-7..-5, 4..6)
+    grid.fillBox(-6, 3, 4, -5, 5, 5, C.TOXIC_D);
+    grid.set(-5, 6, 4, C.TOXIC);
+    grid.set(-6, 4, 6, C.TOXIC);
 
-      // Caldero/pozo de piedra necrótico en esquina NW (-7..-5, -7..-5)
-      grid.fillBox(-7, 3, -7, -5, 4, -5, C.OBS);
-      grid.set(-6, 4, -6, C.TOXIC);
-      grid.set(-6, 5, -6, C.TOXIC);
-    },
-  });
+    // Caldero/pozo de piedra necrótico en esquina NW (-7..-5, -7..-5)
+    grid.fillBox(-7, 3, -7, -5, 4, -5, C.OBS);
+    grid.set(-6, 4, -6, C.TOXIC);
+    grid.set(-6, 5, -6, C.TOXIC);
+  }, { colors: WEEDS });
 
-  root.add(g.buildMesh('TileAntiHealMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileAntiHealMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // Charco de miasma necrótico en el cruce de la curva
   const miasma = new THREE.Group();
@@ -735,38 +651,29 @@ export function buildTileHybridSlowDps() {
   const lavaGlow = makeGlowMaterial('Mat_HybridLava', 0xff5a1f, 0xe82400, 2.1);
   const steamGlow = makeGlowMaterial('Mat_HybridSteam', 0xe6f0fa, 0x9cb4cc, 0.7);
 
-  const g = new VoxelGrid();
-  g.fillBox(-8, 0, -8, 7, 0, 7, C.ROCK);
-  g.fillBox(-8, 1, -8, 7, 1, 7, C.DIRT);
-  for (let x = -8; x <= 7; x++) {
-    for (let z = -8; z <= 7; z++) {
-      const isIceSide = x < 0;
-      const inRoad = x >= -3 && x <= 2;
-      if (inRoad) {
-        g.set(x, 2, z, isIceSide ? ((z & 1) ? C.ICE_L : C.ICE_D) : ((z & 1) ? C.OBS : C.LAVA));
-      } else if (x === -4 || x === 3) {
-        g.set(x, 2, z, isIceSide ? C.SNOW : C.ROCK);
-        if ((z & 1) === 0) g.set(x, 3, z, isIceSide ? C.ICE_L : C.EMBER);
-      } else {
-        g.set(x, 2, z, isIceSide ? (((x + z) & 1) ? C.SNOW : C.ICE_L) : (((x + z) & 1) ? C.OBS : C.ROCK));
-      }
-    }
-  }
-  // Lado Oeste (Hielo): grandes estalagmitas y nieve
-  g.fillBox(-7, 3, -5, -5, 6, -3, C.ICE_D);
-  g.fillBox(-6, 7, -5, -5, 8, -4, C.ICE_L);
-  g.set(-6, 9, -4, C.SNOW);
-  g.fillBox(-7, 3, 2, -5, 5, 4, C.ICE_L);
-  g.set(-6, 6, 3, C.SNOW);
+  const g = buildTerrain({
+    road: roadShape({ N: true, S: true }),
+    // El límite entre hielo y magma va en zigzag
+    theme: (x, z) => (x < Math.round(Math.sin(z * 0.7) * 1.4) ? THEMES.slow : THEMES.dps),
+    soil: SOIL,
+    props: (grid) => {
+      // Lado Oeste (Hielo): grandes estalagmitas y nieve
+      grid.fillBox(-7, 3, -5, -5, 6, -3, C.ICE_D);
+      grid.fillBox(-6, 7, -5, -5, 8, -4, C.ICE_L);
+      grid.set(-6, 9, -4, C.SNOW);
+      grid.fillBox(-7, 3, 2, -5, 5, 4, C.ICE_L);
+      grid.set(-6, 6, 3, C.SNOW);
 
-  // Lado Este (Magma): chimenea volcánica y púas ardientes
-  g.fillBox(4, 3, 2, 6, 6, 4, C.OBS);
-  g.set(5, 6, 3, C.LAVA);
-  g.set(6, 7, 4, C.EMBER);
-  g.fillBox(4, 3, -5, 6, 5, -3, C.OBS);
-  g.set(5, 6, -4, C.EMBER);
+      // Lado Este (Magma): chimenea volcánica y púas ardientes
+      grid.fillBox(4, 3, 2, 6, 6, 4, C.OBS);
+      grid.set(5, 6, 3, C.LAVA);
+      grid.set(6, 7, 4, C.EMBER);
+      grid.fillBox(4, 3, -5, 6, 5, -3, C.OBS);
+      grid.set(5, 6, -4, C.EMBER);
+    },
+  });
 
-  root.add(g.buildMesh('TileHybridMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('TileHybridMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // Cristal de hielo giratorio en el lado izquierdo
   const iceShard = new THREE.Group();
@@ -827,19 +734,23 @@ export function buildTileCore() {
   const { material, colorCount } = getTileMat();
   const coreGlow = makeGlowMaterial('Mat_CoreCrystal', 0x55e4ff, 0x00a2ff, 2.2);
 
-  const g = new VoxelGrid();
-  g.fillBox(-8, 0, -8, 7, 1, 7, C.ROCK);
-  g.fillBox(-8, 2, -8, 7, 2, 7, C.MARBLE);
-  g.fillBox(-6, 3, -6, 5, 3, 5, C.CURB);
-  g.fillBox(-4, 4, -4, 3, 4, 3, C.GOLD);
-  // 4 obeliscos protectores del Core
-  for (const sx of [-6, 5]) {
-    for (const sz of [-6, 5]) {
-      g.fillBox(sx, 3, sz, sx, 9, sz, C.MARBLE);
-      g.set(sx, 10, sz, C.GOLD);
-    }
-  }
-  root.add(g.buildMesh('CoreBaseMesh', material, TV, [0, 0, 0], colorCount));
+  const g = buildTerrain({
+    road: () => true,
+    theme: { main: C.MARBLE, alt: C.ROAD_L, joint: C.CURB_L },
+    soil: [C.ROCK, C.CURB, C.ROCK],
+    props: (grid) => {
+      grid.fillBox(-6, 3, -6, 5, 3, 5, C.CURB);
+      grid.fillBox(-4, 4, -4, 3, 4, 3, C.GOLD);
+      // 4 obeliscos protectores del Core
+      for (const sx of [-6, 5]) {
+        for (const sz of [-6, 5]) {
+          grid.fillBox(sx, 3, sz, sx, 9, sz, C.MARBLE);
+          grid.set(sx, 10, sz, C.GOLD);
+        }
+      }
+    },
+  });
+  root.add(g.buildMesh('CoreBaseMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // Gran Cristal del Núcleo levitando en el centro!
   const crystal = new THREE.Group();
@@ -874,84 +785,57 @@ export function buildTilePortal() {
   const runeGlow = makeGlowMaterial('Mat_PortalRunes', 0xff5ce6, 0xc818ff, 2.5);
   const surgeGlow = makeGlowMaterial('Mat_PortalSurge', 0x70f0ff, 0x9e3bff, 2.4);
 
-  const g = new VoxelGrid();
-  // Estratos inferiores idénticos a los demás tiles (encajan exacto en Y=0..0.375)
-  g.fillBox(-8, 0, -8, 7, 0, 7, C.ROCK);
-  g.fillBox(-8, 1, -8, 7, 1, 7, C.DIRT);
+  const road = roadShape({ S: true });
+  const g = buildTerrain({
+    road: (x, z) => z >= 0 && road(x, z),
+    // El pasto se pudre cerca del arco, y las primeras losas ya están corrompidas
+    theme: (x, z) => {
+      const d = Math.hypot(x + 0.5, z + 4) + (hash(x >> 1, 9, z >> 1) - 0.5) * 4;
+      if (z >= 0 && z < 4 && Math.abs(x) < 9) return { ...THEMES.arcane, curb: C.OBS };
+      return d < 13 ? { ...THEMES.basic, ground: [C.OBS, C.ROCK, C.OBS] } : THEMES.basic;
+    },
+    soil: SOIL,
+    plants: { colors: MEADOW, density: 0.7, allowed: (x, z) => Math.hypot(x, z + 4) > 13 },
+    props: (grid) => {
+      // Plataforma escalonada de obsidiana bajo el portal (z = -5..0)
+      grid.fillBox(-7, 3, -5, 6, 3, -1, C.ROCK);
+      grid.fillBox(-6, 4, -4, 5, 4, -1, C.OBS);
+      // Escalón rúnico de salida al camino
+      grid.fillBox(-3, 3, 0, 2, 3, 0, C.OBS);
+      grid.set(-1, 3, 0, C.PURPLE);
+      grid.set(0, 3, 0, C.PURPLE);
 
-  // Piso alrededor: pasto con transición orgánica hacia roca corrupta cerca del arco!
-  for (let x = -8; x <= 7; x++) {
-    for (let z = -8; z <= 7; z++) {
-      const distPortal = Math.hypot(x + 0.5, z + 2.0);
-      const checker = ((x + z) & 1) === 0;
-      if (distPortal < 4.5) {
-        g.set(x, 2, z, checker ? C.OBS : C.ROCK);
-      } else if (distPortal < 6.4) {
-        g.set(x, 2, z, checker ? C.ROCK : C.GRASS_D);
-      } else {
-        g.set(x, 2, z, checker ? C.GRASS : C.GRASS_L);
-      }
-    }
-  }
+      // Gran Arco Monumental de Obsidiana con contrafuertes y cuernos coronados
+      // Pilar izquierdo (-6..-4) y derecho (3..5)
+      grid.fillBox(-6, 4, -4, -4, 14, -1, C.OBS);
+      grid.fillBox(3, 4, -4, 5, 14, -1, C.OBS);
+      // Contrafuertes exteriores
+      grid.fillBox(-7, 4, -3, -7, 9, -2, C.ROCK);
+      grid.fillBox(6, 4, -3, 6, 9, -2, C.ROCK);
+      grid.set(-7, 10, -2, C.PURPLE);
+      grid.set(6, 10, -2, C.PURPLE);
 
-  // Camino de conexión exacto saliendo hacia el Sur (+Z): x = -3..2, cordón en x = -4 y x = 3!
-  for (let z = 0; z <= 7; z++) {
-    for (let x = -3; x <= 2; x++) {
-      const nearPortal = z <= 1;
-      const pattern = ((x * 3 + z * 5) & 3) === 0;
-      g.set(x, 2, z, nearPortal ? (pattern ? C.PURPLE : C.CURB) : (pattern ? C.ROAD_M : C.ROAD_L));
-    }
-    // Cordones de piedra conectando con el siguiente tile
-    g.set(-4, 2, z, C.CURB);
-    g.set(3, 2, z, C.CURB);
-    if ((z & 1) === 0 && z >= 2) {
-      g.set(-4, 3, z, C.CURB);
-      g.set(3, 3, z, C.CURB);
-    }
-  }
+      // Dintel y arco superior escalonado
+      grid.fillBox(-6, 14, -4, 5, 16, -1, C.OBS);
+      grid.fillBox(-5, 16, -4, 4, 17, -1, C.ROCK);
+      grid.fillBox(-3, 17, -3, 2, 18, -2, C.PURPLE);
+      // Cuernos/pináculos laterales arriba del portal
+      grid.fillBox(-7, 15, -3, -6, 18, -2, C.OBS);
+      grid.set(-7, 19, -2, C.MAGENTA);
+      grid.fillBox(5, 15, -3, 6, 18, -2, C.OBS);
+      grid.set(6, 19, -2, C.MAGENTA);
+      // Clave central dorada/magenta
+      grid.fillBox(-1, 15, -1, 0, 17, -1, C.MAGENTA);
 
-  // Plataforma escalonada de obsidiana bajo el portal (z = -5..0)
-  g.fillBox(-7, 3, -5, 6, 3, -1, C.ROCK);
-  g.fillBox(-6, 4, -4, 5, 4, -1, C.OBS);
-  // Escalón rúnico de salida al camino
-  g.fillBox(-3, 3, 0, 2, 3, 0, C.OBS);
-  g.set(-1, 3, 0, C.PURPLE);
-  g.set(0, 3, 0, C.PURPLE);
+      // Dos monolitos rúnicos pequeños flanqueando la salida del camino!
+      grid.fillBox(-7, 3, 3, -6, 7, 4, C.OBS);
+      grid.set(-6, 8, 3, C.PURPLE);
+      grid.fillBox(5, 3, 3, 6, 7, 4, C.OBS);
+      grid.set(5, 8, 3, C.PURPLE);
+    },
+  });
 
-  // Gran Arco Monumental de Obsidiana con contrafuertes y cuernos coronados
-  // Pilar izquierdo (-6..-4) y derecho (3..5)
-  g.fillBox(-6, 4, -4, -4, 14, -1, C.OBS);
-  g.fillBox(3, 4, -4, 5, 14, -1, C.OBS);
-  // Contrafuertes exteriores
-  g.fillBox(-7, 4, -3, -7, 9, -2, C.ROCK);
-  g.fillBox(6, 4, -3, 6, 9, -2, C.ROCK);
-  g.set(-7, 10, -2, C.PURPLE);
-  g.set(6, 10, -2, C.PURPLE);
-
-  // Dintel y arco superior escalonado
-  g.fillBox(-6, 14, -4, 5, 16, -1, C.OBS);
-  g.fillBox(-5, 16, -4, 4, 17, -1, C.ROCK);
-  g.fillBox(-3, 17, -3, 2, 18, -2, C.PURPLE);
-  // Cuernos/pináculos laterales arriba del portal
-  g.fillBox(-7, 15, -3, -6, 18, -2, C.OBS);
-  g.set(-7, 19, -2, C.MAGENTA);
-  g.fillBox(5, 15, -3, 6, 18, -2, C.OBS);
-  g.set(6, 19, -2, C.MAGENTA);
-  // Clave central dorada/magenta
-  g.fillBox(-1, 15, -1, 0, 17, -1, C.MAGENTA);
-
-  // Dos monolitos rúnicos pequeños flanqueando la salida del camino!
-  g.fillBox(-7, 3, 3, -6, 7, 4, C.OBS);
-  g.set(-6, 8, 3, C.PURPLE);
-  g.fillBox(5, 3, 3, 6, 7, 4, C.OBS);
-  g.set(5, 8, 3, C.PURPLE);
-  // Matitas de pasto en las esquinas exteriores
-  g.set(-7, 3, 6, C.GRASS_L);
-  g.set(6, 3, 6, C.GRASS_L);
-  g.set(-7, 3, -7, C.GRASS_D);
-  g.set(6, 3, -7, C.GRASS_D);
-
-  root.add(g.buildMesh('PortalArchMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('PortalArchMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // RUNAS ESCRITAS EMISIVAS EN LOS COSTADOS Y FRENTE DE LOS PILARES + MONOLITOS!
   const runesGroup = new THREE.Group();
@@ -1090,16 +974,9 @@ export function buildTilePortal() {
 // sin pasto cortando los costados, para que cualquier TileLayout conecte sin grietas!
 // ============================================================================
 
-function makeFullCellBase(topFn) {
-  const g = new VoxelGrid();
-  g.fillBox(-8, 0, -8, 7, 0, 7, C.ROCK);
-  g.fillBox(-8, 1, -8, 7, 1, 7, C.DIRT);
-  for (let x = -8; x <= 7; x++) {
-    for (let z = -8; z <= 7; z++) {
-      g.set(x, 2, z, topFn(x, z));
-    }
-  }
-  return g;
+/** Celda de Unity: camino (o pasto) de borde a borde. */
+function buildFullCell(theme, { paint, props } = {}) {
+  return buildTerrain({ road: () => true, theme: THEMES[theme], soil: SOIL, paint, props });
 }
 
 // 13. CELL GRASS FULL (Pasto Voxel limpio 1x1 sin puntitos repetitivos en las esquinas)
@@ -1108,18 +985,14 @@ export function buildCellGrassFull() {
   root.name = 'CellGrass_Full';
   const { material, colorCount } = getTileMat();
 
-  const g = makeFullCellBase((x, z) => {
-    const h = ((x * 7 + z * 13) & 7);
-    if (h === 0) return C.GRASS_D;
-    if (h === 3 || h === 6) return C.GRASS_L;
-    return C.GRASS;
+  // Solo briznas, sin flores ni piedras: esta celda se repite mucho y formarían un patrón
+  const g = buildTerrain({
+    theme: THEMES.basic,
+    soil: SOIL,
+    plants: { colors: { blade: C.BLADE, leaf: C.GRASS_L, dark: C.GRASS_D }, density: 0.3 },
   });
-  // Detalles muy sutiles al ras (3 briznas chiquitas sin pilares repetitivos)
-  g.set(-5, 3, -4, C.GRASS_L);
-  g.set(4, 3, 5, C.GRASS_D);
-  g.set(3, 3, -5, C.GRASS_L);
 
-  root.add(g.buildMesh('CellGrassFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellGrassFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -1130,17 +1003,9 @@ export function buildCellPathBasicFull() {
   root.name = 'CellPathBasic_Full';
   const { material, colorCount } = getTileMat();
 
-  const g = makeFullCellBase((x, z) => {
-    // Patrón de adoquines de piedra trabados (4x4 voxels por losa con junturas sutiles)
-    const row = Math.floor((z + 8) / 4);
-    const sx = (x + 8 + (row & 1) * 2) & 3;
-    const sz = (z + 8) & 3;
-    if (sx === 0 || sz === 0) return C.CURB;
-    const shade = ((x * 5 + z * 3) & 3) === 0;
-    return shade ? C.ROAD_M : C.ROAD_L;
-  });
+  const g = buildFullCell('basic');
 
-  root.add(g.buildMesh('CellPathBasicFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellPathBasicFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
@@ -1153,20 +1018,17 @@ export function buildCellPathDpsFull() {
   const lavaGlow = makeGlowMaterial('Mat_CellDpsLava', 0xff5a1f, 0xe82400, 2.2);
   const emberGlow = makeGlowMaterial('Mat_CellDpsEmber', 0xffc436, 0xff6200, 2.4);
 
-  const g = makeFullCellBase((x, z) => {
-    // Grietas de lava serpenteando de borde a borde entre losas de obsidiana
-    const crack1 = Math.abs(x + Math.round(Math.sin(z * 0.5) * 2)) <= 0;
-    const crack2 = Math.abs(z - Math.round(Math.cos(x * 0.5) * 2)) <= 0;
-    if (crack1 || crack2) return ((x + z) & 1) === 0 ? C.LAVA : C.EMBER;
-    return ((x * 3 + z * 5) & 3) === 0 ? C.ROCK : C.OBS;
+  const g = buildFullCell('dps', {
+    props: (grid) => {
+      // Pequeños cristales/púas volcánicas bajas en las 4 esquinas exteriores (sin tapar el paso)
+      for (const [sx, sz] of [[-7, -7], [6, -7], [-7, 6], [6, 6]]) {
+        grid.set(sx, 3, sz, C.OBS);
+        grid.set(sx, 4, sz, C.EMBER);
+      }
+    },
   });
-  // Pequeños cristales/púas volcánicas bajas en las 4 esquinas exteriores (sin tapar el paso)
-  for (const [sx, sz] of [[-7, -7], [6, -7], [-7, 6], [6, 6]]) {
-    g.set(sx, 3, sz, C.OBS);
-    g.set(sx, 4, sz, C.EMBER);
-  }
 
-  root.add(g.buildMesh('CellPathDpsFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellPathDpsFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   const lavaGroup = new THREE.Group();
   lavaGroup.name = 'LavaPulse';
@@ -1204,23 +1066,21 @@ export function buildCellPathSlowFull() {
   const iceGlow = makeGlowMaterial('Mat_CellSlowIce', 0x8ae8ff, 0x22a8f0, 1.6);
   const snowGlow = makeGlowMaterial('Mat_CellSlowSnow', 0xe8f7ff, 0x80d4ff, 1.1);
 
-  const g = makeFullCellBase((x, z) => {
-    const diag = ((x + z) & 3) === 0;
-    if (diag) return C.ICE_D;
-    if (((x * 3 - z * 7) & 7) === 0) return C.SNOW;
-    return C.ICE_L;
+  const g = buildFullCell('slow', {
+    props: (grid) => {
+      // Carámbanos bajos en las 4 esquinas (sin bloquear enemigos)
+      for (const [sx, sz] of [[-7, -7], [6, 6]]) {
+        grid.fillBox(sx, 3, sz, sx, 4, sz, C.ICE_D);
+        grid.set(sx, 5, sz, C.SNOW);
+      }
+      for (const [sx, sz] of [[6, -7], [-7, 6]]) {
+        grid.set(sx, 3, sz, C.ICE_L);
+        grid.set(sx, 4, sz, C.SNOW);
+      }
+    },
   });
-  // Carámbanos bajos en las 4 esquinas (sin bloquear enemigos)
-  for (const [sx, sz] of [[-7, -7], [6, 6]]) {
-    g.fillBox(sx, 3, sz, sx, 4, sz, C.ICE_D);
-    g.set(sx, 5, sz, C.SNOW);
-  }
-  for (const [sx, sz] of [[6, -7], [-7, 6]]) {
-    g.set(sx, 3, sz, C.ICE_L);
-    g.set(sx, 4, sz, C.SNOW);
-  }
 
-  root.add(g.buildMesh('CellPathSlowFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellPathSlowFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   const snow = new THREE.Group();
   snow.name = 'FrostFlakes';
@@ -1248,25 +1108,30 @@ export function buildCellPathStunFull() {
   const root = new THREE.Group();
   root.name = 'CellPathStun_Full';
   const { material, colorCount } = getTileMat();
-  const stunGlow = makeGlowMaterial('Mat_CellStun', 0xffe84d, 0xf2b000, 2.4);
-  const boltCoreGlow = makeGlowMaterial('Mat_CellBoltCore', 0xffffff, 0xffe45e, 2.8);
+  const stunGlow = makeGlowMaterial('Mat_CellStun', 0xf2f6ff, 0xc2d2ff, 1.9);
+  const boltCoreGlow = makeGlowMaterial('Mat_CellBoltCore', 0xffffff, 0xe8f0ff, 2.6);
 
-  const g = makeFullCellBase((x, z) => {
-    // Runa eléctrica de cobre y oro en el suelo de losas oscuras
-    const isCross = (Math.abs(x) <= 1 && Math.abs(z) <= 5) || (Math.abs(z) <= 1 && Math.abs(x) <= 5);
-    if (isCross && ((x + z) & 1) === 0) return C.STUN;
-    if (Math.abs(x) === 4 || Math.abs(z) === 4) return C.COPPER;
-    return ((x + z) & 1) === 0 ? C.CURB : C.OBS;
+  const g = buildFullCell('stun', {
+    // Cruz conductora con extremos en punta de flecha
+    paint: (x, z) => {
+      const a = Math.abs(x + 0.5);
+      const b = Math.abs(z + 0.5);
+      const [near, far] = a < b ? [a, b] : [b, a];
+      if (far > 11) return undefined;
+      return near < 1 || (far > 7 && near < 11 - far) ? C.STUN : near < 2 ? C.OBS : undefined;
+    },
+    props: (grid) => {
+      // 4 mini bobinas pararrayos en las 4 esquinas exteriores
+      for (const sx of [-7, 6]) {
+        for (const sz of [-7, 6]) {
+          grid.fillBox(sx, 3, sz, sx, 6, sz, C.COPPER);
+          grid.set(sx, 7, sz, C.STUN);
+        }
+      }
+    },
   });
-  // 4 mini bobinas pararrayos en las 4 esquinas exteriores
-  for (const sx of [-7, 6]) {
-    for (const sz of [-7, 6]) {
-      g.fillBox(sx, 3, sz, sx, 6, sz, C.COPPER);
-      g.set(sx, 7, sz, C.STUN);
-    }
-  }
 
-  root.add(g.buildMesh('CellPathStunFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellPathStunFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   // 2 RAYOS VERTICALES CAYENDO DEL CIELO DIRECTO EN EL CAMINO!
   const bolt1 = buildLightningBoltGroup('SkyBolt_1', 15, boltCoreGlow);
@@ -1302,22 +1167,25 @@ export function buildCellPathAntiHealFull() {
   const root = new THREE.Group();
   root.name = 'CellPathAntiHeal_Full';
   const { material, colorCount } = getTileMat();
-  const toxicGlow = makeGlowMaterial('Mat_CellToxic', 0x45ff82, 0x00c848, 2.0);
-  const curseGlow = makeGlowMaterial('Mat_CellCurse', 0xd84dff, 0x7b18c4, 1.7);
+  const toxicGlow = makeGlowMaterial('Mat_CellToxic', 0x9ae05c, 0x62b02c, 1.8);
+  const curseGlow = makeGlowMaterial('Mat_CellCurse', 0x5f9e38, 0x3a7a1c, 1.3);
 
-  const g = makeFullCellBase((x, z) => {
-    const r = Math.hypot(x + 0.5, z + 0.5);
-    if (r < 2.8) return C.TOXIC;
-    if (r < 4.5 && ((x + z) & 1) === 0) return C.PURPLE;
-    return ((x * 5 + z * 3) & 3) === 0 ? C.PURPLE : C.OBS;
+  const g = buildFullCell('antiHeal', {
+    // Charco con borde irregular
+    paint: (x, z) => {
+      const d = Math.hypot(x + 0.5, z + 0.5) + (hash(x >> 1, 9, z >> 1) - 0.5) * 3;
+      return d < 5.5 ? C.TOXIC : d < 8 ? C.TOXIC_D : undefined;
+    },
+    props: (grid) => {
+      // Espinas bajas en esquinas opuestas
+      for (const [sx, sz] of [[-7, -7], [6, 6]]) {
+        grid.fillBox(sx, 3, sz, sx, 4, sz, C.TOXIC_D);
+        grid.set(sx, 5, sz, C.TOXIC);
+      }
+    },
   });
-  // Espinas púrpuras bajas en esquinas opuestas
-  for (const [sx, sz] of [[-7, -7], [6, 6]]) {
-    g.fillBox(sx, 3, sz, sx, 4, sz, C.PURPLE);
-    g.set(sx, 5, sz, C.TOXIC);
-  }
 
-  root.add(g.buildMesh('CellPathAntiHealFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellPathAntiHealFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   const pool = new THREE.Mesh(new THREE.BoxGeometry(4.2 * TV, 0.28 * TV, 4.2 * TV), toxicGlow);
   pool.name = 'ToxicPulse';
@@ -1350,17 +1218,22 @@ export function buildCellPathHybridFull() {
   const { material, colorCount } = getTileMat();
   const expGlow = makeGlowMaterial('Mat_CellExposure', 0xff5ce6, 0xc818ff, 2.1);
 
-  const g = makeFullCellBase((x, z) => {
-    const ring = Math.abs(Math.hypot(x + 0.5, z + 0.5) - 4.2) < 0.9;
-    if (ring) return C.MAGENTA;
-    return ((x + z) & 1) === 0 ? C.PURPLE : C.OBS;
+  const g = buildFullCell('arcane', {
+    // Círculo rúnico con ocho marcas
+    paint: (x, z) => {
+      const d = Math.hypot(x + 0.5, z + 0.5);
+      const spoke = Math.cos(Math.atan2(z + 0.5, x + 0.5) * 8) > 0.8;
+      return Math.abs(d - 8.6) < 0.8 || (spoke && d > 8 && d < 11.5) ? C.MAGENTA : undefined;
+    },
+    props: (grid) => {
+      for (const [sx, sz] of [[-7, -7], [6, -7], [-7, 6], [6, 6]]) {
+        grid.set(sx, 3, sz, C.PURPLE);
+        grid.set(sx, 4, sz, C.MAGENTA);
+      }
+    },
   });
-  for (const [sx, sz] of [[-7, -7], [6, -7], [-7, 6], [6, 6]]) {
-    g.set(sx, 3, sz, C.PURPLE);
-    g.set(sx, 4, sz, C.MAGENTA);
-  }
 
-  root.add(g.buildMesh('CellPathHybridFullMesh', material, TV, [0, 0, 0], colorCount));
+  root.add(g.buildMesh('CellPathHybridFullMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
 
   const sigil = new THREE.Mesh(new THREE.BoxGeometry(3.8 * TV, 0.26 * TV, 3.8 * TV), expGlow);
   sigil.name = 'ExposureSigil';

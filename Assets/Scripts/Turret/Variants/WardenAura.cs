@@ -61,6 +61,8 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
     private TurretStats stats;
     private TurretDataHolder holder;
     private AuraVisual visual;
+    private TurretImpactVfx impactFx;
+    private float pulsedRadius = -1f;
     private float nextRefresh;
     private float radiusMultiplier = 1f;
 
@@ -83,6 +85,7 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
         stats = GetComponent<TurretStats>();
         holder = GetComponent<TurretDataHolder>();
         visual = GetComponent<AuraVisual>();
+        impactFx = GetComponent<TurretImpactVfx>();
         if (visual == null) visual = gameObject.AddComponent<AuraVisual>();
         visual.SetColor(new Color(0.4f, 0.95f, 1f, 0.55f));
     }
@@ -160,6 +163,10 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
             if (d.sqrMagnitude <= r2) scratch.Add(t);
         }
 
+        // Pulse only when the aura reaches someone new or changes size, not on every refresh.
+        bool pulse = !Mathf.Approximately(pulsedRadius, r) || !scratch.IsSubsetOf(protectedTurrets);
+        pulsedRadius = r;
+
         toRemove.Clear();
         foreach (var t in protectedTurrets) if (t == null || !scratch.Contains(t)) toRemove.Add(t);
         foreach (var t in toRemove)
@@ -180,6 +187,7 @@ public class WardenAura : MonoBehaviour, ITurretInfoProvider
             visual.SetRadius(r);
             visual.SetLinks(linkTargets);
         }
+        if (pulse && impactFx != null) impactFx.PlayArea(transform.position, r, TurretImpactVfx.AuraAuthoredRadius);
     }
 
     private void ClearAll()

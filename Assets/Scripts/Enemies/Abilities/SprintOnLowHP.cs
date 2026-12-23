@@ -46,6 +46,7 @@ public class Ability_SprintOnLowHP : MonoBehaviour, IEnemyAbility
             _cdTimer = cooldown;
 
             _ctx.Effects.AddSpeedMultiplier(this, multiplier, duration);
+            if (_ctx.Enemy != null) _ctx.Enemy.StatusVfx.Sprint(duration);
             if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
         }
     }

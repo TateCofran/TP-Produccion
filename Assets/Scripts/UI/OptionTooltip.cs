@@ -15,7 +15,7 @@ public class OptionTooltip : MonoBehaviour
     [SerializeField] private Vector2 offset = new Vector2(0f, 12f);
     [SerializeField] private Vector2 padding = new Vector2(12f, 8f);
     [SerializeField, Min(50f)] private float maxWidth = 260f;
-    [SerializeField] private Color background = new Color(0f, 0f, 0f, 0.85f);
+    [SerializeField] private Color background = new Color(0.043f, 0.043f, 0.078f, 0.96f);
     [SerializeField, Min(8f)] private float fontSize = 18f;
 
     private Canvas canvas;
@@ -74,7 +74,7 @@ public class OptionTooltip : MonoBehaviour
             panel = (RectTransform)panelGo.transform;
             panel.pivot = new Vector2(0.5f, 0f);
             var img = panelGo.GetComponent<Image>();
-            img.color = background;
+            UiKit.Round(img).color = background;
             img.raycastTarget = false;
         }
 
@@ -83,6 +83,8 @@ public class OptionTooltip : MonoBehaviour
             var textGo = new GameObject("Text", typeof(RectTransform));
             textGo.transform.SetParent(panel, false);
             label = textGo.AddComponent<TextMeshProUGUI>();
+            if (UiKit.Font != null) label.font = UiKit.Font;
+            label.color = UiKit.Ink;
             label.fontSize = fontSize;
             label.alignment = TextAlignmentOptions.Center;
             label.raycastTarget = false;
@@ -116,9 +118,23 @@ public class OptionTooltip : MonoBehaviour
         Vector3 topCenter = (corners[1] + corners[2]) * 0.5f;
         panel.position = topCenter;
         panel.anchoredPosition += offset;
+        KeepOnScreen(corners);
 
         transform.SetAsLastSibling();
         panel.gameObject.SetActive(true);
+    }
+
+    private void KeepOnScreen(Vector3[] anchorCorners)
+    {
+        if (canvas == null) return;
+        var area = (RectTransform)canvas.transform;
+        Vector2 size = panel.sizeDelta, half = area.rect.size * 0.5f;
+        Vector2 p = area.InverseTransformPoint(panel.position);
+        // No room above: below the element
+        if (p.y + size.y > half.y) p.y = area.InverseTransformPoint(anchorCorners[0]).y - offset.y - size.y;
+        p.x = Mathf.Clamp(p.x, -half.x + size.x * 0.5f + 8f, half.x - size.x * 0.5f - 8f);
+        p.y = Mathf.Clamp(p.y, -half.y + 8f, half.y - size.y - 8f);
+        panel.position = area.TransformPoint(p);
     }
 
     public void Hide()

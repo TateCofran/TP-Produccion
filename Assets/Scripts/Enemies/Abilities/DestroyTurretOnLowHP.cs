@@ -14,10 +14,6 @@ public class Ability_DestroyRandomTurretOnLowHP : MonoBehaviour, IEnemyAbility
     [SerializeField] private LayerMask turretLayers;
     [SerializeField, Min(10f)] private float searchRadius = 200f;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject destroyVfxPrefab;
-    [SerializeField] private float vfxLifetime = 2f;
-
     private AbilityContext _ctx;
     private bool _used;
 
@@ -110,13 +106,8 @@ public class Ability_DestroyRandomTurretOnLowHP : MonoBehaviour, IEnemyAbility
         int index = Random.Range(0, candidates.Count);
         Turret target = candidates[index];
 
-        Vector3 pos = target.transform.position;
-
         if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
-        if (destroyVfxPrefab != null)
-        {
-            VfxPool.Spawn(destroyVfxPrefab, pos, Quaternion.identity, vfxLifetime);
-        }
+        AbilityVfxSO.PlayTurret(AbilityVfx.TurretDestroyed, target.transform);
 
         Log.Info("Ability_DestroyRandomTurretOnLowHP", "Destroying turret: " + target.name);
 

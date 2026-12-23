@@ -28,7 +28,7 @@ public class RewardZoneSystem : MonoBehaviour
     [SerializeField, Min(1)] private int maxDistanceTiles = 6;
     [SerializeField, Min(1)] private int respawnEveryNWaves = 5;
     [SerializeField, Min(1)] private int maxActiveZones = 3;
-    [Tooltip("Height of the border above the fog tiles.")]
+    [Tooltip("Height of the claim effect above the fog.")]
     [SerializeField] private float heightAboveFog = 0.15f;
 
     [Header("Cursed Zones")]
@@ -170,7 +170,11 @@ public class RewardZoneSystem : MonoBehaviour
     {
         bool visible = currentZoom >= visibleZoomThreshold || GameModifiersManager.Stat(ModifierStat.RewardZoneAlwaysVisible) > 0f;
         foreach (var zone in activeZones)
-            if (zone != null && zone.IsVisible != visible) zone.SetVisible(visible);
+        {
+            if (zone == null || zone.IsVisible == visible) continue;
+            zone.SetVisible(visible);
+            fog.SetZoneVisible(zone, visible);
+        }
     }
 
     private int GetFarthestPlacedDistance()
@@ -218,14 +222,12 @@ public class RewardZoneSystem : MonoBehaviour
 
         var zone = GetZone();
         Vector3 center = fog.IndexToWorld(chosen);
-        var palette = EffectPaletteSO.Current;
-        zone.SetColors(palette.reward, palette.threat);
-        zone.Setup(chosen, center, fog.Footprint, fog.FogHeight + heightAboveFog, entry.type, entry.amount, GetIcon(entry.type), kind);
+        zone.Setup(chosen, center, fog.Footprint, fog.FogHeight + heightAboveFog, entry.type, entry.amount, kind);
+        fog.ShowZone(zone);
         if (kind == RewardZoneKind.Cursed) Log.Info(nameof(RewardZoneSystem), $"Cursed zone generated at {chosen}");
         zone.gameObject.SetActive(true);
         activeZones.Add(zone);
         RefreshVisibility();
-        zone.SetVisible(zone.IsVisible || currentZoom >= visibleZoomThreshold || GameModifiersManager.Stat(ModifierStat.RewardZoneAlwaysVisible) > 0f);
         return true;
     }
 
@@ -300,6 +302,7 @@ public class RewardZoneSystem : MonoBehaviour
         foreach (var zone in claimed)
         {
             activeZones.Remove(zone);
+            fog.ClaimZone(zone);
             PlayClaimFeedback(zone.transform.position, zone.Reward);
             if (zone.IsCursed) ClaimCursed(zone);
             else Grant(zone.Reward, zone.Amount);

@@ -16,7 +16,7 @@ MonoBehaviour:
   type: attack
   turretType: 9
   displayName: Purifier
-  icon: {fileID: 21300000, guid: 7e61ff98944b09a40b100da70fa8ebeb, type: 3}
+  icon: {fileID: 21300000, guid: 65a8543de34c7434dbb1b6fbae0a9c45, type: 3}
   damage: 8
   range: 7
   fireRate: 5

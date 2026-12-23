@@ -28,7 +28,10 @@ public class BossFeedback : MonoBehaviour
     [Header("Health Bar")]
     [SerializeField] private RectTransform healthBarRoot;
     [SerializeField] private Image healthBarFill;
+    [Tooltip("Used instead of the fill when the bar is made of cubes.")]
+    [SerializeField] private UiCubes healthBarCubes;
     [SerializeField] private TextMeshProUGUI healthBarName;
+    [SerializeField] private TextMeshProUGUI healthBarValue;
     [SerializeField] private Color healthBarColor = new Color(0.85f, 0.15f, 0.15f, 1f);
 
     [Header("Death")]
@@ -41,7 +44,7 @@ public class BossFeedback : MonoBehaviour
     public Enemy CurrentBoss => currentBoss;
     public bool BannerVisible => bannerText != null && bannerText.gameObject.activeSelf;
     public bool HealthBarVisible => healthBarRoot != null && healthBarRoot.gameObject.activeSelf;
-    public float HealthBarFill => healthBarFill != null ? healthBarFill.fillAmount : 0f;
+    public float HealthBarFill => healthBarCubes != null ? healthBarCubes.Value : healthBarFill != null ? healthBarFill.fillAmount : 0f;
 
     private void Awake()
     {
@@ -81,8 +84,11 @@ public class BossFeedback : MonoBehaviour
         Bind(enemy);
 
         string bossName = enemy.Data != null && !string.IsNullOrEmpty(enemy.Data.enemyName) ? enemy.Data.enemyName : enemy.name;
-        if (bannerRoutine != null) StopCoroutine(bannerRoutine);
-        bannerRoutine = StartCoroutine(BannerRoutine($"BOSS: {bossName}"));
+        if (GameHud.Instance == null) // the HUD has its own banner
+        {
+            if (bannerRoutine != null) StopCoroutine(bannerRoutine);
+            bannerRoutine = StartCoroutine(BannerRoutine($"BOSS: {bossName}"));
+        }
 
         if (panToBoss)
         {
@@ -117,7 +123,7 @@ public class BossFeedback : MonoBehaviour
         if (healthBarRoot != null) healthBarRoot.gameObject.SetActive(true);
         if (healthBarName != null)
             healthBarName.text = enemy.Data != null && !string.IsNullOrEmpty(enemy.Data.enemyName) ? enemy.Data.enemyName : enemy.name;
-        if (healthBarFill != null) healthBarFill.fillAmount = 1f;
+        if (enemy.Health != null) HandleBossDamaged(enemy.Health.GetCurrentHealth(), enemy.Health.GetMaxHealth());
     }
 
     private void Unbind()
@@ -130,6 +136,8 @@ public class BossFeedback : MonoBehaviour
     private void HandleBossDamaged(float current, float max)
     {
         if (healthBarFill != null) healthBarFill.fillAmount = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+        if (healthBarCubes != null) healthBarCubes.Set(max > 0f ? current / max : 0f);
+        if (healthBarValue != null) healthBarValue.text = $"{Mathf.CeilToInt(Mathf.Max(0f, current))} / {Mathf.CeilToInt(max)}";
     }
 
     private IEnumerator BannerRoutine(string text)

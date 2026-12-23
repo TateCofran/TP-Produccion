@@ -41,7 +41,6 @@ public class TileGhostPreview : MonoBehaviour
 
     private readonly Dictionary<(TileLayout, int, bool), GhostEntry> cache = new();
     private GhostEntry current;
-    private RewardZone highlightedZone;
     private Coroutine enterRoutine;
     private GhostLayoutInstantiator instantiator;
     private int ghostLayer;
@@ -119,7 +118,7 @@ public class TileGhostPreview : MonoBehaviour
         if (current != null && current.root != null) current.root.gameObject.SetActive(false);
         current = null;
 
-        SetHighlightedZone(null);
+        if (fog != null) fog.ClearHover();
         if (labelRoot != null) labelRoot.gameObject.SetActive(false);
     }
 
@@ -198,7 +197,7 @@ public class TileGhostPreview : MonoBehaviour
     private void UpdateExtras(TilePlacementInfo info, Vector3 center)
     {
         RewardZone zone = rewardZones != null ? rewardZones.FindZoneOverlapping(info.aabbMin, info.aabbMax) : null;
-        SetHighlightedZone(zone);
+        if (fog != null) fog.SetHover(info.aabbMin, info.aabbMax);
 
         int fogCount = 0;
         if (fog != null && fog.IsInitialized && GameModifiersManager.Stat(ModifierStat.FogRevealEssence) > 0f)
@@ -249,14 +248,6 @@ public class TileGhostPreview : MonoBehaviour
             float perTile = GameModifiersManager.Stat(ModifierStat.FogRevealEssence);
             fogLabel.text = $"+{Mathf.RoundToInt(fogCount * perTile)}";
         }
-    }
-
-    private void SetHighlightedZone(RewardZone zone)
-    {
-        if (highlightedZone == zone) return;
-        if (highlightedZone != null) highlightedZone.SetHighlighted(false);
-        highlightedZone = zone;
-        if (highlightedZone != null) highlightedZone.SetHighlighted(true);
     }
 
     private void BuildLabels()

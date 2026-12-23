@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { enableShadows, makeBipedClips, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
+import { addAbilityReleaseNode, enableShadows, makeBipedClips, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
+import { ZONE1_RELIEF } from './relief/zone1Relief.js';
 import { buildGoblinScout } from '../enemies/sampleGoblin.js';
 
 // Paleta enriquecida Zona 1 (Horda Goblin & Orcos)
@@ -38,7 +39,14 @@ const C = {
 };
 
 function makeZ1Material(name) {
-  return createVoxelPaletteMaterial(name, Z1_PALETTE, { roughness: 0.84, metalness: 0.1 });
+  return createVoxelPaletteMaterial(name, Z1_PALETTE, {
+    roughness: 0.84,
+    metalness: 0.1,
+    kinds: `skin skin skin skin skin leather leather leather metal cloth wood metal metal metal cloth cloth
+      bone glow fur fur`,
+    relief: ZONE1_RELIEF[name],
+    names: C,
+  });
 }
 
 // ============================================================================
@@ -143,6 +151,7 @@ export function buildGoblinSprint() {
   torso.add(createArm('L'), createArm('R'));
 
   enableShadows(root);
+  addAbilityReleaseNode(root);
   const clips = makeBipedClips({
     torsoY: 7 * V,
     walkName: 'Run',
@@ -268,6 +277,7 @@ export function buildBigGoblin() {
   weapon.add(cg.buildMesh('ClubMesh', mat, V, [0.5, 0.5, 0.5], colorCount));
 
   enableShadows(root);
+  addAbilityReleaseNode(root);
   const clips = makeBipedClips({
     torsoY: 7 * V,
     walkPeriod: 1.25,
@@ -445,6 +455,7 @@ export function buildMiniBossGoblin() {
   weapon.add(ax.buildMesh('BattleAxeMesh', mat, V, [0.5, 0.5, 0.5], colorCount));
 
   enableShadows(root);
+  addAbilityReleaseNode(root);
   const clips = makeBipedClips({
     torsoY: 9 * V,
     walkPeriod: 1.32,
@@ -640,6 +651,7 @@ export function buildBossGoblin() {
   weapon.add(axeRune);
 
   enableShadows(root);
+  addAbilityReleaseNode(root);
   const clips = makeBipedClips({
     torsoY: 9 * V,
     walkPeriod: 1.48,

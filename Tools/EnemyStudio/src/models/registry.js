@@ -57,12 +57,61 @@ import {
   buildTileSlow,
   buildTileStun,
 } from './tilesVoxel.js';
+import {
+  buildBallistaImpact,
+  buildBasicImpact,
+  buildEnergyPulse,
+  buildFireBurn,
+  buildFireImpact,
+  buildGuillotineHeavyImpact,
+  buildGuillotineImpact,
+  buildMortarImpact,
+  buildMortarMarker,
+  buildPurifierHit,
+  buildPurifierImpact,
+  buildPurifierShieldBreak,
+  buildReaperImpact,
+  buildReaperKill,
+  buildRiftCannonImpact1,
+  buildRiftCannonImpact2,
+  buildRiftCannonImpact3,
+  buildSniperCritImpact,
+  buildSniperImpact,
+  buildTeslaImpact,
+  buildTeslaShock,
+  buildWarBannerPulse,
+  buildWardenPulse,
+} from './impactsVoxel.js';
+import {
+  buildDeathSpawn,
+  buildEMPBlast,
+  buildHealAuraPulse,
+  buildHealReceived,
+  buildLinkedShieldActive,
+  buildLinkedShieldSpawn,
+  buildRevive,
+  buildSelfHeal,
+  buildShieldActive,
+  buildShieldAuraPulse,
+  buildShieldBreak,
+  buildShieldLink,
+  buildShieldUp,
+  buildSoulDrain,
+  buildSpeedAuraPulse,
+  buildSpeedBuff,
+  buildSprint,
+  buildSummonPortal,
+  buildTurretDestroyed,
+  buildTurretDisabled,
+} from './abilitiesVoxel.js';
 
 /**
- * Catálogo completo de los 40 modelos Voxel del proyecto Shadow Realms:
+ * Catálogo completo de los 90 modelos Voxel del proyecto Shadow Realms:
  *  - 15 Enemigos (Zona 1, Zona 2, Zona 3)
  *  - 13 Torretas (Database.asset)
- *  - 12 Tiles modulares 2m x 2m (Grass, Caminos, Efectos, Core, Portal)
+ *  - 19 Tiles (12 modulares 2m×2m + 7 celdas 1×1 continuas)
+ *  - 23 Impactos y estados de torretas (Assets/Models/Impacts/)
+ *  - 20 Habilidades y estados de enemigos (Assets/Models/Abilities/)
  */
 export const MODELS = [
   // --- ZONA 1: Horda Goblin ---
@@ -109,8 +158,8 @@ export const MODELS = [
   { id: 'TilePathBasic_Cross',    label: 'Camino Cruce (+)',   category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d6c79c', build: buildTileBasicCross },
   { id: 'TilePath_DPS',           label: 'Tile DPS (Lava)',    category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d93333', build: buildTileDps },
   { id: 'TilePath_Slow',          label: 'Tile Slow (Hielo)',  category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#73ccff', build: buildTileSlow },
-  { id: 'TilePath_Stun',          label: 'Tile Stun (Rayo)',   category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#ffd933', build: buildTileStun },
-  { id: 'TilePath_AntiHeal',      label: 'Tile Anti-Heal',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#9945d9', build: buildTileAntiHeal },
+  { id: 'TilePath_Stun',          label: 'Tile Stun (Rayo)',   category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#e8f0ff', build: buildTileStun },
+  { id: 'TilePath_AntiHeal',      label: 'Tile Anti-Heal',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#7bc043', build: buildTileAntiHeal },
   { id: 'TilePath_HybridSlowDps', label: 'Tile Híbrido (Ice+DPS)', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#ff7b4a', build: buildTileHybridSlowDps },
   { id: 'TileCore',               label: 'Tile Núcleo (Core)', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#55e4ff', build: buildTileCore },
   { id: 'TilePortal',             label: 'Tile Portal (Spawn)',category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d83bff', build: buildTilePortal },
@@ -120,7 +169,54 @@ export const MODELS = [
   { id: 'CellPathBasic_Full',     label: 'Celda Camino 1x1',   category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#c7bfb0', build: buildCellPathBasicFull },
   { id: 'CellPathDps_Full',       label: 'Celda DPS 1x1',      category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d93333', build: buildCellPathDpsFull },
   { id: 'CellPathSlow_Full',      label: 'Celda Slow 1x1',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#73ccff', build: buildCellPathSlowFull },
-  { id: 'CellPathStun_Full',      label: 'Celda Stun 1x1',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#ffd933', build: buildCellPathStunFull },
-  { id: 'CellPathAntiHeal_Full',  label: 'Celda Anti-Heal 1x1',category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#9945d9', build: buildCellPathAntiHealFull },
+  { id: 'CellPathStun_Full',      label: 'Celda Stun 1x1',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#e8f0ff', build: buildCellPathStunFull },
+  { id: 'CellPathAntiHeal_Full',  label: 'Celda Anti-Heal 1x1',category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#7bc043', build: buildCellPathAntiHealFull },
   { id: 'CellPathHybrid_Full',    label: 'Celda Exposure 1x1', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d832a8', build: buildCellPathHybridFull },
+
+  // --- IMPACTOS Y ESTADOS DE TORRETAS (23) -> Assets/Models/Impacts/ ---
+  { id: 'BasicImpact',            label: 'Basic Impact',       category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#45b8ff', build: buildBasicImpact },
+  { id: 'SniperImpact',           label: 'Sniper Impact',      category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#45d4ff', build: buildSniperImpact },
+  { id: 'SniperCritImpact',       label: 'Sniper Crit Impact', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#7ceeff', build: buildSniperCritImpact },
+  { id: 'FireImpact',             label: 'Fire Impact',        category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ff6a1a', build: buildFireImpact },
+  { id: 'FireBurn',               label: 'Fire Burn (Loop)',   category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ffd23f', build: buildFireBurn },
+  { id: 'TeslaImpact',            label: 'Tesla Impact',       category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#55f0ff', build: buildTeslaImpact },
+  { id: 'TeslaShock',             label: 'Tesla Shock (Loop)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#80f8ff', build: buildTeslaShock },
+  { id: 'BallistaImpact',         label: 'Ballista Impact',    category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#b8763e', build: buildBallistaImpact },
+  { id: 'MortarImpact',           label: 'Mortar Impact (r=1.5)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ff7b24', gridScale: 0.68, previewRadius: 2.1, build: buildMortarImpact },
+  { id: 'MortarMarker',           label: 'Mortar Marker (Loop)',  category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ff9632', gridScale: 0.68, previewRadius: 2.1, build: buildMortarMarker },
+  { id: 'RiftCannonImpact_1',     label: 'Rift Impact T1',     category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#e048ff', build: buildRiftCannonImpact1 },
+  { id: 'RiftCannonImpact_2',     label: 'Rift Impact T2',     category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#eb6eff', build: buildRiftCannonImpact2 },
+  { id: 'RiftCannonImpact_3',     label: 'Rift Impact T3',     category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#f599ff', build: buildRiftCannonImpact3 },
+  { id: 'PurifierImpact',         label: 'Purifier Impact',    category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ffe678', build: buildPurifierImpact },
+  { id: 'PurifierHit',            label: 'Purifier Hit (Loop)',category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ffd84d', build: buildPurifierHit },
+  { id: 'PurifierShieldBreak',    label: 'Purifier ShieldBreak',category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#fff0a6', build: buildPurifierShieldBreak },
+  { id: 'GuillotineImpact',       label: 'Guillotine Impact',  category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ff3b48', build: buildGuillotineImpact },
+  { id: 'GuillotineHeavyImpact',  label: 'Guillotine Heavy',   category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#d91c2b', build: buildGuillotineHeavyImpact },
+  { id: 'ReaperImpact',           label: 'Reaper Impact',      category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#32d882', build: buildReaperImpact },
+  { id: 'ReaperKill',             label: 'Reaper Kill (Alma)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#42ff96', build: buildReaperKill },
+  { id: 'EnergyPulse',            label: 'Energy Pulse',       category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ffd54a', build: buildEnergyPulse },
+  { id: 'WarBannerPulse',         label: 'War Banner Pulse (r=2.5)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ffbf40', gridScale: 0.45, previewRadius: 2.8, build: buildWarBannerPulse },
+  { id: 'WardenPulse',            label: 'Warden Pulse (r=2.5)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#55d8ff', gridScale: 0.45, previewRadius: 2.8, build: buildWardenPulse },
+
+  // --- HABILIDADES Y ESTADOS DE ENEMIGOS (20) -> Assets/Models/Abilities/ ---
+  { id: 'EMPBlast',               label: 'EMP Blast (r=20)',      category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffe135', gridScale: 0.06, previewRadius: 18, build: buildEMPBlast },
+  { id: 'TurretDisabled',         label: 'Turret Disabled (Loop)',category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffd84a', build: buildTurretDisabled },
+  { id: 'TurretDestroyed',        label: 'Turret Destroyed',      category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ff7034', build: buildTurretDestroyed },
+  { id: 'HealAuraPulse',          label: 'Heal Aura (r=5)',       category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#3ae87b', gridScale: 0.24, previewRadius: 5.0, build: buildHealAuraPulse },
+  { id: 'HealReceived',           label: 'Heal Received',         category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#52ff96', build: buildHealReceived },
+  { id: 'SelfHeal',               label: 'Self Heal',             category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#38e67a', build: buildSelfHeal },
+  { id: 'SoulDrain',              label: 'Soul Drain (0→+Z)',     category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#45ff98', build: buildSoulDrain },
+  { id: 'ShieldAuraPulse',        label: 'Shield Aura (r=5)',     category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#3dd4ff', gridScale: 0.24, previewRadius: 5.0, build: buildShieldAuraPulse },
+  { id: 'ShieldActive',           label: 'Shield Active (Loop)',  category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#52e0ff', build: buildShieldActive },
+  { id: 'ShieldUp',               label: 'Shield Up',             category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#6be8ff', build: buildShieldUp },
+  { id: 'ShieldBreak',            label: 'Shield Break',          category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#99f2ff', build: buildShieldBreak },
+  { id: 'LinkedShieldSpawn',      label: 'Linked Shield Spawn',   category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#36c9ff', build: buildLinkedShieldSpawn },
+  { id: 'LinkedShieldActive',     label: 'Linked Shield (Loop)',  category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#48dcff', build: buildLinkedShieldActive },
+  { id: 'ShieldLink',             label: 'Shield Link (0→+Z)',    category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#60e6ff', build: buildShieldLink },
+  { id: 'Revive',                 label: 'Revive (2nd Life)',     category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#fff08a', build: buildRevive },
+  { id: 'SummonPortal',           label: 'Summon Portal',         category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#b84dff', build: buildSummonPortal },
+  { id: 'DeathSpawn',             label: 'Death Spawn',           category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#c95aff', build: buildDeathSpawn },
+  { id: 'Sprint',                 label: 'Sprint (Loop)',         category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#fff4a8', build: buildSprint },
+  { id: 'SpeedAuraPulse',         label: 'Speed Aura (r=5)',      category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffe66d', gridScale: 0.24, previewRadius: 5.0, build: buildSpeedAuraPulse },
+  { id: 'SpeedBuff',              label: 'Speed Buff (Loop)',     category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#fff099', build: buildSpeedBuff },
 ];

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N02
   displayName: Wide Choice
   description: One more tile option every time the tile bar fills.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad7c59d097f669a46a70d56fc0ecc748, type: 3}
   category: 0
   entries:
   - stat: 1

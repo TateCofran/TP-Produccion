@@ -13,6 +13,8 @@ public static class RunStats
         public float damage;
         public int kills;
         public int maxLevel = 1;
+        /// <summary>Damage in the current zone. 0 = Mortal Realm, 1 = Shadow Realm.</summary>
+        public readonly float[] zoneDamage = new float[2];
     }
 
     private const string GameSceneName = "GameScene";
@@ -20,6 +22,10 @@ public static class RunStats
     private static readonly Dictionary<string, Entry> turrets = new();
     private static readonly Dictionary<string, Entry> tiles = new();
     private static readonly Dictionary<int, Entry> sourceCache = new();
+    private static readonly Dictionary<Turret, float[]> dealtBy = new();
+    private static readonly Dictionary<int, Turret> ownerCache = new();
+    private static readonly float[] None = new float[2];
+    private static int zone;
     private static bool subscribed;
 
     public static int WaveReached { get; private set; }
@@ -59,6 +65,9 @@ public static class RunStats
         turrets.Clear();
         tiles.Clear();
         sourceCache.Clear();
+        dealtBy.Clear();
+        ownerCache.Clear();
+        zone = 0;
         WaveReached = 0;
         Milestones.Clear();
         MaxWaves = WaveManager.Instance != null ? WaveManager.Instance.MaxWaves : 30;
@@ -72,9 +81,39 @@ public static class RunStats
         var entry = Resolve(source);
         if (entry == null) return;
         entry.damage += amount;
+        SyncZone();
+        int realm = WorldState.IsOther ? 1 : 0;
+        entry.zoneDamage[realm] += amount;
+        if (entry.turret != null)
+        {
+            int id = source.GetInstanceID();
+            if (!ownerCache.TryGetValue(id, out var owner)) ownerCache[id] = owner = source.GetComponentInParent<Turret>();
+            if (owner != null)
+            {
+                if (!dealtBy.TryGetValue(owner, out var dealt)) dealtBy[owner] = dealt = new float[2];
+                dealt[realm] += amount;
+            }
+        }
         if (entry.tile != null) TotalTileDamage += amount;
         else TotalTurretDamage += amount;
     }
+
+    /// <summary>The damage by realm starts again with each zone.</summary>
+    public static void SyncZone()
+    {
+        int current = WaveManager.Instance != null ? WaveManager.GetZone(WaveManager.Instance.GetCurrentWave()) : 0;
+        if (current == zone) return;
+        zone = current;
+        dealtBy.Clear();
+        foreach (var e in turrets.Values) e.zoneDamage[0] = e.zoneDamage[1] = 0f;
+        foreach (var e in tiles.Values) e.zoneDamage[0] = e.zoneDamage[1] = 0f;
+    }
+
+    /// <summary>Damage dealt by one turret in this zone. 0 = Mortal Realm, 1 = Shadow Realm.</summary>
+    public static IReadOnlyList<float> DealtBy(Turret turret) => turret != null && dealtBy.TryGetValue(turret, out var dealt) ? dealt : None;
+
+    public static float ZoneDamage(TurretDataSO turret, int realm) =>
+        turret != null && turrets.TryGetValue(!string.IsNullOrEmpty(turret.id) ? turret.id : turret.name, out var e) ? e.zoneDamage[realm] : 0f;
 
     private static void HandleKilled(Enemy enemy)
     {

@@ -16,7 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 4
   displayName: Turret Sniper
-  icon: {fileID: 21300000, guid: c08fc149cd3ace04a9f145fc99a6744f, type: 3}
+  icon: {fileID: 21300000, guid: 29416c1c20c99044cac651535f39bb2b, type: 3}
   damage: 17
   range: 10
   fireRate: 0.4

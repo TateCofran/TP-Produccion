@@ -56,6 +56,8 @@ let sharedHubMat = null;
 function getHubMat() {
   if (!sharedHubMat) {
     sharedHubMat = createVoxelPaletteMaterial('Mat_ShadowRealmsHubVoxel', HUB_PALETTE, {
+      kinds: `stone stone stone stone - - - wood wood metal metal leather leather - - - - - glow glow stone cloth glow
+        metal metal wood metal cloth - glow`,
       roughness: 0.88,
       metalness: 0.08,
     });
@@ -198,7 +200,26 @@ function buildFortressFacade() {
   }
 
   const { material, colorCount } = getHubMat();
-  return g.buildMesh('FortressFacadeMesh', material, AV, [0, 0, 0], colorCount);
+  return g.buildMesh('FortressFacadeMesh', material, AV, [0.5, 0, 0], colorCount);
+}
+
+/** Montaña en la que está tallada la fortaleza: tapa el volumen de las salas visto desde afuera. */
+function buildMountainBackdrop() {
+  const g = new VoxelGrid();
+  const S = 2; // 1 bloque de roca = 0.5 m
+  for (let x = -34; x <= 33; x++) {
+    const edge = Math.max(0, Math.abs(x + 0.5) - 27);
+    const top = 30 + Math.round(Math.sin(x * 0.55) * 1.6 + Math.sin(x * 0.21 + 1.3) * 2.2) - edge * 4;
+    for (let y = 0; y <= top; y++) {
+      if (x >= -6 && x <= 5 && y <= 14) continue; // Detrás de la puerta queda libre el paso
+      const step = y > top - 3 ? 0 : (Math.sin(x * 0.9 + y * 0.37) > 0.55 ? 1 : 0);
+      for (let z = 0; z <= step; z++) g.set(x, y, z, (y * 3 + x) % 11 < 4 ? C.RED_D : C.RED_ROCK);
+    }
+  }
+  const { material, colorCount } = getHubMat();
+  const mesh = g.buildMesh('MountainBackdropMesh', material, AV * S, [0, 0, 0], colorCount);
+  mesh.position.set(0, 0, -1.1);
+  return mesh;
 }
 
 function buildGateLeaf(isRight) {
@@ -237,9 +258,9 @@ function buildVoxelClouds() {
     m.position.set(x, y, z);
     clouds.add(m);
   };
-  makeCloud(7, 2, -13, 12.5, -2);
-  makeCloud(5, 2, 11, 13.5, -5);
-  makeCloud(6, 2, 2, 14.5, -8);
+  makeCloud(7, 2, -13, 14.5, 3);
+  makeCloud(5, 2, 12, 15.5, 2);
+  makeCloud(6, 2, 2, 17.5, -4);
   return clouds;
 }
 
@@ -268,12 +289,12 @@ function buildCentralAbyssChamber() {
   // 3 grandes muros perimetrales lejanos + techo abovedado alto (+13.5m)
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(30, 30, 1), wallMat);
   backWall.position.set(0, 0, -25.5);
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(1, 30, 26), wallMat);
-  leftWall.position.set(-14.5, 0, -13);
-  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(1, 30, 26), wallMat);
-  rightWall.position.set(14.5, 0, -13);
-  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(30, 1.2, 26), wallMat);
-  ceiling.position.set(0, 13.8, -13);
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(1, 30, 24.4), wallMat); // Empieza detrás de la montaña (z = -1.6)
+  leftWall.position.set(-14.5, 0, -13.8);
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(1, 30, 24.4), wallMat);
+  rightWall.position.set(14.5, 0, -13.8);
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(30, 1.2, 24.4), wallMat);
+  ceiling.position.set(0, 13.8, -13.8);
   group.add(backWall, leftWall, rightWall, ceiling);
 
   // 8 columnas colosales que se pierden hacia el abismo inferior!
@@ -288,8 +309,8 @@ function buildCentralAbyssChamber() {
   // Vigas masivas del techo sosteniendo la corona central de cadenas en (0, 13.0, -12)
   const beamX = new THREE.Mesh(new THREE.BoxGeometry(28, 1.1, 1.4), pillarMat);
   beamX.position.set(0, 12.9, -12);
-  const beamZ = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 24), pillarMat);
-  beamZ.position.set(0, 12.9, -12);
+  const beamZ = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 22), pillarMat);
+  beamZ.position.set(0, 12.9, -13);
   const ceilingCrown = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.3, 4.2), pillarMat);
   ceilingCrown.position.set(0, 12.4, -12);
   group.add(beamX, beamZ, ceilingCrown);
@@ -308,7 +329,7 @@ function buildCentralAbyssChamber() {
       }
     }
   }
-  group.add(bg.buildMesh('EntryAbyssBridgeMesh', material, AV, [0, 0, 0], colorCount));
+  group.add(bg.buildMesh('EntryAbyssBridgeMesh', material, AV, [0.5, 0, 0], colorCount));
 
   // GRAN PLATAFORMA CIRCULAR DE RUNAS NARANJA CON POZO ABIERTO AL VACÍO EN EL CENTRO!
   const pg = new VoxelGrid();
@@ -358,7 +379,7 @@ function buildCentralAbyssChamber() {
       }
     }
   }
-  const platMesh = pg.buildMesh('AbyssRunePlatformMesh', material, PV, [0, 0, 0], colorCount);
+  const platMesh = pg.buildMesh('AbyssRunePlatformMesh', material, PV, [0.5, 0, 0.5], colorCount);
   platMesh.position.set(0, 0.25, -12.0);
   group.add(platMesh);
 
@@ -373,32 +394,55 @@ function buildCentralAbyssChamber() {
   abyssBeam.position.set(0, -6.2, -12.0);
   group.add(abyssBeam);
 
-  // 4 CADENAS COLOSALES VOXEL bajando desde la corona del techo (+12.2m) hasta el Cristal Colgante!
-  const chainsGroup = new THREE.Group();
-  chainsGroup.name = 'CrystalHangingChains';
+  return group;
+}
+
+/**
+ * 4 cadenas desde la corona del techo hasta las esquinas de la corona de bronce del cristal.
+ * Se recalculan cada cuadro: siempre terminan agarradas al cristal aunque suba, baje o se balancee.
+ */
+function buildCrystalChains() {
+  const group = new THREE.Group();
+  group.name = 'CrystalHangingChains';
   const chainMat = new THREE.MeshStandardMaterial({ color: 0x52483e, roughness: 0.72, metalness: 0.45 });
   const linkAccent = new THREE.MeshStandardMaterial({ color: 0xc99636, roughness: 0.55, metalness: 0.5 });
-
+  const LINKS = 18;
+  const chains = [];
   for (let c = 0; c < 4; c++) {
-    const ang = (c * Math.PI) / 2 + Math.PI / 4;
-    const topPos = new THREE.Vector3(Math.cos(ang) * 1.9, 12.2, -12.0 + Math.sin(ang) * 1.9);
-    const botPos = new THREE.Vector3(Math.cos(ang) * 0.55, 5.1, -12.0 + Math.sin(ang) * 0.55);
-    const links = 18;
-    for (let i = 0; i <= links; i++) {
-      const t = i / links;
-      const p = new THREE.Vector3().lerpVectors(topPos, botPos, t);
+    const a = (c * Math.PI) / 2 + Math.PI / 4;
+    const links = [];
+    for (let i = 0; i <= LINKS; i++) {
       const isAlt = (i & 1) === 0;
       const link = new THREE.Mesh(
-        new THREE.BoxGeometry(isAlt ? 0.24 : 0.14, 0.42, isAlt ? 0.14 : 0.24),
+        new THREE.BoxGeometry(isAlt ? 0.24 : 0.14, 0.46, isAlt ? 0.14 : 0.24),
         i % 5 === 0 ? linkAccent : chainMat
       );
-      link.position.copy(p);
-      chainsGroup.add(link);
+      links.push(link);
+      group.add(link);
+    }
+    chains.push({
+      top: new THREE.Vector3(Math.cos(a) * 1.9, 12.2, -12.0 + Math.sin(a) * 1.9),
+      // Esquina de la corona de bronce (voxels ±6, y = 22..23)
+      anchor: new THREE.Vector3(Math.sign(Math.cos(a)) * 5.5 * FV, 23.6 * FV, Math.sign(Math.sin(a)) * 5.5 * FV),
+      links,
+    });
+  }
+
+  const UP = new THREE.Vector3(0, 1, 0);
+  const bot = new THREE.Vector3();
+  const dir = new THREE.Vector3();
+  function update(obelisk) {
+    obelisk.updateMatrix();
+    for (const ch of chains) {
+      bot.copy(ch.anchor).applyMatrix4(obelisk.matrix);
+      dir.subVectors(ch.top, bot).normalize();
+      ch.links.forEach((link, i) => {
+        link.position.lerpVectors(ch.top, bot, i / LINKS);
+        link.quaternion.setFromUnitVectors(UP, dir);
+      });
     }
   }
-  group.add(chainsGroup);
-
-  return group;
+  return { group, update };
 }
 
 /**
@@ -568,7 +612,7 @@ function buildCentralCommandDeck() {
       flame.position.set(sx * 8.4, 1.65, sz);
       deck.add(brazier, flame);
     }
-    for (const sz of [-7.0, -13.0, -19.0]) {
+    for (const sz of [-7.0, -13.0]) { // El tramo z = -19 es por donde pasan los tubos
       const banner = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.6, 1.65), bMat);
       banner.position.set(sx * 13.7, 5.6, sz);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.25, 1.9), brassMat);
@@ -658,6 +702,8 @@ function buildLargeWingHall(name, accentColorHex, isLeft) {
   const fg = new VoxelGrid();
   for (let x = -24; x <= 23; x++) {
     for (let z = -18; z <= 17; z++) {
+      // Boca del Tubo Gigante (Sala Derecha): hueco real en el piso, debajo del brocal
+      if (!isLeft && x >= -2 && x <= 1 && z >= 3 && z <= 6) continue;
       const checker = ((Math.floor((x + 24) / 3) + Math.floor((z + 18) / 3)) & 1) === 0;
       const border = Math.abs(x) >= 22 || Math.abs(z) >= 16;
       fg.set(x, 0, z, border ? C.ST_D : (checker ? C.FLOOR_D : C.FLOOR_L));
@@ -721,7 +767,7 @@ function buildLargeWingHall(name, accentColorHex, isLeft) {
       hall.add(visor);
     }
   } else {
-    // Gran armero decorativo en la pared izquierda-fondo de la Sala Derecha (Loadout)
+    // Gran armero decorativo en la pared derecha-fondo (a la izquierda lo tapaba la estantería)
     const ag = new VoxelGrid();
     ag.fillBox(-12, 0, -2, 12, 2, 3, C.ST_DD);
     ag.fillBox(-11, 3, -2, 11, 6, 1, C.CRATE);
@@ -730,7 +776,7 @@ function buildLargeWingHall(name, accentColorHex, isLeft) {
       ag.fillBox(sx - 1, 10, 0, sx + 1, 10, 0, sx % 2 === 0 ? C.GOLD : C.RED);
     }
     const armoryRack = ag.buildMesh('RightHallWeaponRack', material, 0.16, [0, 0, 0], colorCount);
-    armoryRack.position.set(-8.2, 0.5, -7.4);
+    armoryRack.position.set(8.9, 0.5, -7.3);
     hall.add(armoryRack);
   }
 
@@ -758,6 +804,7 @@ export function buildShadowRealmsHubDiorama() {
 
   // 1) Fachada exterior + 2 Estatuas + Puertas + Nubes
   root.add(buildFortressFacade());
+  root.add(buildMountainBackdrop());
 
   const statL = buildGuardianStatue(-1);
   statL.position.set(-3.85, 0.25, 4.6);
@@ -782,10 +829,19 @@ export function buildShadowRealmsHubDiorama() {
   root.add(gateRightPivot);
 
   const torchGlow = makeGlowMaterial('Mat_GateTorch', 0xff922b, 0xe84800, 2.2);
+  const torchWood = new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 });
+  const torchIron = new THREE.MeshStandardMaterial({ color: 0x2c3442, roughness: 0.7, metalness: 0.4 });
   for (const sx of [-2.1, 2.1]) {
     const flame = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.26), torchGlow);
     flame.position.set(sx, 1.35, 1.05);
     root.add(flame);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.14), torchWood);
+    handle.position.set(sx, 0.92, 1.05);
+    const cup = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.3), torchIron);
+    cup.position.set(sx, 1.15, 1.05);
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.45), torchIron);
+    bracket.position.set(sx, 0.9, 0.86);
+    root.add(handle, cup, bracket);
   }
 
   const clouds = buildVoxelClouds();
@@ -800,6 +856,10 @@ export function buildShadowRealmsHubDiorama() {
   const obelisk = buildHangingObelisk();
   obelisk.position.set(0, 2.65, -12.0);
   root.add(obelisk);
+
+  const chains = buildCrystalChains();
+  chains.update(obelisk);
+  root.add(chains.group);
 
   const motes = new THREE.Group();
   motes.name = 'ObeliskMotes';
@@ -841,16 +901,15 @@ export function buildShadowRealmsHubDiorama() {
   rightHall.position.set(42, 0, -12);
   root.add(rightHall);
 
-  // 5) TODOS LOS CONSTRUCTORES ANIMADOS EN LAS DOS GRANDES SALAS SEPARADAS!
+  // 5) Cintas, tubos y pozo; 6) constructores que los alimentan y los vacían
+  const conveyors = createHubConveyorSystem();
+  root.add(conveyors.group);
   const workers = createHubWorkersSystem({
     leftOrigin: new THREE.Vector3(-42, 0.5, -12),
     rightOrigin: new THREE.Vector3(42, 0.5, -12),
+    conveyors,
   });
   root.add(workers.group);
-
-  // 6) CINTAS TRANSPORTADORAS + 2 TUBOS TRANSPARENTES DE VIDRIO (Sala Izq -> Fondo Sala Central -> Sala Der!)
-  const conveyors = createHubConveyorSystem();
-  root.add(conveyors.group);
 
   enableShadows(root);
 
@@ -860,6 +919,7 @@ export function buildShadowRealmsHubDiorama() {
       gateLeftPivot,
       gateRightPivot,
       obelisk,
+      chains,
       motes,
       clouds,
       hubCyanLight,
@@ -867,6 +927,7 @@ export function buildShadowRealmsHubDiorama() {
       conveyors,
       holoSpinLeft: commandDeck.holoSpinLeft,
       holoSpinRight: commandDeck.holoSpinRight,
+      sideHalls: [leftHall, rightHall],
     },
   };
 }

@@ -6,13 +6,20 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class WavePreviewUI : MonoBehaviour
 {
+    [Header("HUD (built by the installer)")]
+    [Tooltip("When empty, the preview is built at the top of the HUD canvas.")]
+    [SerializeField] private RectTransform hudRoot;
+    [SerializeField] private RectTransform hudRow;
+    [SerializeField] private TextMeshProUGUI hudTitle;
+
     [Header("Layout")]
     [SerializeField] private Vector2 anchor = new Vector2(0.5f, 1f);
     [SerializeField] private Vector2 offset = new Vector2(0f, -120f);
     [SerializeField, Min(16f)] private float iconSize = 52f;
 
     [Header("Colors")]
-    [SerializeField] private Color miniBossBorder = new Color(1f, 0.6f, 0.15f, 1f);
+    [SerializeField] private Color miniBossBack = new Color32(0x7a, 0x4a, 0x1c, 0xff);
+    [SerializeField] private Color bossBack = new Color32(0x7c, 0x20, 0x28, 0xff);
 
 
     private readonly Dictionary<EnemyType, int> counts = new();
@@ -60,6 +67,15 @@ public class WavePreviewUI : MonoBehaviour
 
     private void Build()
     {
+        if (hudRoot != null)
+        {
+            root = hudRoot;
+            row = hudRow;
+            title = hudTitle;
+            root.gameObject.SetActive(false);
+            return;
+        }
+
         var controller = GetComponent<UIController>();
         var canvas = controller != null ? controller.HudCanvas : null;
         if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
@@ -86,7 +102,7 @@ public class WavePreviewUI : MonoBehaviour
     public void Refresh()
     {
         if (root == null || waves == null) return;
-        int next = waves.WaveInProgress ? -1 : waves.GetCurrentWave() + 1;
+        int next = waves.GetCurrentWave() + 1;
         var list = waves.RecipeList;
         if (next <= 0 || next > waves.MaxWaves || list == null)
         {
@@ -108,9 +124,10 @@ public class WavePreviewUI : MonoBehaviour
         foreach (var step in recipe.steps)
         {
             if (step == null || step.count <= 0) continue;
+            int amount = WaveManager.StepCount(step.count, waves.EnemyCountMultiplier);
             if (!counts.ContainsKey(step.enemyType)) order.Add(step.enemyType);
             counts.TryGetValue(step.enemyType, out int c);
-            counts[step.enemyType] = c + step.count;
+            counts[step.enemyType] = c + amount;
         }
 
         for (int i = row.childCount - 1; i >= 0; i--) Destroy(row.GetChild(i).gameObject);
@@ -119,9 +136,15 @@ public class WavePreviewUI : MonoBehaviour
         if (spawns != null && spawns.PendingCursedPackSize > 0)
             BuildIcon(spawns.PendingCursedPackType, spawns.PendingCursedPackSize, true);
 
-        title.text = $"Next wave {next}";
+        title.text = "Next wave";
         shownWave = next;
         root.gameObject.SetActive(true);
+    }
+
+    private Color BackOf(EnemyType type, bool cursed)
+    {
+        string n = type.ToString();
+        return cursed || n.StartsWith("Boss") ? bossBack : n.StartsWith("MiniBoss") ? miniBossBack : UiKit.CardColor;
     }
 
     private void BuildIcon(EnemyType type, int count)
@@ -133,17 +156,10 @@ public class WavePreviewUI : MonoBehaviour
     {
         var data = spawns != null ? spawns.GetData(type) : null;
         var cell = UiKit.Sized(row, "Enemy_" + type, new Vector2(iconSize, iconSize));
-        var bg = UiKit.Image(cell, new Color(0f, 0f, 0f, 0.55f), true);
+        var bg = UiKit.Box(cell, BackOf(type, cursed), true);
+        UiKit.Size(cell, iconSize, iconSize);
 
         string n = type.ToString();
-        bool boss = n.StartsWith("Boss");
-        bool miniBoss = n.StartsWith("MiniBoss");
-        if (boss || miniBoss || cursed)
-        {
-            var frame = cell.gameObject.AddComponent<Outline>();
-            frame.effectColor = cursed || boss ? EffectPaletteSO.Current.threat : miniBossBorder;
-            frame.effectDistance = new Vector2(3f, 3f);
-        }
 
         var iconRect = UiKit.Rect(cell, "Icon", new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.92f), Vector2.zero, Vector2.zero);
         if (data != null && data.icon != null)
@@ -170,8 +186,9 @@ public class WavePreviewUI : MonoBehaviour
             VulnerableMarks++;
         }
 
-        var countText = UiKit.Text(cell, "Count", "x" + count, 15f, TextAlignmentOptions.BottomRight, Color.white);
-        countText.fontStyle = FontStyles.Bold;
+        var badge = UiKit.Rect(cell, "Count", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(count > 9 ? -33f : -24f, 2f), new Vector2(-2f, 24f));
+        UiKit.Image(badge, UiKit.Well);
+        UiKit.Text(badge, "Text", count.ToString(), 18f, TextAlignmentOptions.Center, UiKit.Ink, true);
 
         var tip = cell.gameObject.AddComponent<TooltipArea>();
         string name = data != null && !string.IsNullOrEmpty(data.enemyName) ? data.enemyName : n;

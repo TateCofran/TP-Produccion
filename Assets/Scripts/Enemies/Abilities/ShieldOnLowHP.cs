@@ -12,10 +12,6 @@ public class Ability_ShieldOnLowHP : MonoBehaviour, IEnemyAbility
     [SerializeField]
     private bool onlyOnce = true;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject shieldVfxPrefab;
-    [SerializeField] private float vfxLifetime = 3f;
-
     private AbilityContext _ctx;
     private bool _used;
 
@@ -39,12 +35,7 @@ public class Ability_ShieldOnLowHP : MonoBehaviour, IEnemyAbility
             if (!applied) return;
             if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
 
-            _used = true;
-
-            if (shieldVfxPrefab != null && _ctx.Transform != null)
-            {
-                VfxPool.Spawn(shieldVfxPrefab, _ctx.Transform.position, Quaternion.identity, vfxLifetime, _ctx.Transform);
-            }
+            _used = true; // EnemyStatusVfx draws the shield
         }
     }
 

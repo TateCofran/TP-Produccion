@@ -15,6 +15,7 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
 
     private TurretStats stats;
     private TurretAttackSync attackSync;
+    private TurretImpactVfx impactFx;
     private float bonusMultiplier = 1f;
 
     public float BonusMultiplier { get => bonusMultiplier; set => bonusMultiplier = Mathf.Max(0f, value); }
@@ -27,6 +28,7 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
     {
         stats = GetComponent<TurretStats>();
         attackSync = GetComponent<TurretAttackSync>();
+        impactFx = GetComponent<TurretImpactVfx>();
     }
 
     private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
@@ -63,11 +65,13 @@ public class ReaperTurret : MonoBehaviour, IShootingBehavior, ITurretInfoProvide
     private void Reap(Enemy enemy, float damage, Vector3 hitPoint)
     {
         enemy.LastHitSource = this;
+        Vector3 dir = enemy.transform.position - transform.position;
+        if (impactFx != null) impactFx.PlayHit(enemy, hitPoint, dir);
         enemy.Health.TakeDamage(TurretDamageCalculator.Compute(damage, enemy), this);
         if (enemy.Health.IsDead())
         {
             Kills++;
-            PlayScythe(hitPoint);
+            if (impactFx == null || !impactFx.HasStrong || !impactFx.PlayBody(enemy, dir, TurretImpactVfx.Kind.Strong)) PlayScythe(hitPoint);
         }
         else if (enemy.LastHitSource == this)
         {

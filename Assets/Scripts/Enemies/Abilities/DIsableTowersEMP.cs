@@ -10,9 +10,6 @@ public class Ability_DisableTowersEMP : MonoBehaviour, IEnemyAbility
     [Header("Detection")]
     [SerializeField] private LayerMask towerLayers;
 
-    [Header("FX")]
-    [SerializeField] private GameObject empVfxPrefab;
-
     private AbilityContext _ctx;
     private float _timer;
 
@@ -57,10 +54,7 @@ public class Ability_DisableTowersEMP : MonoBehaviour, IEnemyAbility
         }
 
         if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
-        if (empVfxPrefab != null)
-        {
-            VfxPool.Spawn(empVfxPrefab, center, Quaternion.identity, 3f);
-        }
+        AbilityVfxSO.PlayArea(AbilityVfx.EMPBlast, center, radius);
     }
 
     public void OnDamaged(float dmg, float currentHP, object source) { }

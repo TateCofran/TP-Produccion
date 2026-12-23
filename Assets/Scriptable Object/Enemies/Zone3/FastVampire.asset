@@ -19,6 +19,6 @@ MonoBehaviour:
   damageToCore: 1
   essenceReward: 1
   abilityDescription: When its health reaches 50%, it doubles its movement speed.
-  icon: {fileID: 21300000, guid: cce3145d6955b684f8c457a83592394d, type: 3}
+  icon: {fileID: 21300000, guid: 2fb8097ec2fde6542b6fef483de44d2b, type: 3}
   type: 11
   vulnerableIn: 1

@@ -18,6 +18,8 @@ MonoBehaviour:
   milestoneXp: 300
   collapseTable: {fileID: 11400000, guid: 90e6a2c096dc4aa18cfe61600a5ff633, type: 2}
   effectPalette: {fileID: 11400000, guid: abb3f31ec1f24b9398d2befb8e010cd9, type: 2}
+  uiFont: {fileID: 11400000, guid: ffb443b5a33881c4a8a65d9969115f97, type: 2}
+  titleFont: {fileID: 11400000, guid: 8f7d693b99814d149a2b0b91694d31de, type: 2}
   minPerColumn: 3
   maxPerColumn: 5
   fallbackTiles:

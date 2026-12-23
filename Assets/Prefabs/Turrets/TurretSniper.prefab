@@ -84,6 +84,7 @@ GameObject:
   - component: {fileID: 8389810511175614510}
   - component: {fileID: 7608983243150018110}
   - component: {fileID: 8259642743482559877}
+  - component: {fileID: 1961502089355311378}
   m_Layer: 8
   m_Name: TurretSniper
   m_TagString: Turret
@@ -509,6 +510,25 @@ MonoBehaviour:
   visualScale: 1
   stretchDuration: 0.25
   trailSpacing: 3
+--- !u!114 &1961502089355311378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7333658948748976991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a1238d552b70468ad76a407098a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretImpactVfx
+  hit: {fileID: 5699704260568118807, guid: f9920530128b376448f11e49093d0e0a, type: 3}
+  strong: {fileID: 206194041600210492, guid: bc0e262165d5bc348ad44d40eb40f657, type: 3}
+  max: {fileID: 0}
+  loop: {fileID: 0}
+  hitScale: 0.65
+  bodyScale: 1
+  loopScale: 1.5
 --- !u!1001 &8552180257724776679
 PrefabInstance:
   m_ObjectHideFlags: 0

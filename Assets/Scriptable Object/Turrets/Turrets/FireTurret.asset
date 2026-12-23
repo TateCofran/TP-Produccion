@@ -16,7 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 2
   displayName: Fire Turret
-  icon: {fileID: 21300000, guid: af2426ad9149f694dbd19927950024b1, type: 3}
+  icon: {fileID: 21300000, guid: 1b52c89c214f3314fbc99ad9591240b3, type: 3}
   damage: 4
   range: 3
   fireRate: 1

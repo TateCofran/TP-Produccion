@@ -16,7 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 0
   displayName: Turret Tesla
-  icon: {fileID: 21300000, guid: 7a6c81c92ab92754c8ccf55d625901fd, type: 3}
+  icon: {fileID: 21300000, guid: 3efa52a925175e142a613df2c3ff4009, type: 3}
   damage: 4
   range: 5
   fireRate: 1

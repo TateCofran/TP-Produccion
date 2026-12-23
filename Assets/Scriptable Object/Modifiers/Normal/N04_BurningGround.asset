@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N04
   displayName: Burning Ground
   description: Damage tiles deal 25% more damage.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7ad8be9077622f041bca2cad3b5ea2de, type: 3}
   category: 0
   entries:
   - stat: 3

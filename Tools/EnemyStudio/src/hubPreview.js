@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { buildShadowRealmsHubDiorama } from './models/hubVoxel.js';
+import { MAX_ACCOUNT_LEVEL } from './gameData.js';
+import { createHubPanels } from './hubPanels.js';
+import { fillIcons } from './uiKit.js';
+import { drawLogo } from './voxelUi.js';
+import { createGameMenus } from './gameMenus.js';
+import { exportHubToUnity } from './hubExport.js';
 
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -8,8 +14,9 @@ function easeInOutCubic(t) {
 
 const CAM_VIEWS = {
   title: {
-    pos: new THREE.Vector3(0, 5.1, 13.6),
-    target: new THREE.Vector3(0, 6.2, 2.2),
+    // Lo bastante lejos para que entren enteros los dos guardianes (11 m) y la puerta
+    pos: new THREE.Vector3(0, 4.6, 21.5),
+    target: new THREE.Vector3(0, 6.6, 2.2),
   },
   gateMid: {
     pos: new THREE.Vector3(0, 2.1, 4.2),
@@ -24,12 +31,12 @@ const CAM_VIEWS = {
     target: new THREE.Vector3(0, 2.7, -13.2),
   },
   progression: {
-    pos: new THREE.Vector3(-42.0, 5.6, -2.4),
-    target: new THREE.Vector3(-42.0, 1.4, -12.2),
+    pos: new THREE.Vector3(-42.0, 7.6, 3.2),
+    target: new THREE.Vector3(-42.0, 1.5, -12.0),
   },
   loadout: {
-    pos: new THREE.Vector3(42.0, 5.9, -1.8),
-    target: new THREE.Vector3(42.0, 1.4, -12.8),
+    pos: new THREE.Vector3(42.0, 7.8, 3.6),
+    target: new THREE.Vector3(42.0, 1.5, -11.6),
   },
 };
 
@@ -56,7 +63,6 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
   const btnHubBackTitle = document.getElementById('hub-btn-back-title');
   const btnHubTutorial = document.getElementById('hub-btn-tutorial');
   const btnHubPlayNow = document.getElementById('hub-btn-play-now');
-  const btnLoadoutSave = document.getElementById('hub-loadout-save');
 
   const btnReplayIntro = document.getElementById('hub-ctrl-replay');
   const btnWatchCenter = document.getElementById('hub-ctrl-center');
@@ -85,6 +91,7 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
   const skyExterior = new THREE.Color(0x2e82c8);
   const skyInterior = new THREE.Color(0x161b26);
   const tmpColor = new THREE.Color();
+  const tmpLight = new THREE.Color();
 
   function ensureBuilt() {
     if (state.built) return;
@@ -98,15 +105,15 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     tmpColor.copy(skyExterior).lerp(skyInterior, interiorBlend);
     scene.background.copy(tmpColor);
 
-    lights.hemiLight.color.setHex(interiorBlend > 0.5 ? 0xaec4e8 : 0xe8f4ff);
-    lights.hemiLight.groundColor.setHex(interiorBlend > 0.5 ? 0x1a1e28 : 0x5c4738);
+    lights.hemiLight.color.setHex(0xe8f4ff).lerp(tmpLight.setHex(0xaec4e8), interiorBlend);
+    lights.hemiLight.groundColor.setHex(0x5c4738).lerp(tmpLight.setHex(0x1a1e28), interiorBlend);
     lights.hemiLight.intensity = THREE.MathUtils.lerp(1.15, 0.72, interiorBlend);
 
-    lights.sunLight.color.setHex(interiorBlend > 0.5 ? 0xffe4c4 : 0xfff5e0);
+    lights.sunLight.color.setHex(0xfff5e0).lerp(tmpLight.setHex(0xffe4c4), interiorBlend);
     lights.sunLight.intensity = THREE.MathUtils.lerp(2.25, 1.05, interiorBlend);
     lights.sunLight.position.set(14, 24, 18);
 
-    lights.rimLight.color.setHex(interiorBlend > 0.5 ? 0x55d8ff : 0x7cb8ff);
+    lights.rimLight.color.setHex(0x7cb8ff).lerp(tmpLight.setHex(0x55d8ff), interiorBlend);
     lights.rimLight.intensity = THREE.MathUtils.lerp(0.55, 0.85, interiorBlend);
   }
 
@@ -119,6 +126,7 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     titleScreen.classList.toggle('hidden', hideAllContent || !isTitle);
     hubTopNav.classList.toggle('hidden', hideAllContent || !isInHub);
     hubPlayActions.classList.toggle('hidden', hideAllContent || state.stage !== 'play');
+    if (state.stage === 'play') panels.renderStrip(strip);
     hubProgPanel.classList.toggle('hidden', hideAllContent || state.stage !== 'progression');
     hubLoadoutPanel.classList.toggle('hidden', hideAllContent || state.stage !== 'loadout');
 
@@ -127,13 +135,13 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     btnTabLoadout.classList.toggle('active', state.stage === 'loadout');
 
     btnFreeCam.classList.toggle('active', state.freeCam);
-    btnFreeCam.textContent = state.freeCam ? '🎥 Cámara Libre (ON)' : '🎥 Cámara Libre';
     btnToggleUi.classList.toggle('active', state.uiHidden);
-    btnToggleUi.textContent = state.uiHidden ? '👁 Mostrar UI' : '👁 Ocultar UI';
+    btnToggleUi.textContent = state.uiHidden ? 'Mostrar UI' : 'Ocultar UI';
   }
 
   function goToTitle(snap = true) {
     state.stage = 'title';
+    state.uiHidden = false;
     state.freeCam = false;
     state.introProgress = 0;
     state.gateOpen = 0;
@@ -153,11 +161,13 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     state.freeCam = false;
     state.introProgress = 0;
     syncUI();
-    showToast('🚪 Abriendo las puertas de la fortaleza hacia el Hub...', 'ok', 2200);
-  }
+      }
 
   function setHubTab(tab) {
+    if (tab !== 'play') document.getElementById('hub-tools').open = false; // no tapa los paneles
     const prevStage = state.stage;
+    if (tab === 'progression') panels.renderProgression();
+    if (tab === 'loadout') panels.renderLoadout();
     state.stage = tab;
     state.freeCam = false;
     state.gateOpen = 1;
@@ -176,6 +186,25 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     syncUI();
   }
 
+  // --- Paneles con datos reales (gameData.js) ---
+  const panels = createHubPanels({
+    progressionEl: hubProgPanel,
+    loadoutEl: hubLoadoutPanel,
+    onSaved: () => showToast('Loadout guardado: la Simulación ya lo usa', 'ok', 2200),
+  });
+  btnHubSettings.dataset.icon = 'gear';
+  btnHubBackTitle.dataset.icon = 'exit';
+  fillIcons(overlay);
+  drawLogo(document.getElementById('hub-logo'));
+  const menus = createGameMenus();
+  const strip = document.getElementById('hub-loadout-strip');
+  strip.addEventListener('click', (ev) => ev.target.closest('[data-open]') && setHubTab('loadout'));
+  document.getElementById('hub-ctrl-clean').addEventListener('click', () => document.body.classList.add('clean-ui'));
+  const levelSelect = document.getElementById('hub-ctrl-level');
+  levelSelect.innerHTML = Array.from({ length: MAX_ACCOUNT_LEVEL }, (_, i) => `<option>${i + 1}</option>`).join('');
+  levelSelect.value = String(panels.getLevel());
+  levelSelect.addEventListener('change', () => panels.setLevel(Number(levelSelect.value)));
+
   // --- Eventos UI ---
   btnStart.addEventListener('click', startEntranceSequence);
   btnExitTitle.addEventListener('click', () => showToast('Salir del juego (demo Main Title)', 'ok', 1800));
@@ -184,44 +213,29 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
   btnTabPlay.addEventListener('click', () => setHubTab('play'));
   btnTabLoadout.addEventListener('click', () => setHubTab('loadout'));
   btnHubBackTitle.addEventListener('click', () => goToTitle(true));
-  btnHubSettings.addEventListener('click', () => showToast('⚙️ Opciones de audio y pantalla (demo)', 'ok', 1800));
-  btnHubTutorial.addEventListener('click', () => showToast('📖 Tutorial: Cambiá entre Mundo Normal (Tiles) y Otro Mundo (Torretas)', 'ok', 2800));
+  btnHubSettings.addEventListener('click', () => menus.openOptions());
+  btnHubTutorial.addEventListener('click', () => showToast('El tutorial no está en esta demo', 'ok', 2800));
   btnHubPlayNow.addEventListener('click', () => {
     if (onLaunchGameMode) onLaunchGameMode();
   });
-  btnLoadoutSave.addEventListener('click', () => {
-    showToast('✅ Loadout guardado (3/5 Tiles · 3/5 Turrets)', 'ok', 2000);
-    setHubTab('play');
-  });
-
-  // Botones interactivos del Loadout (marcar/desmarcar los desbloqueados)
-  document.querySelectorAll('#hub-loadout-panel .hl-slot.unlocked').forEach((slot) => {
-    slot.addEventListener('click', () => {
-      slot.classList.toggle('equipped');
-    });
-  });
-
   // Controles de cámara / exportación abajo a la izquierda
   btnReplayIntro.addEventListener('click', () => goToTitle(true));
   btnWatchCenter.addEventListener('click', () => {
     state.uiHidden = true;
     setHubTab('play');
-    showToast('🏛 Santuario del Abismo: Cristal colgando de cadenas sobre el vacío', 'ok', 2600);
-  });
+      });
   btnWatchLeft.addEventListener('click', () => {
     state.uiHidden = true;
     setHubTab('progression');
-    showToast('🔨 Gran Sala Izquierda: 6 constructores creando Tiles y Torretas', 'ok', 2600);
-  });
+      });
   btnWatchRight.addEventListener('click', () => {
     state.uiHidden = true;
     setHubTab('loadout');
-    showToast('📦 Gran Sala Derecha: Estantería de Torretas + Apilado de Tiles entre varios', 'ok', 2800);
-  });
+      });
   btnFreeCam.addEventListener('click', () => {
     state.freeCam = !state.freeCam;
     if (state.freeCam) {
-      showToast('🎥 Cámara libre activada: arrastrá para orbitar y rueda para acercar', 'ok', 2400);
+      showToast('Cámara libre activada: arrastrá para orbitar y rueda para acercar', 'ok', 2400);
     }
     syncUI();
   });
@@ -244,11 +258,20 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
         a.download = 'ShadowRealms_TitleAndHub_Voxel.glb';
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`📦 Descargado ShadowRealms_TitleAndHub_Voxel.glb (${(res.byteLength / 1024).toFixed(0)} KB)`, 'ok', 3200);
+        showToast(`Descargado ShadowRealms_TitleAndHub_Voxel.glb (${(res.byteLength / 1024).toFixed(0)} KB)`, 'ok', 3200);
       },
       (err) => showToast(`Error exportando Hub: ${err.message}`, 'error', 3500),
       { binary: true }
     );
+  });
+
+  document.getElementById('hub-ctrl-unity').addEventListener('click', async () => {
+    try {
+      const { path, bytes } = await exportHubToUnity();
+      showToast(`Exportado ${path} (${(bytes / 1024).toFixed(0)} KB)`, 'ok', 3200);
+    } catch (err) {
+      showToast(`Error exportando a Unity: ${err.message}`, 'error', 3500);
+    }
   });
 
   // --- Ciclo de vida desde main.js ---
@@ -276,6 +299,7 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
   function exit() {
     if (!state.active) return;
     state.active = false;
+    menus.close();
     hubStage.visible = false;
     overlay.classList.add('hidden');
     if (savedEnv) {
@@ -296,9 +320,11 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     state.time += dt;
 
     // 1) Animación ambiente continua (Cristal colgante, hologramas de comando, nubes, constructores y tubos!)
-    const { gateLeftPivot, gateRightPivot, obelisk, motes, clouds, hubCyanLight, workers, conveyors, holoSpinLeft, holoSpinRight } = diorama.parts;
+    const { gateLeftPivot, gateRightPivot, obelisk, chains, motes, clouds, hubCyanLight, workers, conveyors, holoSpinLeft, holoSpinRight, sideHalls } = diorama.parts;
     obelisk.position.y = 2.65 + Math.sin(state.time * 1.4) * 0.14;
-    obelisk.rotation.y += dt * 0.34;
+    // Cuelga de 4 cadenas: se balancea, no puede dar vueltas enteras
+    obelisk.rotation.y = Math.sin(state.time * 0.45) * 0.2;
+    chains.update(obelisk);
     motes.rotation.y -= dt * 0.65;
     motes.position.y = 2.8 + Math.sin(state.time * 2.1) * 0.14;
     hubCyanLight.intensity = 7.2 + Math.sin(state.time * 3.0) * 1.1;
@@ -311,8 +337,11 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
       holoSpinRight.rotation.y -= dt * 0.85;
       holoSpinRight.position.y = 1.75 + Math.cos(state.time * 2.2) * 0.08;
     }
-    if (workers) workers.update(dt);
-    if (conveyors) conveyors.update(dt);
+    if (workers) workers.update(dt); // también mueve cintas y tubos
+
+    // Desde afuera no se ven las salas laterales ni los tubos que las unen
+    const outside = state.stage === 'title' || (state.stage === 'entering' && state.introProgress < 0.5);
+    for (const g of [...sideHalls, workers.group, conveyors.group]) g.visible = !outside || state.freeCam;
 
     // 2) Secuencia cinematográfica de entrada (Main Title -> Puertas Abiertas -> Hub Central)
     if (state.stage === 'entering') {
@@ -360,6 +389,8 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
       controls.target.lerp(state.camGoalTarget, lerpAlpha);
     }
 
+    panels.update(state.time);
+
     // Aplicar ángulo de apertura a las dos puertas dobles de madera (abren hacia adentro del Hub!)
     const maxAngle = THREE.MathUtils.degToRad(108);
     gateLeftPivot.rotation.y = state.gateOpen * maxAngle;
@@ -368,6 +399,8 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
 
   return {
     enter,
+    /** Vuelve de una partida: directo a la sala central, sin repetir la entrada. */
+    goToPlay: () => setHubTab('play'),
     exit,
     update,
     get isActive() {

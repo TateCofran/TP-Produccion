@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N11
   displayName: Fog Harvest
   description: Each revealed fog tile grants 1 Mortal Essence.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 4e63ce2bb2fc76c4b954614b98f1bf67, type: 3}
   category: 0
   entries:
   - stat: 10

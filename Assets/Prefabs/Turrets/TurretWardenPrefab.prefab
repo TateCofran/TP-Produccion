@@ -81,6 +81,7 @@ GameObject:
   - component: {fileID: 1959384776630016230}
   - component: {fileID: 1711190126534364369}
   - component: {fileID: 7420155171401797356}
+  - component: {fileID: 5349476914659182852}
   m_Layer: 8
   m_Name: TurretWardenPrefab
   m_TagString: Turret
@@ -444,6 +445,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurretVisualAnimator
   animator: {fileID: 6209623763408123034}
+--- !u!114 &5349476914659182852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4739817542836714806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a1238d552b70468ad76a407098a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretImpactVfx
+  hit: {fileID: 8561897473127445905, guid: b39bfcce838ff74479f1d18d41feeb0c, type: 3}
+  strong: {fileID: 0}
+  max: {fileID: 0}
+  loop: {fileID: 0}
+  hitScale: 0.65
+  bodyScale: 1
+  loopScale: 1.5
 --- !u!1001 &2112614615480846613
 PrefabInstance:
   m_ObjectHideFlags: 0

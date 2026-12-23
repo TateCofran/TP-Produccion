@@ -23,6 +23,8 @@ public class MortarProjectile : MonoBehaviour
     private float radius;
     private bool flying;
     private LineRenderer marker;
+    private TurretImpactVfx impactFx;
+    private GameObject voxelMarker;
 
     public static int ActiveCount { get; private set; }
 
@@ -47,6 +49,7 @@ public class MortarProjectile : MonoBehaviour
         shell.arcHeight = arc;
         shell.damage = damageValue;
         shell.source = damageSource;
+        shell.impactFx = damageSource != null ? damageSource.GetComponent<TurretImpactVfx>() : null;
         shell.radius = Mathf.Max(0.1f, explosionRadius);
         shell.elapsed = 0f;
         shell.flying = true;
@@ -88,6 +91,9 @@ public class MortarProjectile : MonoBehaviour
 
     private void DrawMarker()
     {
+        voxelMarker = impactFx != null ? impactFx.SpawnMarker(targetGround, radius) : null;
+        if (voxelMarker != null) return;
+
         if (marker == null)
         {
             var go = new GameObject("ImpactMarker");
@@ -147,7 +153,8 @@ public class MortarProjectile : MonoBehaviour
             e.Health.TakeDamage(TurretDamageCalculator.Compute(damage, e), source);
         }
 
-        FeedbackFxPool.MuzzleFlash(targetGround + Vector3.up * 0.3f, explosionColor, radius * 1.6f, 0.25f);
+        if (impactFx == null || !impactFx.PlayArea(targetGround, radius, TurretImpactVfx.MortarAuthoredRadius))
+            FeedbackFxPool.MuzzleFlash(targetGround + Vector3.up * 0.3f, explosionColor, radius * 1.6f, 0.25f);
         if (impactTrauma > 0f) CameraShake.AddTrauma(impactTrauma);
         Release();
     }
@@ -156,6 +163,8 @@ public class MortarProjectile : MonoBehaviour
     {
         flying = false;
         if (marker != null) marker.enabled = false;
+        if (voxelMarker != null) VfxPool.Release(voxelMarker);
+        voxelMarker = null;
         gameObject.SetActive(false);
         ActiveCount = Mathf.Max(0, ActiveCount - 1);
         Pool.Push(this);

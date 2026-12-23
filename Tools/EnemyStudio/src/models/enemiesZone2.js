@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { enableShadows, makeBipedClips, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
+import { addAbilityReleaseNode, enableShadows, makeAbilityReleaseTrack, makeBipedClips, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
+import { ZONE2_RELIEF } from './relief/zone2Relief.js';
 
 // Paleta enriquecida Zona 2 (Legión No-Muerta / Esqueletos / Nigromancia)
 const Z2_PALETTE = [
@@ -32,7 +33,13 @@ const C = {
 };
 
 function makeZ2Material(name) {
-  return createVoxelPaletteMaterial(name, Z2_PALETTE, { roughness: 0.8, metalness: 0.14 });
+  return createVoxelPaletteMaterial(name, Z2_PALETTE, {
+    roughness: 0.8,
+    metalness: 0.14,
+    kinds: 'bone bone bone metal metal metal metal cloth cloth cloth wood metal glow glow glow cloth -',
+    relief: ZONE2_RELIEF[name],
+    names: C,
+  });
 }
 
 // ============================================================================
@@ -175,6 +182,7 @@ export function buildEsqueleto() {
   weapon.add(sw.buildMesh('RustSwordMesh', mat, V, [0.5, 0.5, 0.5], colorCount));
 
   enableShadows(root);
+  addAbilityReleaseNode(root);
   const clips = makeBipedClips({
     torsoY: 11 * V,
     walkPeriod: 0.92,
@@ -362,7 +370,9 @@ export function buildCalavera() {
     rotationTrack('Torso', [0, 0.25, 0.55, 1.0], [[0, 0, 0], [-18, 0, 0], [36, 0, 0], [0, 0, 0]]),
     scaleTrack('FlameTail', [0, 0.25, 0.55, 1.0], [1, 1.25, 1.65, 1]),
     rotationTrack('Head', [0, 0.25, 0.55, 1.0], [[0, 0, 0], [45, 0, 0], [42, 0, 0], [0, 0, 0]]),
+    makeAbilityReleaseTrack(0.52, 1.0),
   ]);
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE CALAVERA: destello explosivo de llamas -> se apagan -> alas se cierran -> cae de frente con rebote y mandíbula desencajada
   const dT = [0, 0.18, 0.46, 0.62, 0.8, 1.35];
@@ -578,7 +588,9 @@ export function buildMagoEsqueleto() {
     rotationTrack('ShieldOrb', [0, 0.65, 1.3], [[0, 0, 0], [45, 360, 0], [0, 720, 0]]),
     rotationTrack('HoodTip', [0, 0.35, 0.56, 1.3], [[0, 0, 0], [26, 0, 0], [-34, 0, 0], [0, 0, 0]]),
     scaleTrack('SpellBolt', [0, 1.3], [0.001, 0.001]),
+    makeAbilityReleaseTrack(0.54, 1.3),
   ]);
+  addAbilityReleaseNode(root);
 
   // MUERTE MAGO ESQUELETO: suelta el bastón QUE CAE AL PISO rebotando mientras el mago cae rígido de espaldas!
   const dT = [0, 0.22, 0.5, 0.82, 1.45];
@@ -789,6 +801,7 @@ export function buildCaballeroNegro() {
     heavy: true,
     abilityStyle: 'revive',
   });
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE CABALLERO NEGRO: clava el espadón al frente para sostenerse, cae de rodillas, agacha la cabeza y se desploma!
   const dT = [0, 0.3, 0.65, 0.98, 1.32, 1.85];
@@ -1008,7 +1021,9 @@ export function buildNigromante() {
     scaleTrack('SkullOrbit', [0, 0.36, 0.58, 1.0, 1.45], [1, 1.2, 1.55, 1.45, 1]),
     scaleTrack('NecroCrystal', [0, 0.36, 0.58, 1.0, 1.45], [1, 1.4, 2.0, 1.7, 1]),
     scaleTrack('SpellBolt', [0, 1.45], [0.001, 0.001]),
+    makeAbilityReleaseTrack(0.56, 1.45),
   ]);
+  addAbilityReleaseNode(root);
 
   // MUERTE NIGROMANTE: suelta el báculo QUE CAE AL PISO mientras él se desploma rígido de frente/costado!
   const dT = [0, 0.3, 0.65, 1.05, 1.65];

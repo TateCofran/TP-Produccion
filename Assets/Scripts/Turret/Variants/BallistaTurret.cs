@@ -16,11 +16,13 @@ public class BallistaTurret : MonoBehaviour, IShootingBehavior
 
     private readonly List<(float distance, Enemy enemy)> hits = new();
     private TurretAttackSync attackSync;
+    private TurretImpactVfx impactFx;
     private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
 
     private void Awake()
     {
         attackSync = GetComponent<TurretAttackSync>();
+        impactFx = GetComponent<TurretImpactVfx>();
     }
 
     public int LastHitCount { get; private set; }
@@ -62,6 +64,7 @@ public class BallistaTurret : MonoBehaviour, IShootingBehavior
             if (e == null || e.Health == null || e.Health.IsDead()) continue;
             if (sync == null)
             {
+                if (impactFx != null) impactFx.PlayHit(e, e.transform.position, dir);
                 e.Health.TakeDamage(TurretDamageCalculator.Compute(baseDamage * factor, e, Turret.SynergyOf(Host)), this);
                 continue;
             }
@@ -71,6 +74,7 @@ public class BallistaTurret : MonoBehaviour, IShootingBehavior
             sync.AfterFlight(sync.FlightTime(origin, at), () =>
             {
                 if (!TurretAttackSync.StillAlive(e, spawnId)) return;
+                if (impactFx != null) impactFx.PlayHit(e, e.transform.position, dir);
                 e.Health.TakeDamage(TurretDamageCalculator.Compute(baseDamage * factor, e, Turret.SynergyOf(Host)), this);
             });
         }

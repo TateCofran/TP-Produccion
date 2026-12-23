@@ -15,7 +15,7 @@ MonoBehaviour:
   id: O08
   displayName: Deadeye
   description: Every 4th Sniper shot deals double damage.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e3539dd11d4df694cb998fb8de976ab1, type: 3}
   category: 1
   entries:
   - stat: 22

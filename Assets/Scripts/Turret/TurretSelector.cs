@@ -10,10 +10,14 @@ public class TurretSelector : MonoBehaviour
 
     private Turret selectedTurret;
 
+    public static TurretSelector Instance { get; private set; }
+    public Turret Selected => selectedTurret;
+
     private Camera Cam => cam ? cam : Camera.main;
 
     private void OnEnable()
     {
+        Instance = this;
         EscapeRouter.Register(HandleEscape, EscapeRouter.PrioritySelection);
     }
 
@@ -63,6 +67,8 @@ public class TurretSelector : MonoBehaviour
         DeselectTurret();
     }
 
+    public void Select(Turret turret) => SelectTurret(turret);
+
     private void SelectTurret(Turret turret)
     {
         if (selectedTurret == turret)
@@ -79,6 +85,8 @@ public class TurretSelector : MonoBehaviour
 
         TurretInfoPanel.Instance?.Show(selectedTurret);
     }
+
+    public void Deselect() => DeselectTurret();
 
     private void DeselectTurret()
     {

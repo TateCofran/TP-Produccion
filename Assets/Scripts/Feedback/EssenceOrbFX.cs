@@ -24,6 +24,8 @@ public class EssenceOrbFX : MonoBehaviour
     [Header("Refs")]
     [SerializeField] private Canvas canvas;
     [SerializeField] private RectTransform target;
+    [Tooltip("Where the Shadow orbs go. Uses the same target when empty.")]
+    [SerializeField] private RectTransform shadowTarget;
     [SerializeField] private EssencePopupUI essenceUI;
     [SerializeField] private Camera worldCamera;
 
@@ -107,7 +109,7 @@ public class EssenceOrbFX : MonoBehaviour
             startLocal = Vector2.zero;
         }
 
-        Vector2 end = TargetLocal();
+        Vector2 end = TargetLocal(blue);
         Vector2 mid = (startLocal + end) * 0.5f;
         var orb = GetOrb();
         orb.start = startLocal;
@@ -132,7 +134,7 @@ public class EssenceOrbFX : MonoBehaviour
     {
         if (ActiveOrbs == 0) return;
 
-        Vector2 end = TargetLocal();
+        Vector2 endBlue = TargetLocal(true), endRed = TargetLocal(false);
         float dt = Time.unscaledDeltaTime;
 
         for (int i = 0; i < orbs.Count; i++)
@@ -144,7 +146,7 @@ public class EssenceOrbFX : MonoBehaviour
             float k = Mathf.Clamp01(orb.elapsed / orb.duration);
             float eased = k * k;
             Vector2 a = Vector2.Lerp(orb.start, orb.control, eased);
-            Vector2 b = Vector2.Lerp(orb.control, end, eased);
+            Vector2 b = Vector2.Lerp(orb.control, orb.blue ? endBlue : endRed, eased);
             orb.rect.anchoredPosition = Vector2.Lerp(a, b, eased);
             orb.rect.localScale = Vector3.one * Mathf.Lerp(1f, 0.75f, eased);
 
@@ -199,8 +201,9 @@ public class EssenceOrbFX : MonoBehaviour
         return orb;
     }
 
-    private Vector2 TargetLocal()
+    private Vector2 TargetLocal(bool blue)
     {
+        var target = !blue && shadowTarget != null ? shadowTarget : this.target;
         if (target == null || canvasRect == null) return Vector2.zero;
         Vector3 world = target.TransformPoint(target.rect.center);
         Vector2 screen = RectTransformUtility.WorldToScreenPoint(CanvasCamera(), world);

@@ -16,7 +16,7 @@ MonoBehaviour:
   type: attack
   turretType: 11
   displayName: Reaper
-  icon: {fileID: 21300000, guid: df27df766a151d6489447d30382636b2, type: 3}
+  icon: {fileID: 21300000, guid: f2d853fe34c93ee4ca6768bd45d9ba3f, type: 3}
   damage: 5
   range: 6
   fireRate: 1.2

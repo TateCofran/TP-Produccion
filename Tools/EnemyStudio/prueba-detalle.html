@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prueba de detalle: antes y después</title>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+  <style>
+    body { margin: 0; overflow: hidden; background: #1b2230; color: #f3efe2; font: 14px/1.4 "Segoe UI", sans-serif; }
+    canvas { display: block; }
+    .side { position: fixed; top: 16px; width: 50%; text-align: center; pointer-events: none; text-shadow: 0 1px 4px #000; }
+    .side strong { display: block; font-size: 22px; }
+    #before { left: 0; }
+    #after { right: 0; }
+    #line { position: fixed; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #f3efe2; opacity: .5; pointer-events: none; }
+    nav { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; background: #10131c; border-radius: 6px; }
+    select { padding: 8px; border: 1px solid #3a4054; border-radius: 4px; background: #1c2130; color: #f3efe2; font: inherit; }
+    #status { position: fixed; top: 50%; width: 100%; margin: 0; text-align: center; pointer-events: none; }
+    button { padding: 9px 16px; border: 0; border-radius: 4px; background: transparent; color: #c9c6d4; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: #262b3a; }
+    button[aria-pressed="true"] { background: #f3efe2; color: #14141f; }
+    button:focus-visible, select:focus-visible { outline: 2px solid #ffc733; }
+  </style>
+</head>
+<body>
+  <div id="before" class="side"><strong>En Unity hoy</strong><span></span></div>
+  <div id="after" class="side"><strong>Nuevo</strong><span></span></div>
+  <div id="line"></div>
+  <p id="status" role="status"></p>
+  <nav>
+    <button id="prev" aria-label="Modelo anterior">◀</button>
+    <select id="model" aria-label="Modelo"></select>
+    <button id="next" aria-label="Modelo siguiente">▶</button>
+    <select id="clip" aria-label="Animación"></select>
+    <button id="play">Reproducir</button>
+    <button id="distance" aria-pressed="false">Distancia de juego</button>
+  </nav>
+  <script type="module" src="./src/detailCompare.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N15
   displayName: Shift Charge
   description: Switching to the Mortal Realm charges the tile bar by 15.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 08d83cfda3326a64d9bc18bd40359fc2, type: 3}
   category: 0
   entries:
   - stat: 14

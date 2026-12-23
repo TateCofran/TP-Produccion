@@ -14,9 +14,6 @@ public class Ability_SpawnMinionsPeriodic : MonoBehaviour, IEnemyAbility
     [SerializeField, Min(0)] private int maxWaves = 0;
     [SerializeField, Min(0)] private int maxActiveMinions = 0;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject spawnVfxPrefab;
-
     private AbilityContext _ctx;
     private float _timer;
     private int _wavesDone;
@@ -100,10 +97,7 @@ public class Ability_SpawnMinionsPeriodic : MonoBehaviour, IEnemyAbility
             WaveManager.Instance?.RegisterExtraEnemies(1);
 
             if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
-            if (spawnVfxPrefab != null)
-            {
-                VfxPool.Spawn(spawnVfxPrefab, spawnPos, Quaternion.identity, 2f);
-            }
+            AbilityVfxSO.PlayOnRoad(AbilityVfx.SummonPortal, spawnPos);
         }
     }
 }

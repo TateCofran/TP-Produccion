@@ -10,8 +10,12 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [Header("Refs")]
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text descriptionText;
+    [SerializeField] private TMP_Text kindText;
     [SerializeField] private Image iconImage;
     [SerializeField] private Button button;
+    [Tooltip("Stone behind the rune. When set, the card uses the block frames instead of the glow.")]
+    [SerializeField] private Image runeStone;
+    [SerializeField] private TMP_Text keyText;
 
     [Header("Entry (unscaled)")]
     [SerializeField, Min(0f)] private float entryDelayPerCard = 0.08f;
@@ -51,7 +55,7 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
         if (group == null) group = GetComponent<CanvasGroup>();
         if (group == null) group = gameObject.AddComponent<CanvasGroup>();
-        if (glow == null)
+        if (glow == null && runeStone == null)
         {
             var graphic = GetComponent<Graphic>();
             if (graphic != null)
@@ -94,8 +98,23 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             var fx = GetComponent<LegendaryCardFX>();
             if (fx == null) fx = gameObject.AddComponent<LegendaryCardFX>();
             fx.Build();
-            if (nameText) nameText.text = "<color=#FFC733>LEGENDARY</color>\n" + mod.displayName;
+            if (nameText && !kindText) nameText.text = "<color=#FFC733>LEGENDARY</color>\n" + mod.displayName;
         }
+
+        if (kindText && mod != null)
+        {
+            kindText.text = legendary ? "Legendary" : mod.Category == ModifierCategory.OtherWorld ? "Improves turrets" : mod.Category == ModifierCategory.NormalWorld ? "Improves tiles" : "Affects both realms";
+            kindText.color = GameHud.ColorOf(mod.Category);
+        }
+
+        if (runeStone && mod != null)
+        {
+            Color tone = GameHud.ColorOf(mod.Category);
+            runeStone.color = Color.Lerp(UiKit.Well, tone, 0.26f);
+            iconImage.color = tone;
+            UiKit.Skin(button, legendary ? "SlabGold" : mod.Category == ModifierCategory.OtherWorld ? "SlabShadow" : "SlabMortal", "SlabGold");
+        }
+        if (keyText) keyText.text = (index + 1).ToString();
 
         if (button)
         {

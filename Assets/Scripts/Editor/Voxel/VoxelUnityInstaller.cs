@@ -168,7 +168,7 @@ namespace ShadowRealms.Editor.Voxel
         // =====================================================================
         // EXTRACCIÓN DE ANIMATION CLIPS DESDE .GLB -> GENERIC CLIPS + CONTROLLERS
         // =====================================================================
-        private static Dictionary<string, AnimationClip> ExtractGenericClips(string id, string glbPath, HashSet<string> loopingNames)
+        internal static Dictionary<string, AnimationClip> ExtractGenericClips(string id, string glbPath, HashSet<string> loopingNames)
         {
             var result = new Dictionary<string, AnimationClip>(StringComparer.OrdinalIgnoreCase);
             var subAssets = AssetDatabase.LoadAllAssetsAtPath(glbPath);
@@ -361,7 +361,7 @@ namespace ShadowRealms.Editor.Voxel
             return ctrl;
         }
 
-        private static AnimatorController BuildSimpleLoopController(string id, Dictionary<string, AnimationClip> clips)
+        internal static AnimatorController BuildSimpleLoopController(string id, Dictionary<string, AnimationClip> clips)
         {
             AnimationClip idleClip = FindClip(clips, "Idle");
             if (idleClip == null) return null;
@@ -825,7 +825,7 @@ namespace ShadowRealms.Editor.Voxel
             return clips.Values.FirstOrDefault();
         }
 
-        private static void DisableLegacyAnimationComponents(GameObject root)
+        internal static void DisableLegacyAnimationComponents(GameObject root)
         {
             foreach (var anim in root.GetComponentsInChildren<Animation>(true))
             {
@@ -854,7 +854,7 @@ namespace ShadowRealms.Editor.Voxel
             }
         }
 
-        private static T EnsureComponent<T>(GameObject go) where T : Component
+        internal static T EnsureComponent<T>(GameObject go) where T : Component
         {
             var c = go.GetComponent<T>();
             return c != null ? c : go.AddComponent<T>();
@@ -866,7 +866,7 @@ namespace ShadowRealms.Editor.Voxel
             if (ch != null) UnityEngine.Object.DestroyImmediate(ch.gameObject);
         }
 
-        private static void EnsureDir(string dir)
+        internal static void EnsureDir(string dir)
         {
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
         }

@@ -25,7 +25,7 @@ public class RunSummaryUI : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
 
         var root = UiKit.Rect(canvasGo.transform, "RunSummary", anchorMin, anchorMax, Vector2.zero, Vector2.zero);
-        UiKit.Image(root, new Color(0f, 0f, 0f, 0.8f));
+        UiKit.Box(root, UiKit.PanelColor);
 
         int wave = RunStats.WaveReached;
         int max = Mathf.Max(1, RunStats.MaxWaves);

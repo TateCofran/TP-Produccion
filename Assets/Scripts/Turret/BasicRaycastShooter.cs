@@ -32,12 +32,16 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
     private int shotCount;
     private float flightDelay;
     private TurretAttackSync flightSync;
+    private TurretImpactVfx impactFx;
+    private RiftCannonTurret rift;
 
     private void Awake()
     {
         dataHolder = GetComponent<TurretDataHolder>();
         hostTurret = GetComponent<Turret>();
         damageMultiplier = GetComponent<IDamageMultiplierProvider>();
+        impactFx = GetComponent<TurretImpactVfx>();
+        rift = damageMultiplier as RiftCannonTurret;
         if (!ensureAudioSource) return;
 
         audioSource = GetComponent<AudioSource>();
@@ -63,7 +67,9 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         if (distance <= 0.001f) return;
 
         Vector3 dir = toTarget / distance;
-        float damage = Mathf.Max(1, (int)stats.Damage) * GetNthShotMultiplier();
+        float nthShot = GetNthShotMultiplier();
+        float damage = Mathf.Max(1, (int)stats.Damage) * nthShot;
+        var impactKind = rift != null ? rift.ImpactKind : nthShot > 1f ? TurretImpactVfx.Kind.Strong : TurretImpactVfx.Kind.Hit;
         if (damageMultiplier != null) damage *= damageMultiplier.GetDamageMultiplier(target.GetComponentInParent<Enemy>());
 
         var feedback = TurretShotFeedback.For(this);
@@ -80,7 +86,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
 
         if (Physics.Raycast(castOrigin, dir, out RaycastHit hit, castDistance, hittableLayers, QueryTriggerInteraction.Ignore))
         {
-            OnHit(hit, dir, damage);
+            OnHit(hit, dir, damage, impactKind);
             if (debugDraw) Debug.DrawLine(origin, hit.point, Color.cyan, 0.1f);
             return;
         }
@@ -88,7 +94,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         if (sphereCastRadius > 0f &&
             Physics.SphereCast(castOrigin, sphereCastRadius, dir, out RaycastHit sphereHit, castDistance, hittableLayers, QueryTriggerInteraction.Ignore))
         {
-            OnHit(sphereHit, dir, damage);
+            OnHit(sphereHit, dir, damage, impactKind);
             if (debugDraw) Debug.DrawLine(origin, sphereHit.point, Color.yellow, 0.1f);
             return;
         }
@@ -96,11 +102,11 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         if (debugDraw) Debug.DrawLine(origin, origin + dir * Mathf.Min(distance, 5f), Color.red, 0.1f);
     }
 
-    private void OnHit(RaycastHit hit, Vector3 dir, float damage)
+    private void OnHit(RaycastHit hit, Vector3 dir, float damage, TurretImpactVfx.Kind impactKind)
     {
         if (flightSync == null || flightDelay <= 0f)
         {
-            SpawnImpactVfx(hit, dir);
+            SpawnImpactVfx(hit, dir, hit.collider.GetComponentInParent<Enemy>(), impactKind);
             TryApplyDamage(hit.collider.transform, damage);
             return;
         }
@@ -111,14 +117,17 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         flightSync.AfterFlight(flightDelay, () =>
         {
             if (enemy != null ? !TurretAttackSync.StillAlive(enemy, spawnId) : hitTf == null) return;
-            SpawnImpactVfx(hit, dir);
+            SpawnImpactVfx(hit, dir, enemy, impactKind);
             TryApplyDamage(hitTf, damage);
         });
     }
 
-    private void SpawnImpactVfx(RaycastHit hit, Vector3 fallbackDir)
+    private void SpawnImpactVfx(RaycastHit hit, Vector3 fallbackDir, Enemy enemy, TurretImpactVfx.Kind impactKind)
     {
-        if (impactVfxPrefab)
+        // The shot may land after the enemy moved: draw the impact on the enemy, not where it was.
+        Vector3 point = enemy != null ? new Vector3(enemy.transform.position.x, hit.point.y, enemy.transform.position.z) : hit.point;
+        bool voxel = impactFx != null && impactFx.PlayHit(enemy, point, fallbackDir, impactKind);
+        if (!voxel && impactVfxPrefab)
         {
             Vector3 normal = hit.normal.sqrMagnitude > 0.0001f ? hit.normal : -fallbackDir;
             Vector3 pos = hit.point + normal * impactVfxOffsetAlongNormal;

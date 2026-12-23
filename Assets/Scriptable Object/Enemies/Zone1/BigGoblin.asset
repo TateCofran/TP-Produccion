@@ -20,6 +20,6 @@ MonoBehaviour:
   essenceReward: 3
   abilityDescription: Its ability gives 50% more movement speed to allies within
     its range.
-  icon: {fileID: 21300000, guid: 4b939577ec086b041afd4e093fb24661, type: 3}
+  icon: {fileID: 21300000, guid: 72172f4f730f6e748b40e757311df972, type: 3}
   type: 2
   vulnerableIn: 0

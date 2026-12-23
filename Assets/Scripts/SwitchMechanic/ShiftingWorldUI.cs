@@ -180,6 +180,21 @@ public partial class ShiftingWorldUI : MonoBehaviour
         }
     }
 
+    /// <summary>What to do with the tile or turret already chosen. Null when nothing is being placed.</summary>
+    public string PlacementHint =>
+        tilePlacingMode ? "Click an arrow to place the tile   <b>Tab</b> Next   <b>Enter</b> Place   <b>Esc</b> Cancel"
+        : onTurretClosed != null && selectedTurret != null ? "Click a free cell to place the turret   <b>Esc</b> Cancel"
+        : null;
+
+    /// <summary>Picks a card of the open choice with its number key.</summary>
+    public bool PickOption(int index)
+    {
+        var open = tilePanelRoot && tilePanelRoot.activeSelf ? tileButtons : turretPanelRoot && turretPanelRoot.activeSelf ? turretButtons : null;
+        if (open == null) return false;
+        if (index < open.Length && open[index] && open[index].gameObject.activeSelf) open[index].onClick.Invoke();
+        return true;
+    }
+
     public bool IsTileChoiceActive => onTileClosed != null || tilePlacingMode || (tilePanelRoot && tilePanelRoot.activeSelf);
     public bool IsTurretChoiceActive => onTurretClosed != null || turretPlacingMode || (turretPanelRoot && turretPanelRoot.activeSelf);
 

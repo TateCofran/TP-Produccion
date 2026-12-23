@@ -35,6 +35,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
     }
 
     public EliteController Elite { get; private set; }
+    public EnemyStatusVfx StatusVfx { get; private set; }
     public bool IsElite => Elite != null && Elite.IsElite;
 
     public float RouteProgress
@@ -82,6 +83,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         _visualAnimator = GetComponent<EnemyVisualAnimator>();
         Elite = GetComponent<EliteController>();
         if (Elite == null) Elite = gameObject.AddComponent<EliteController>();
+        StatusVfx = gameObject.AddComponent<EnemyStatusVfx>();
 
         if (data == null)
             Debug.LogError($"[Enemy] {name} has no EnemyData assigned");
@@ -114,6 +116,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
 
         if (_effects != null) _effects.ClearStatus();
         Elite.Clear();
+        StatusVfx.Clear();
         var bountyMarker = GetComponent<BountyMarker>();
         if (bountyMarker != null) bountyMarker.Clear();
         _knockbackImmuneUntil = 0f;

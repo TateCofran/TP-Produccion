@@ -14,11 +14,24 @@ public class TurretInfoPanel : MonoBehaviour
     [SerializeField] private TMP_Text damageText;
 
     [SerializeField] private TMP_Text rangeText;
+    [SerializeField] private TMP_Text fireRateText;
     [SerializeField] private TMP_Text levelText;
-    [SerializeField] private TMP_Text targetModeText;
+    [SerializeField] private TMP_Text realmText;
+
+    [Header("Damage by realm (0 = Mortal, 1 = Shadow)")]
+    [SerializeField] private Image[] realmBoxes;
+    [SerializeField] private Image[] realmIcons;
+    [SerializeField] private TMP_Text[] realmDamage;
+    [SerializeField] private TMP_Text[] realmDealt;
+    [SerializeField] private Button closeButton;
+    [SerializeField] private Image icon;
+    [SerializeField] private CopiesBarUI copies;
 
     [Header("Buttons")]
-    [SerializeField] private Button cycleTargetModeButton;
+    [Tooltip("One per TurretTargeting.TargetingMode, in the same order.")]
+    [SerializeField] private Button[] targetModeButtons;
+    [Tooltip("Hidden for turrets that do not pick a target.")]
+    [SerializeField] private GameObject targetSection;
     [SerializeField] private Button removeButton;
 
     [Header("Optional Refs")]
@@ -26,7 +39,7 @@ public class TurretInfoPanel : MonoBehaviour
     [SerializeField] private TurretDupeSystem dupeSystem;
 
     [Header("Extra Info")]
-    [Tooltip("Optional. Buffs, charge and special effects. When empty, the lines are added under the damage text.")]
+    [Tooltip("Buffs, synergies, charge and special effects.")]
     [SerializeField] private TMP_Text extraInfoText;
     [SerializeField, Min(0.05f)] private float refreshInterval = 0.25f;
 
@@ -35,6 +48,8 @@ public class TurretInfoPanel : MonoBehaviour
 
     private Turret _current;
     public Turret Current => _current;
+    /// <summary>Called with null when it closes.</summary>
+    public static event System.Action<Turret> OnShown;
     private TurretStats _stats;
     private TurretDataHolder _holder;
     private TurretTargeting _targeting;
@@ -69,20 +84,29 @@ public class TurretInfoPanel : MonoBehaviour
         _currentSO = (_holder != null) ? _holder.turretDataSO : null;
 
         if (panelRoot) panelRoot.SetActive(true);
+        OnShown?.Invoke(t);
         RefreshAll();
-
-        if (cycleTargetModeButton)
+        if (closeButton)
         {
-            cycleTargetModeButton.onClick.RemoveAllListeners();
-            cycleTargetModeButton.onClick.AddListener(() =>
+            closeButton.onClick.RemoveAllListeners();
+            closeButton.onClick.AddListener(() =>
             {
-                if (_targeting)
-                {
-                    _targeting.NextMode();
-                    if (targetModeText) targetModeText.text = $"Target: {_targeting.mode}";
-                }
+                if (TurretSelector.Instance != null) TurretSelector.Instance.Deselect();
+                else Hide();
+                GameHud.Unfocus();
             });
-            cycleTargetModeButton.interactable = (_targeting != null);
+        }
+
+        for (int i = 0; i < targetModeButtons.Length; i++)
+        {
+            var mode = (TurretTargeting.TargetingMode)i;
+            targetModeButtons[i].onClick.RemoveAllListeners();
+            targetModeButtons[i].onClick.AddListener(() =>
+            {
+                if (_targeting) _targeting.mode = mode;
+                RefreshTargetMode();
+                GameHud.Unfocus();
+            });
         }
 
         if (removeButton)
@@ -111,13 +135,8 @@ public class TurretInfoPanel : MonoBehaviour
     public void Hide()
     {
         if (panelRoot) panelRoot.SetActive(false);
-        if (extraInfoText)
-        {
-            var holderGo = extraInfoText.transform.parent != null ? extraInfoText.transform.parent.gameObject : null;
-            if (holderGo != null && holderGo != panelRoot) holderGo.SetActive(false);
-        }
-
         _current = null;
+        OnShown?.Invoke(null);
         _stats = null;
         _holder = null;
         _targeting = null;
@@ -132,6 +151,11 @@ public class TurretInfoPanel : MonoBehaviour
             ? _holder.turretDataSO.displayName
             : _current.name.Replace("(Clone)", "").Trim();
         if (nameText) nameText.text = display;
+        if (icon)
+        {
+            icon.sprite = _currentSO != null ? _currentSO.icon : null;
+            icon.enabled = icon.sprite != null;
+        }
 
         RefreshNumbers();
         RefreshTargetMode();
@@ -142,21 +166,58 @@ public class TurretInfoPanel : MonoBehaviour
     {
         if (!_stats) { PutNumbersNA(); return; }
 
-        float dmg = _stats.Damage;
-        float rate = Mathf.Max(0f, _stats.FireRate);
-        float dps = dmg * rate;
-        float rng = _stats.Range;
+        TurretOptionButton.ComputeStats(_currentSO, LevelData(), out float baseDamage, out float baseRange, out float baseRate);
+        ShowStat(damageText, _stats.Damage, baseDamage, "0.#", string.Empty);
+        ShowStat(rangeText, _stats.Range, baseRange, "0.#", string.Empty);
+        ShowStat(fireRateText, _stats.FireRate, baseRate, "0.##", "/s");
+        RefreshRealm();
 
+        if (!extraInfoText) return;
         string extra = BuildExtraInfo();
-        if (extraInfoText)
-        {
-            extraInfoText.text = extra;
-            var holderGo = extraInfoText.transform.parent != null ? extraInfoText.transform.parent.gameObject : null;
-            if (holderGo != null && holderGo != panelRoot && holderGo.activeSelf != extra.Length > 0) holderGo.SetActive(extra.Length > 0);
-        }
-        if (damageText) damageText.text = !extraInfoText && extra.Length > 0 ? $"Damage: {dmg:0.#}\n<size=75%>{extra}</size>" : $"Damage: {dmg:0.#}";
+        extraInfoText.text = extra;
+        if (extraInfoText.gameObject.activeSelf != extra.Length > 0) extraInfoText.gameObject.SetActive(extra.Length > 0);
+    }
 
-        if (rangeText) rangeText.text = $"Range: {rng:0.##}";
+    private static void ShowStat(TMP_Text text, float value, float normal, string format, string unit)
+    {
+        if (!text) return;
+        text.text = value > 0f ? value.ToString(format) + unit : "-";
+        text.color = normal > 0f && value > normal * 1.015f ? UiKit.Good : value < normal * 0.985f ? UiKit.Penalty : UiKit.Ink;
+    }
+
+    private void RefreshRealm()
+    {
+        RefreshRealmBoxes();
+        if (!realmText) return;
+        if (_stats.Affinity == WorldAffinity.Neutral)
+        {
+            realmText.text = "Same in both realms";
+            realmText.color = UiKit.Ink2;
+            return;
+        }
+        float change = (_stats.AffinityMultiplier - 1f) * 100f;
+        realmText.text = $"{WorldNames.For(WorldState.Current)}: {change:+0;-0}% damage";
+        realmText.color = change >= 0f ? EffectPaletteSO.Current.Realm(WorldState.Current) : UiKit.Penalty;
+    }
+
+    /// <summary>Damage in each realm side by side: it is what decides when to switch.</summary>
+    private void RefreshRealmBoxes()
+    {
+        if (realmBoxes == null || realmBoxes.Length < 2) return;
+        var dealt = RunStats.DealtBy(_current);
+        for (int i = 0; i < 2; i++)
+        {
+            var realm = i == 0 ? ShiftingWorldMechanic.World.Normal : ShiftingWorldMechanic.World.Other;
+            bool now = WorldState.Current == realm;
+            Color tone = EffectPaletteSO.Current.Realm(realm);
+            realmBoxes[i].color = now ? Color.Lerp(UiKit.Well, tone, 0.3f) : UiKit.Well;
+            realmIcons[i].color = now ? UiKit.Ink : UiKit.Ink2;
+            float multiplier = _stats.MultiplierIn(realm);
+            float damage = _stats.Damage / Mathf.Max(0.01f, _stats.AffinityMultiplier) * multiplier;
+            realmDamage[i].text = damage > 0f ? damage.ToString("0.#") : "Aura";
+            realmDamage[i].color = damage <= 0f || Mathf.Approximately(multiplier, 1f) ? UiKit.Ink : multiplier > 1f ? UiKit.Good : UiKit.Penalty;
+            realmDealt[i].text = $"{dealt[i]:0} dealt";
+        }
     }
 
     public string BuildExtraInfo()
@@ -188,28 +249,30 @@ public class TurretInfoPanel : MonoBehaviour
 
     private void PutNumbersNA()
     {
-        if (damageText) damageText.text = "Damage: N/A";
-
-        if (rangeText) rangeText.text = "Range: N/A";
+        if (damageText) damageText.text = "-";
+        if (rangeText) rangeText.text = "-";
+        if (fireRateText) fireRateText.text = "-";
     }
 
     private void RefreshTargetMode()
     {
-        if (targetModeText)
-            targetModeText.text = _targeting ? $"Target: {_targeting.mode}" : "Target: N/A";
+        if (targetSection) targetSection.SetActive(_targeting != null);
+        if (_targeting == null) return;
+        for (int i = 0; i < targetModeButtons.Length; i++)
+        {
+            bool on = (int)_targeting.mode == i;
+            UiKit.Skin(targetModeButtons[i], on ? "Bone" : "Block", on ? "Bone" : "BlockHover");
+            targetModeButtons[i].GetComponentInChildren<TMP_Text>().color = on ? UiKit.DarkInk : UiKit.Ink2;
+        }
     }
+
+    private TurretLevelData LevelData() => dupeSystem != null && _currentSO != null ? dupeSystem.GetTurretLevelData(_currentSO) : null;
 
     private void RefreshLevel()
     {
-        int lvl = 1;
-
-        if (dupeSystem != null && _currentSO != null)
-        {
-            var ld = dupeSystem.GetTurretLevelData(_currentSO);
-            if (ld != null && ld.currentLevel > 0) lvl = ld.currentLevel;
-        }
-
-        if (levelText) levelText.text = $"Level: {lvl}";
+        var data = LevelData();
+        if (levelText) levelText.text = $"Lv {(data != null ? Mathf.Max(1, data.currentLevel) : 1)}";
+        if (copies) copies.Show(data != null ? data.currentDupes : 0, data != null ? data.dupesRequiredForNextLevel : 0, data != null ? data.currentLevel : 1, false);
     }
 
     private void HandleLevelUpEvent(TurretDataSO so, TurretLevelData data)

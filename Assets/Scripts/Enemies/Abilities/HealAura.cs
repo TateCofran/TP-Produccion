@@ -10,10 +10,6 @@ public class Ability_HealAura : MonoBehaviour, IEnemyAbility
     [SerializeField] private bool affectSelf = true;
     [SerializeField] private bool drawGizmos = true;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject healPulseVfx;
-    [SerializeField, Min(0f)] private float vfxLifetime = 1.5f;
-
     private AbilityContext _ctx;
     private float _timer;
     private bool _active = true;
@@ -38,6 +34,7 @@ public class Ability_HealAura : MonoBehaviour, IEnemyAbility
 
         EnemyTracker.GetEnemiesInRangeNonAlloc(_ctx.Transform.position, radius, _buffer);
 
+        bool healed = false;
         for (int i = 0; i < _buffer.Count; i++)
         {
             var e = _buffer[i];
@@ -49,13 +46,13 @@ public class Ability_HealAura : MonoBehaviour, IEnemyAbility
             if (healAmount <= 0f) continue;
 
             e.Health.Heal(healAmount);
-            if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
-
-            if (healPulseVfx != null)
-            {
-                VfxPool.Spawn(healPulseVfx, e.transform.position, Quaternion.identity, vfxLifetime, e.transform);
-            }
+            AbilityVfxSO.PlayBody(AbilityVfx.HealReceived, e);
+            healed = true;
         }
+
+        if (!healed) return;
+        if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
+        AbilityVfxSO.PlayArea(AbilityVfx.HealAuraPulse, _ctx.Transform.position, radius);
     }
 
     public void OnDamaged(float dmg, float currentHP, object source) { }

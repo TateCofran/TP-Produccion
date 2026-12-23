@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N13
   displayName: Essence Road
   description: Gain 25% more Mortal Essence.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 93ccfb12a289eea4a8d91a9b421183a7, type: 3}
   category: 0
   entries:
   - stat: 13

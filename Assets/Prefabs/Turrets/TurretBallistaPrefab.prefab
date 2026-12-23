@@ -84,6 +84,7 @@ GameObject:
   - component: {fileID: 646237554452208438}
   - component: {fileID: 611753934399528169}
   - component: {fileID: 610209865303685698}
+  - component: {fileID: 1706063268858632877}
   m_Layer: 8
   m_Name: TurretBallistaPrefab
   m_TagString: Turret
@@ -500,6 +501,25 @@ MonoBehaviour:
   visualScale: 1
   stretchDuration: 0.25
   trailSpacing: 3
+--- !u!114 &1706063268858632877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334482828514810894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a1238d552b70468ad76a407098a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretImpactVfx
+  hit: {fileID: 3730740531138567259, guid: f1c359cc02c1e4e47afd0c08f8042610, type: 3}
+  strong: {fileID: 0}
+  max: {fileID: 0}
+  loop: {fileID: 0}
+  hitScale: 0.65
+  bodyScale: 1
+  loopScale: 1.5
 --- !u!1001 &6797587910667226469
 PrefabInstance:
   m_ObjectHideFlags: 0

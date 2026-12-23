@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N14
   displayName: Narrow Path
   description: One less tile option, but the tile bar fills 35% faster.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad7c59d097f669a46a70d56fc0ecc748, type: 3}
   category: 0
   entries:
   - stat: 1

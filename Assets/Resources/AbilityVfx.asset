@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c94ebb6c4b0159f4bbd4d887a6c24e29, type: 3}
+  m_Name: AbilityVfx
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityVfxSO
+  prefabs:
+  - {fileID: 4768250599193773130, guid: 1114a5c1efec330428aad6c43d880348, type: 3}
+  - {fileID: 4145633223660244740, guid: 7cd3310c8d84836429017987b436ee16, type: 3}
+  - {fileID: 2578781616795241240, guid: bfccddb4b05dc8947a8f335a1a27b4ea, type: 3}
+  - {fileID: 124331696379107293, guid: 9630675c3c4496144ac70222f0af07bd, type: 3}
+  - {fileID: 7617339462626385125, guid: 79d2fd32da024574cb7194fe8a772416, type: 3}
+  - {fileID: 3452239467210031552, guid: 45df54fe386e2cf49853c49ff3a0b6db, type: 3}
+  - {fileID: 6799512600987363467, guid: 2f6ee19ff8e5cf04eb34a1216a756386, type: 3}
+  - {fileID: 1829605236143678317, guid: c7c3905ea00c14844b51f67ef38069f6, type: 3}
+  - {fileID: 5001268104380872377, guid: 39c60533265721d4c84bc4aee3bbb7a2, type: 3}
+  - {fileID: 3977509568433257704, guid: 52f48e72f7edc7944949161f897a88a8, type: 3}
+  - {fileID: 5191087114914100645, guid: 0e55b066285b145469e8f20d5bfc0b78, type: 3}
+  - {fileID: 6883690571763037015, guid: 20ccc9c210d14994f9d354ac0422e0eb, type: 3}
+  - {fileID: 8309177491843470025, guid: 55593ce2141dfe541b1dbf790a0d5510, type: 3}
+  - {fileID: 5792446628190404509, guid: a0835ab35222f2040a4dd5b3a2f752bb, type: 3}
+  - {fileID: 1622732110981971447, guid: 583ea8ef5cffd934ba63e39e627e0b79, type: 3}
+  - {fileID: 3681286224000189852, guid: 52c8c1b4e6d7c23469169eec50d09718, type: 3}
+  - {fileID: 351642930342875625, guid: 3dca62dd927554f4094b6cb34d66a85b, type: 3}
+  - {fileID: 1390700740247506130, guid: 41e0ff0ea95c1cb4c8767816549cc2ff, type: 3}
+  - {fileID: 4176872788156666325, guid: 8c699a9876560934faad79c1bbb5fb32, type: 3}
+  - {fileID: 1721560949066233469, guid: 91f1836ab5b2eec449eaf2a29bf6927d, type: 3}

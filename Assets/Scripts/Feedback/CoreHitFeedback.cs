@@ -7,26 +7,34 @@ public class CoreHitFeedback : MonoBehaviour
     public static CoreHitFeedback Instance { get; private set; }
 
     [Header("Refs")]
-    [Tooltip("HUD canvas. The vignette overlay is built inside it when not assigned.")]
+    [Tooltip("HUD canvas. The flash is built inside it when not assigned.")]
     [SerializeField] private Canvas hudCanvas;
-    [SerializeField] private Image vignette;
+    [SerializeField] private RawImage flash;
 
     [Header("Hit")]
-    [SerializeField] private Color vignetteColor = new Color(0.85f, 0f, 0f, 1f);
-    [SerializeField, Range(0f, 1f)] private float hitAlpha = 0.75f;
-    [SerializeField, Min(0.01f)] private float hitDuration = 0.3f;
+    [Tooltip("Red blocks come in from the edges and leave.")]
+    [SerializeField, Min(0.05f)] private float hitDuration = 0.9f;
     [SerializeField, Range(0f, 1f)] private float hitTrauma = 0.35f;
+    [Tooltip("How much the core sinks before it bounces back.")]
+    [SerializeField, Range(0f, 0.6f)] private float squash = 0.3f;
 
     [Header("Low Health")]
     [SerializeField, Min(0)] private int lowHealthThreshold = 3;
-    [SerializeField, Range(0f, 1f)] private float lowHealthAlpha = 0.25f;
-    [SerializeField, Min(0f)] private float lowHealthPulseSpeed = 2f;
-    [SerializeField, Range(0f, 1f)] private float lowHealthPulseAmount = 0.08f;
 
-    private float hitStart = -999f;
+    private const int Height = 90;
+    private const int Reach = 13;
+
+    private Texture2D texture;
+    private Color32[] pixels;
+    private float pain;
+    private int drawn = -1;
     private bool lowHealth;
+    private int lastHealth = int.MaxValue;
+    private Coroutine sink;
+    private Transform sinking;
+    private Vector3 sinkRest;
 
-    public float CurrentAlpha => vignette != null ? vignette.color.a : 0f;
+    public float CurrentAlpha => flash != null && flash.enabled ? pain : 0f;
     public bool LowHealth => lowHealth;
 
     private void Awake()
@@ -38,12 +46,12 @@ public class CoreHitFeedback : MonoBehaviour
         }
         Instance = this;
         BuildOverlay();
-        SetAlpha(0f);
     }
 
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        if (texture != null) Destroy(texture);
     }
 
     public static void NotifyHit(int currentHealth, int maxHealth)
@@ -53,66 +61,108 @@ public class CoreHitFeedback : MonoBehaviour
 
     public static void NotifyHealth(int currentHealth, int maxHealth)
     {
-        if (Instance != null) Instance.lowHealth = currentHealth > 0 && currentHealth <= Instance.lowHealthThreshold;
+        if (Instance == null) return;
+        Instance.lowHealth = currentHealth > 0 && currentHealth <= Instance.lowHealthThreshold;
+        Instance.lastHealth = currentHealth;
     }
 
     private void OnHit(int currentHealth, int maxHealth)
     {
-        hitStart = Time.unscaledTime;
+        int lost = Mathf.Max(1, Mathf.Min(lastHealth, maxHealth) - currentHealth);
+        bool wasLow = lowHealth;
         lowHealth = currentHealth > 0 && currentHealth <= lowHealthThreshold;
+        lastHealth = currentHealth;
+
+        float mult = FeedbackSettings.Current.FlashMultiplier;
+        pain = Mathf.Max(pain, Mathf.Min(1f, 0.65f + lost * 0.12f) * (mult <= 0f ? 0.35f : mult));
         CameraShake.AddTrauma(hitTrauma);
+        if (lowHealth && !wasLow) GameHud.Note("The core is about to break");
+
+        var core = Core.Active;
+        if (core == null) return;
+        if (DamageNumbers.Instance != null) DamageNumbers.Instance.ShowCoreHit(core.transform.position, lost);
+        if (sink != null)
+        {
+            StopCoroutine(sink);
+            sinking.localScale = sinkRest;
+        }
+        sinking = core.transform;
+        sinkRest = sinking.localScale;
+        sink = StartCoroutine(Sink());
+    }
+
+    private System.Collections.IEnumerator Sink()
+    {
+        const float duration = 0.5f;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            if (sinking == null) yield break;
+            float k = 1f - t / duration;
+            sinking.localScale = Vector3.Scale(sinkRest, new Vector3(1f + k * squash * 0.4f, 1f - k * squash, 1f + k * squash * 0.4f));
+            yield return null;
+        }
+        if (sinking != null) sinking.localScale = sinkRest;
+        sink = null;
     }
 
     private void Update()
     {
-        if (vignette == null) return;
-
-        float baseAlpha = 0f;
-        if (lowHealth)
-        {
-            float pulse = Mathf.Sin(Time.unscaledTime * lowHealthPulseSpeed) * lowHealthPulseAmount;
-            baseAlpha = Mathf.Clamp01(lowHealthAlpha + pulse);
-        }
-
-        float hitAlphaNow = 0f;
-        float k = (Time.unscaledTime - hitStart) / hitDuration;
-        if (k >= 0f && k < 1f) hitAlphaNow = hitAlpha * (1f - k * k);
-
-        float flash = FeedbackSettings.Current.FlashMultiplier;
-        if (flash <= 0f) flash = 0.35f;
-        SetAlpha(Mathf.Max(baseAlpha, hitAlphaNow * flash));
+        if (flash == null || (pain <= 0f && drawn == 0)) return;
+        pain = Mathf.Max(0f, pain - Time.unscaledDeltaTime / hitDuration);
+        int step = Mathf.RoundToInt(pain * 12f);
+        if (step == drawn) return;
+        drawn = step;
+        flash.enabled = step > 0;
+        if (step > 0) Draw(step / 12f);
     }
 
-    private void SetAlpha(float alpha)
+    /// <summary>Same blocks as Enemy Studio: only the border is drawn, and it disappears in less than a second.</summary>
+    private void Draw(float k)
     {
-        if (vignette == null) return;
-        var c = vignetteColor;
-        c.a = alpha;
-        vignette.color = c;
-        vignette.enabled = alpha > 0.001f;
+        int width = Mathf.Clamp(Mathf.CeilToInt((float)Screen.width / Mathf.Max(1, Screen.height) * Height), 40, 400);
+        if (texture == null || texture.width != width)
+        {
+            if (texture != null) Destroy(texture);
+            texture = new Texture2D(width, Height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            pixels = new Color32[width * Height];
+            flash.texture = texture;
+        }
+        System.Array.Clear(pixels, 0, pixels.Length);
+        Color threat = EffectPaletteSO.Current.threat;
+        float reach = 2f + k * (Reach - 2);
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int d = Mathf.Min(Mathf.Min(x, y), Mathf.Min(width - 1 - x, Height - 1 - y));
+                if (d >= Reach)
+                {
+                    x = width - Reach - 1; // skips the middle
+                    continue;
+                }
+                if (d >= reach || VoxelArt.Hash(x, y, 51) < d / reach) continue;
+                Color color = VoxelArt.Shade(threat, (VoxelArt.Hash(x, y, 52) - 0.5f) * 0.6f);
+                color.a = Mathf.Min(1f, k * 1.2f) * (1f - d / reach * 0.7f);
+                pixels[y * width + x] = color;
+            }
+        texture.SetPixels32(pixels);
+        texture.Apply(false);
     }
 
     private void BuildOverlay()
     {
-        if (vignette != null) return;
+        if (flash != null) return;
         if (hudCanvas == null)
         {
             var ui = FindFirstObjectByType<UIController>();
-            if (ui != null) hudCanvas = ui.GetComponentInParent<Canvas>();
+            if (ui != null) hudCanvas = ui.HudCanvas != null ? ui.HudCanvas : ui.GetComponentInParent<Canvas>();
             if (hudCanvas == null) hudCanvas = FindFirstObjectByType<Canvas>();
         }
         if (hudCanvas == null) return;
 
-        var go = new GameObject("CoreHitVignette", typeof(RectTransform), typeof(Image));
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(hudCanvas.rootCanvas.transform, false);
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
+        var rt = UiKit.Fill(hudCanvas.rootCanvas.transform, "CoreHitFlash");
         rt.SetAsFirstSibling();
-        vignette = go.GetComponent<Image>();
-        vignette.sprite = FeedbackSprites.Vignette;
-        vignette.raycastTarget = false;
+        flash = rt.gameObject.AddComponent<RawImage>();
+        flash.raycastTarget = false;
+        flash.enabled = false;
     }
 }

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N05
   displayName: Frozen Ground
   description: Slow tiles slow 15% more.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c3b7909ba39743943aa38e9874e2697f, type: 3}
   category: 0
   entries:
   - stat: 4

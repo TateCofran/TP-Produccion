@@ -84,6 +84,7 @@ GameObject:
   - component: {fileID: 9215578350372050195}
   - component: {fileID: 7705569146404375832}
   - component: {fileID: 4827320463544347433}
+  - component: {fileID: 5306000602747249562}
   m_Layer: 8
   m_Name: TurretGuillotinePrefab
   m_TagString: Turret
@@ -502,6 +503,25 @@ MonoBehaviour:
   visualScale: 1.4
   stretchDuration: 0.25
   trailSpacing: 3
+--- !u!114 &5306000602747249562
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6710500711572100629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a1238d552b70468ad76a407098a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretImpactVfx
+  hit: {fileID: 8027390943479988000, guid: bcf874de99e0d3c488b89989d9b7fc8e, type: 3}
+  strong: {fileID: 7566123916167497863, guid: 1811c95225a9e1942a3ffe4cc813b0d1, type: 3}
+  max: {fileID: 0}
+  loop: {fileID: 0}
+  hitScale: 0.65
+  bodyScale: 1
+  loopScale: 1.5
 --- !u!1001 &4214485014179869385
 PrefabInstance:
   m_ObjectHideFlags: 0

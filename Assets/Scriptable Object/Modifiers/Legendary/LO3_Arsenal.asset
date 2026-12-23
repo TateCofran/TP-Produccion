@@ -15,7 +15,7 @@ MonoBehaviour:
   id: LO3
   displayName: Arsenal
   description: Every turret you place adds 1 copy to every placed turret type.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7a0ac8bfb021654439a13d93f7980a3a, type: 3}
   category: 4
   entries:
   - stat: 36

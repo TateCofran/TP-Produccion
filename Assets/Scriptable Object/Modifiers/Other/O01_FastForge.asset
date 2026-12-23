@@ -15,7 +15,7 @@ MonoBehaviour:
   id: O01
   displayName: Fast Forge
   description: The turret bar fills 20% faster.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: fdd72d5308223fe47a639c54e7e54007, type: 3}
   category: 1
   entries:
   - stat: 15

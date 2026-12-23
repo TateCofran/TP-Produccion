@@ -52,6 +52,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
     private Enemy burningTarget;
     private int burningSpawnId;
     private TurretAttackSync attackSync;
+    private TurretImpactVfx impactFx;
     private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
     private float totalDamageApplied;
 
@@ -60,6 +61,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         stats = GetComponent<ITurretStats>();
         hostTurret = GetComponent<Turret>();
         attackSync = GetComponent<TurretAttackSync>();
+        impactFx = GetComponent<TurretImpactVfx>();
         if (!firePoint) Debug.LogWarning("[FireTurret] firePoint is not assigned");
         tickCountdown = 0f;
 
@@ -159,7 +161,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         }
         else
         {
-            SpawnImpactVfx(hit, shotDir);
+            SpawnImpactVfx(hit, shotDir, shotDir, enemy);
             if (enemy != null) StartOrRefreshBurn(enemy, spawnId);
         }
 
@@ -212,7 +214,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
 
     private void ResolveImpact(RaycastHit hit, Enemy enemyAtShot, int spawnIdAtShot, Vector3 fallbackDir)
     {
-        SpawnImpactVfx(hit, fallbackDir);
+        SpawnImpactVfx(hit, fallbackDir, -fallbackDir, enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot) ? enemyAtShot : null);
 
         if (enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot))
             StartOrRefreshBurn(enemyAtShot, spawnIdAtShot);
@@ -227,10 +229,12 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         burningSpawnId = spawnId;
         totalDamageApplied = 0f;
         tickCountdown = 0f;
+        if (impactFx != null) impactFx.HoldLoop(enemy, float.PositiveInfinity);
     }
 
     private void ClearBurn()
     {
+        if (impactFx != null) impactFx.StopLoop();
         burningTarget = null;
         totalDamageApplied = 0f;
     }
@@ -273,7 +277,8 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
             return;
         }
 
-        if (vfxOnEachTick && impactVfxPrefab)
+        bool voxelBurn = impactFx != null && impactFx.HasLoop;
+        if (vfxOnEachTick && impactVfxPrefab && !voxelBurn)
         {
             Vector3 pos = burningTarget.transform.position + Vector3.up * 0.35f;
             Transform follow = parentVfxToHit ? burningTarget.transform : null;
@@ -306,9 +311,10 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         if (closest != null) StartOrRefreshBurn(closest, closest.SpawnId);
     }
 
-    private void SpawnImpactVfx(RaycastHit hit, Vector3 fallbackDir)
+    private void SpawnImpactVfx(RaycastHit hit, Vector3 fallbackDir, Vector3 shotDir, Enemy enemy)
     {
-        if (impactVfxPrefab)
+        bool voxel = impactFx != null && impactFx.PlayHit(enemy, hit.point, shotDir);
+        if (!voxel && impactVfxPrefab)
         {
             Vector3 normal = hit.normal.sqrMagnitude > 0.0001f ? hit.normal : -fallbackDir;
             Vector3 pos = hit.point + normal * impactVfxOffsetAlongNormal;

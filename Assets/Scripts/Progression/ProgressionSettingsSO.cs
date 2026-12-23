@@ -20,6 +20,9 @@ public class ProgressionSettingsSO : ScriptableObject
     [Header("UI")]
     [Tooltip("Shared effect and realm colors, read from code through EffectPaletteSO.Current.")]
     public EffectPaletteSO effectPalette;
+    public TMPro.TMP_FontAsset uiFont;
+    [Tooltip("Pixel font for titles and big numbers. When empty, the UI font is used in bold.")]
+    public TMPro.TMP_FontAsset titleFont;
 
     [Header("Loadout")]
     [Min(1)] public int minPerColumn = 3;

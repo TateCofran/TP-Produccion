@@ -16,7 +16,7 @@ MonoBehaviour:
   type: aoe
   turretType: 5
   displayName: Mortar
-  icon: {fileID: 21300000, guid: 192b7390c9caa424590081c08573658c, type: 3}
+  icon: {fileID: 21300000, guid: ee1d4a4d4c6aa3e49bbe942ed13a5058, type: 3}
   damage: 14
   range: 9
   fireRate: 0.35

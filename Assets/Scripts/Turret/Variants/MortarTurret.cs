@@ -33,7 +33,8 @@ public class MortarTurret : MonoBehaviour, IShootingBehavior
 
         Vector3 ground = target.position;
         var slot = Host != null && Host.Slot != null ? Host.Slot : GetComponentInParent<CellSlot>();
-        ground.y = slot != null ? slot.transform.position.y : target.position.y;
+        // The slot is at the center of the cell; the shell must land on the road surface.
+        ground.y = slot != null ? slot.transform.position.y + 0.55f : target.position.y + VoxelVfx.RoadSurface + 0.05f;
 
         Vector3 flat = ground - firePoint.position;
         flat.y = 0f;

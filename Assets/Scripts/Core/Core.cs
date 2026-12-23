@@ -1,4 +1,3 @@
-using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -17,16 +16,8 @@ public class Core : MonoBehaviour
     [Header("Screen Shake")]
     [SerializeField] private CinemachineImpulseSource impulseSource;
 
-    [Header("Post Process (Vignette)")]
-    [Tooltip("Volume that contains the Vignette override (Global Volume).")]
+    [Tooltip("Volume with an old red vignette. It stays off: CoreHitFeedback draws the hit.")]
     [SerializeField] private Volume damageVolume;
-    [Tooltip("Maximum vignette intensity when taking damage.")]
-    [SerializeField] private float hitVignetteIntensity = 0.45f;
-    [Tooltip("Speed at which the vignette fades out.")]
-    [SerializeField] private float vignetteFadeSpeed = 4f;
-
-    private Vignette vignette;
-    private Coroutine vignetteCoroutine;
 
     public static Core Active { get; private set; }
 
@@ -47,22 +38,7 @@ public class Core : MonoBehaviour
         currentHealth = maxHealth;
         UIController.Instance?.UpdateCoreHealth(currentHealth, maxHealth);
 
-        if (damageVolume != null && damageVolume.profile != null)
-        {
-            if (damageVolume.profile.TryGet(out vignette))
-            {
-                vignette.intensity.value = 0f;
-                vignette.color.value = Color.red;
-            }
-            else
-            {
-                Debug.LogWarning("[Core] The assigned Volume has no Vignette override");
-            }
-        }
-        else
-        {
-            Debug.LogWarning("[Core] No Volume assigned for the damage effect");
-        }
+        if (damageVolume != null && damageVolume.profile.TryGet(out Vignette vignette)) vignette.intensity.value = 0f;
     }
 
     public int MaxHealth => maxHealth;
@@ -112,39 +88,11 @@ public class Core : MonoBehaviour
 
         TutorialEventHub.RaiseCoreDamaged();
 
-        if (vignette != null)
-        {
-            if (vignetteCoroutine != null)
-                StopCoroutine(vignetteCoroutine);
-
-            vignetteCoroutine = StartCoroutine(HitVignetteRoutine());
-        }
-
         if (!infiniteHealth && currentHealth <= 0)
         {
             Debug.Log("[Core] Core destroyed");
             if (GameManager.Instance != null)
                 GameManager.Instance.GameOver();
         }
-    }
-
-    private IEnumerator HitVignetteRoutine()
-    {
-        vignette.intensity.value = hitVignetteIntensity;
-
-        while (vignette.intensity.value > 0f)
-        {
-            float newValue = Mathf.MoveTowards(
-                vignette.intensity.value,
-                0f,
-                vignetteFadeSpeed * Time.deltaTime
-            );
-            vignette.intensity.value = newValue;
-
-            yield return null;
-        }
-
-        vignette.intensity.value = 0f;
-        vignetteCoroutine = null;
     }
 }

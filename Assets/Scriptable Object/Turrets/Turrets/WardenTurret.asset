@@ -16,7 +16,7 @@ MonoBehaviour:
   type: support
   turretType: 12
   displayName: Warden
-  icon: {fileID: 21300000, guid: 05cebb329a18883419beb0a7ca1c1310, type: 3}
+  icon: {fileID: 21300000, guid: 643675ac91a26e94186700e4557baafb, type: 3}
   damage: 0
   range: 2.5
   fireRate: 0

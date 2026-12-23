@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { enableShadows, makeBipedClips } from './animHelpers.js';
+import { addAbilityReleaseNode, enableShadows, makeBipedClips } from './animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from './voxelBuilder.js';
+import { GOBLIN_RELIEF } from '../models/relief/zone1Relief.js';
 
 // Tamaño de cada voxel: 5 cm (altura total ~1.15 m, pies exactos en Y = 0, mirando hacia +Z)
 const V = 0.05;
@@ -49,7 +50,13 @@ export function buildGoblinScout() {
   const { material: voxelMat, colorCount } = createVoxelPaletteMaterial(
     'Mat_GoblinVoxel',
     PALETTE,
-    { roughness: 0.86, metalness: 0.06 }
+    {
+      roughness: 0.86,
+      metalness: 0.06,
+      kinds: 'skin skin skin leather leather leather metal wood metal metal cloth cloth bone',
+      relief: GOBLIN_RELIEF,
+      names: C,
+    }
   );
 
   // Ojos emisivos separados para que brillen también con Bloom en Unity URP
@@ -298,6 +305,7 @@ export function buildGoblinScout() {
   weaponSocket.add(sg.buildMesh('SpearVoxelMesh', voxelMat, V, [0.5, 0.5, 0.5], colorCount));
 
   enableShadows(root);
+  addAbilityReleaseNode(root);
 
   // Clips pulidos: Idle, Run, Attack, Ability (grito explorador), Death
   const clips = makeBipedClips({

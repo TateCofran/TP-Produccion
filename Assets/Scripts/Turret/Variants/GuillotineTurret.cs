@@ -18,6 +18,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
     private TurretDataHolder holder;
     private TurretStats stats;
     private TurretAttackSync attackSync;
+    private TurretImpactVfx impactFx;
     private float percentMultiplier = 1f;
 
     public float PercentMultiplier { get => percentMultiplier; set => percentMultiplier = Mathf.Max(0f, value); }
@@ -28,6 +29,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
         holder = GetComponent<TurretDataHolder>();
         stats = GetComponent<TurretStats>();
         attackSync = GetComponent<TurretAttackSync>();
+        impactFx = GetComponent<TurretImpactVfx>();
     }
 
     private int Level => stats != null ? Mathf.Max(1, stats.UpgradeLevel) : 1;
@@ -73,6 +75,9 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
 
     private void Cut(Enemy enemy)
     {
+        if (impactFx != null)
+            impactFx.PlayBody(enemy, enemy.transform.position - transform.position,
+                TurretDamageCalculator.IsBossType(enemy.Type) ? TurretImpactVfx.Kind.Strong : TurretImpactVfx.Kind.Hit);
         float percent = PercentFor(enemy.Type);
         float raw = enemy.Health.GetMaxHealth() * percent / 100f;
         LastDamage = TurretDamageCalculator.Compute(raw, enemy);

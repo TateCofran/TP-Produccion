@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Worldless
   description: Turrets always get their affinity bonus and never their off-world
     penalty.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 220855f2ca8783c4ea6f9953b575e4a9, type: 3}
   category: 4
   entries:
   - stat: 34

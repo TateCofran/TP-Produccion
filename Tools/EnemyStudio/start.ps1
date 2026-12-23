@@ -11,6 +11,10 @@ $UnityModelsRoot = Join-Path $ProjectRoot "Assets\Models"
 $UnityEnemiesRoot = Join-Path $UnityModelsRoot "Enemies"
 $UnityTurretsRoot = Join-Path $UnityModelsRoot "Turrets"
 $UnityTilesRoot = Join-Path $UnityModelsRoot "Tiles"
+$UnityImpactsRoot = Join-Path $UnityModelsRoot "Impacts"
+$UnityAbilitiesRoot = Join-Path $UnityModelsRoot "Abilities"
+$UnityHubRoot = Join-Path $UnityModelsRoot "Hub"
+$VfxPresetsRoot = Join-Path $StudioRoot "presets\vfx"
 
 $MimeTypes = @{
     ".html" = "text/html; charset=utf-8"
@@ -28,8 +32,18 @@ $MimeTypes = @{
 
 function Send-JsonResponse {
     param($Response, [int]$StatusCode, $Object)
-    $json = $Object | ConvertTo-Json -Compress
+    $json = $Object | ConvertTo-Json -Depth 12 -Compress
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+    $Response.StatusCode = $StatusCode
+    $Response.ContentType = "application/json; charset=utf-8"
+    $Response.ContentLength64 = $bytes.Length
+    $Response.OutputStream.Write($bytes, 0, $bytes.Length)
+    $Response.OutputStream.Close()
+}
+
+function Send-RawJsonResponse {
+    param($Response, [int]$StatusCode, [string]$JsonText)
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($JsonText)
     $Response.StatusCode = $StatusCode
     $Response.ContentType = "application/json; charset=utf-8"
     $Response.ContentLength64 = $bytes.Length
@@ -119,8 +133,8 @@ try {
                     $safeName = "$safeName.glb"
                 }
 
-                # Determinar carpeta base segura según categoría (Enemies, Turrets o Tiles)
-                $baseRoot = if ($catParam -eq "Turrets") { $UnityTurretsRoot } elseif ($catParam -eq "Tiles") { $UnityTilesRoot } else { $UnityEnemiesRoot }
+                # Determinar carpeta base segura según categoría (Enemies, Turrets, Tiles, Impacts o Abilities)
+                $baseRoot = if ($catParam -eq "Turrets") { $UnityTurretsRoot } elseif ($catParam -eq "Tiles") { $UnityTilesRoot } elseif ($catParam -eq "Impacts") { $UnityImpactsRoot } elseif ($catParam -eq "Abilities") { $UnityAbilitiesRoot } elseif ($catParam -eq "Hub") { $UnityHubRoot } else { $UnityEnemiesRoot }
                 $targetDir = $baseRoot
 
                 if ($catParam -eq "Enemies" -and -not [string]::IsNullOrWhiteSpace($zoneParam)) {
@@ -166,6 +180,65 @@ try {
                 continue
             }
 
+            # API: presets JSON del Editor Visual de VFX (GET lista, POST guarda, DELETE borra)
+            if ($RawPath -eq "/api/vfx-presets") {
+                if ($Request.HttpMethod -eq "GET") {
+                    $items = New-Object System.Collections.Generic.List[string]
+                    if (Test-Path $VfxPresetsRoot) {
+                        Get-ChildItem -Path $VfxPresetsRoot -Filter "*.json" -File | Sort-Object Name | ForEach-Object {
+                            try {
+                                $txt = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8).Trim()
+                                if ($txt.StartsWith("{")) { $items.Add($txt) }
+                            } catch {}
+                        }
+                    }
+                    $joined = ($items -join ",")
+                    Send-RawJsonResponse -Response $Response -StatusCode 200 -JsonText "{`"presets`":[$joined]}"
+                    continue
+                }
+
+                if ($Request.HttpMethod -eq "POST") {
+                    $nameParam = $Request.QueryString["name"]
+                    $safeName = if ($nameParam) { [System.Text.RegularExpressions.Regex]::Replace($nameParam, "[^a-zA-Z0-9_\-]", "") } else { "" }
+                    if ([string]::IsNullOrWhiteSpace($safeName)) {
+                        Send-JsonResponse -Response $Response -StatusCode 400 -Object @{ error = "Nombre de preset inválido" }
+                        continue
+                    }
+                    if (-not (Test-Path $VfxPresetsRoot)) {
+                        New-Item -ItemType Directory -Path $VfxPresetsRoot -Force | Out-Null
+                    }
+                    $ms = New-Object System.IO.MemoryStream
+                    $Request.InputStream.CopyTo($ms)
+                    $bytes = $ms.ToArray()
+                    $ms.Dispose()
+                    if ($bytes.Length -eq 0) {
+                        Send-JsonResponse -Response $Response -StatusCode 400 -Object @{ error = "Preset JSON vacío" }
+                        continue
+                    }
+                    $destPath = Join-Path $VfxPresetsRoot "$safeName.json"
+                    [System.IO.File]::WriteAllBytes($destPath, $bytes)
+                    Write-Host "[VFX-PRESET] Guardado presets/vfx/$safeName.json" -ForegroundColor Magenta
+                    Send-JsonResponse -Response $Response -StatusCode 200 -Object @{ ok = $true; name = $safeName; path = "Tools/EnemyStudio/presets/vfx/$safeName.json" }
+                    continue
+                }
+
+                if ($Request.HttpMethod -eq "DELETE") {
+                    $nameParam = $Request.QueryString["name"]
+                    $safeName = if ($nameParam) { [System.Text.RegularExpressions.Regex]::Replace($nameParam, "[^a-zA-Z0-9_\-]", "") } else { "" }
+                    if ([string]::IsNullOrWhiteSpace($safeName)) {
+                        Send-JsonResponse -Response $Response -StatusCode 400 -Object @{ error = "Nombre de preset inválido" }
+                        continue
+                    }
+                    $destPath = Join-Path $VfxPresetsRoot "$safeName.json"
+                    if (Test-Path $destPath) {
+                        Remove-Item $destPath -Force
+                        Write-Host "[VFX-PRESET] Eliminado presets/vfx/$safeName.json" -ForegroundColor Yellow
+                    }
+                    Send-JsonResponse -Response $Response -StatusCode 200 -Object @{ ok = $true; name = $safeName }
+                    continue
+                }
+            }
+
             # Archivos estáticos
             $RelUrlPath = $RawPath.TrimStart("/")
             if ([string]::IsNullOrEmpty($RelUrlPath)) {
@@ -173,6 +246,11 @@ try {
             }
             $LocalPath = [System.IO.Path]::GetFullPath((Join-Path $StudioRoot ($RelUrlPath -replace "/", "\")))
             $FullStudioRoot = [System.IO.Path]::GetFullPath($StudioRoot)
+            # /unity/... = modelos que hoy están en Assets/Models (solo lectura, para prueba-detalle.html)
+            if ($RelUrlPath -like "unity/*.glb") {
+                $FullStudioRoot = [System.IO.Path]::GetFullPath((Join-Path $ProjectRoot "Assets\Models")) + "\"
+                $LocalPath = [System.IO.Path]::GetFullPath((Join-Path $FullStudioRoot ([System.Uri]::UnescapeDataString($RelUrlPath.Substring(6)) -replace "/", "\")))
+            }
 
             if (-not $LocalPath.StartsWith($FullStudioRoot, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path $LocalPath -PathType Leaf)) {
                 $Response.StatusCode = 404

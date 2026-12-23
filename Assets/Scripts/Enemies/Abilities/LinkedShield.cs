@@ -8,13 +8,9 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
     [SerializeField, Min(1)] private int minionCount = 5;
     [SerializeField, Min(0f)] private float spawnSpreadRadius = 1.5f;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject spawnVfxPrefab;
-    [SerializeField] private GameObject shieldActiveVfxPrefab;
-    [SerializeField, Min(0f)] private float vfxLifetime = 2f;
-
     private AbilityContext _ctx;
     private readonly HashSet<Enemy> _linkedMinions = new HashSet<Enemy>();
+    private readonly Dictionary<Enemy, GameObject> _links = new Dictionary<Enemy, GameObject>();
     private bool _shieldActive;
     private GameObject _shieldVfxInstance;
 
@@ -34,10 +30,7 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
 
         Enemy.OnAnyEnemyKilled += OnAnyEnemyKilled;
 
-        if (shieldActiveVfxPrefab != null && _ctx.Transform != null)
-        {
-            _shieldVfxInstance = VfxPool.Spawn(shieldActiveVfxPrefab, _ctx.Transform.position, Quaternion.identity, 0f, _ctx.Transform);
-        }
+        if (_ctx.Enemy != null) _shieldVfxInstance = AbilityVfxSO.HoldBody(AbilityVfx.LinkedShieldActive, _ctx.Enemy);
     }
 
     public void Tick(float dt)
@@ -74,14 +67,33 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
         if (_ctx.Health != null)
             _ctx.Health.SetInvulnerable(false);
 
-        if (_shieldVfxInstance != null)
-        {
-            VfxPool.Release(_shieldVfxInstance);
-            _shieldVfxInstance = null;
-        }
-
+        ReleaseVfx();
         _linkedMinions.Clear();
         _shieldActive = false;
+    }
+
+    private void OnDisable() => ReleaseVfx();
+
+    private void ReleaseVfx()
+    {
+        if (_shieldVfxInstance != null) VfxPool.Release(_shieldVfxInstance);
+        _shieldVfxInstance = null;
+        foreach (var link in _links.Values) VfxPool.Release(link);
+        _links.Clear();
+    }
+
+    /// <summary>One beam from the boss to each minion that keeps its shield up.</summary>
+    private void LateUpdate()
+    {
+        if (!_shieldActive || _ctx.Enemy == null) return;
+        Vector3 from = AbilityVfxSO.Chest(_ctx.Enemy);
+        foreach (var minion in _linkedMinions)
+        {
+            if (minion == null) continue;
+            Vector3 to = AbilityVfxSO.Chest(minion);
+            if (_links.TryGetValue(minion, out var link) && link != null) AbilityVfxSO.Stretch(link, from, to);
+            else if ((link = AbilityVfxSO.PlayBetween(AbilityVfx.ShieldLink, from, to, loop: true)) != null) _links[minion] = link;
+        }
     }
 
     private void SpawnLinkedMinions()
@@ -131,10 +143,7 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
                 go.transform.position = spawnPos;
             }
 
-            if (spawnVfxPrefab != null)
-            {
-                VfxPool.Spawn(spawnVfxPrefab, spawnPos, Quaternion.identity, vfxLifetime);
-            }
+            AbilityVfxSO.PlayOnRoad(AbilityVfx.LinkedShieldSpawn, spawnPos);
         }
     }
 
@@ -144,6 +153,7 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
         if (!_linkedMinions.Contains(e)) return;
 
         _linkedMinions.Remove(e);
+        if (_links.Remove(e, out var link)) VfxPool.Release(link);
 
         if (_linkedMinions.Count == 0)
         {
@@ -152,11 +162,8 @@ public class Ability_LinkedShield : MonoBehaviour, IEnemyAbility
             if (_ctx.Health != null)
                 _ctx.Health.SetInvulnerable(false);
 
-            if (_shieldVfxInstance != null)
-            {
-                VfxPool.Release(_shieldVfxInstance);
-                _shieldVfxInstance = null;
-            }
+            ReleaseVfx();
+            AbilityVfxSO.PlayBody(AbilityVfx.ShieldBreak, _ctx.Enemy);
         }
     }
 }

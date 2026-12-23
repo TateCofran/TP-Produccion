@@ -6,10 +6,6 @@ public class Ability_SelfHealPeriodic : MonoBehaviour, IEnemyAbility
     [SerializeField, Range(0f, 1f)] private float healPercentOfMaxHP = 0.10f;
     [SerializeField, Min(0.1f)] private float intervalSeconds = 5f;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject healVfxPrefab;
-    [SerializeField, Min(0f)] private float vfxLifetime = 1.5f;
-
     private AbilityContext _ctx;
     private float _timer;
     private bool _active;
@@ -36,10 +32,7 @@ public class Ability_SelfHealPeriodic : MonoBehaviour, IEnemyAbility
         _ctx.Health.Heal(healAmount);
         if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
 
-        if (healVfxPrefab != null)
-        {
-            VfxPool.Spawn(healVfxPrefab, _ctx.Transform.position, Quaternion.identity, vfxLifetime, _ctx.Transform);
-        }
+        AbilityVfxSO.PlayBody(AbilityVfx.SelfHeal, _ctx.Enemy);
     }
 
     public void OnDamaged(float dmg, float currentHP, object source)

@@ -9,10 +9,6 @@ public class Ability_ShieldAuraHpBoost : MonoBehaviour, IEnemyAbility
     [SerializeField, Min(0.1f)] private float checkInterval = 1.0f;
     [SerializeField] private bool affectSelf = true;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject shieldVfxPrefab;
-    [SerializeField, Min(0f)] private float vfxLifetime = 2f;
-
     private AbilityContext _ctx;
     private float _timer;
 
@@ -69,19 +65,19 @@ public class Ability_ShieldAuraHpBoost : MonoBehaviour, IEnemyAbility
             _buffer.Add(e);
         }
 
+        // EnemyStatusVfx draws the shield of whoever gets it
+        bool applied = false;
         for (int i = 0; i < _buffer.Count; i++)
         {
             var enemy = _buffer[i];
             if (enemy == null || enemy.Health == null) continue;
 
-            bool applied = enemy.Health.TryApplyShieldAuraBoost(hpMultiplier);
-            if (applied)
-            {
-                if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
-                if (shieldVfxPrefab != null)
-                    VfxPool.Spawn(shieldVfxPrefab, enemy.transform.position, Quaternion.identity, vfxLifetime, enemy.transform);
-            }
+            applied |= enemy.Health.TryApplyShieldAuraBoost(hpMultiplier);
         }
+
+        if (!applied) return;
+        if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
+        AbilityVfxSO.PlayArea(AbilityVfx.ShieldAuraPulse, center, radius);
     }
 
     private void OnDrawGizmosSelected()

@@ -36,7 +36,7 @@ public class LegendaryCardFX : MonoBehaviour
         built = true;
 
         var graphic = GetComponent<Graphic>();
-        if (graphic != null)
+        if (graphic != null && graphic is not Image { type: Image.Type.Tiled }) // block frames already come in gold
         {
             frame = gameObject.AddComponent<Outline>();
             frame.effectColor = Gold;

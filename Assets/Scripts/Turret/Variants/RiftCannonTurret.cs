@@ -29,6 +29,16 @@ public class RiftCannonTurret : MonoBehaviour, IDamageMultiplierProvider, ITurre
 
     public float CurrentBonus => Mathf.Min(maxBonus, WorldState.TimeInCurrentWorld * bonusPerSecond * chargeRateMultiplier);
 
+    /// <summary>The impact grows with the charge: up to a third, up to two thirds, above.</summary>
+    public TurretImpactVfx.Kind ImpactKind
+    {
+        get
+        {
+            float charge = maxBonus > 0f ? CurrentBonus / maxBonus : 0f;
+            return charge < 1f / 3f ? TurretImpactVfx.Kind.Hit : charge < 2f / 3f ? TurretImpactVfx.Kind.Strong : TurretImpactVfx.Kind.Max;
+        }
+    }
+
     private void Awake()
     {
         renderers = GetComponentsInChildren<Renderer>(true);

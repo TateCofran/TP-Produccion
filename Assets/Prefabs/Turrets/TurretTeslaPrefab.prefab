@@ -84,6 +84,7 @@ GameObject:
   - component: {fileID: 4704178138905472145}
   - component: {fileID: 1445576928720628318}
   - component: {fileID: 5928995340713059394}
+  - component: {fileID: 3751716128640416609}
   m_Layer: 8
   m_Name: TurretTeslaPrefab
   m_TagString: Turret
@@ -520,6 +521,25 @@ MonoBehaviour:
   visualScale: 1
   stretchDuration: 0.3
   trailSpacing: 3
+--- !u!114 &3751716128640416609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7333658948748976991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a1238d552b70468ad76a407098a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretImpactVfx
+  hit: {fileID: 986518929324138185, guid: 7f3826807f2b5084c99ad5387a256660, type: 3}
+  strong: {fileID: 0}
+  max: {fileID: 0}
+  loop: {fileID: 5549907966090520988, guid: abfeb0b17f949b44089b1a644cee004e, type: 3}
+  hitScale: 0.65
+  bodyScale: 1
+  loopScale: 1.5
 --- !u!1001 &930690742617417542
 PrefabInstance:
   m_ObjectHideFlags: 0

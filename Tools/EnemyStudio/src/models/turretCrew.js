@@ -32,6 +32,7 @@ let sharedCrewMat = null;
 function getCrewMaterial() {
   if (!sharedCrewMat) {
     sharedCrewMat = createVoxelPaletteMaterial('Mat_TurretCrewVoxel', CREW_PALETTE, {
+      kinds: 'skin skin fur leather cloth cloth cloth cloth cloth metal metal leather glow glow glow',
       roughness: 0.85,
       metalness: 0.08,
     });
@@ -73,7 +74,9 @@ export function createTinyCrewMember(prefix, { role = 'engineer', prop = 'none' 
     const lg = new VoxelGrid();
     lg.fillBox(0, 0, 0, 0, 2, 1, CC.PANTS);
     lg.set(0, 0, 2, CC.PANTS);
-    leg.add(lg.buildMesh(`${prefix}_LegMesh_${side}`, material, CV, [0.5, 3, 0.5], colorCount));
+    leg.add(lg.buildMesh(`${prefix}_LegMesh_${side}`, material, CV, [0.5, 3, 0.5], colorCount, {
+      relief: (g) => g.fillBox(-1, 0, 4, 2, 1, 5, CC.LEATHER).fillBox(-1, 2, -1, 2, 2, 4, CC.LEATHER),
+    }));
     root.add(leg);
   }
 
@@ -87,7 +90,12 @@ export function createTinyCrewMember(prefix, { role = 'engineer', prop = 'none' 
   tg.fillBox(-2, 0, -1, 2, 0, 1, CC.LEATHER);
   tg.set(0, 0, 1, CC.GOLD);
   tg.fillBox(-1, 1, -2, 1, 3, -2, CC.LEATHER);
-  torso.add(tg.buildMesh(`${prefix}_TorsoMesh`, material, CV, [0.5, 0, 0.5], colorCount));
+  torso.add(tg.buildMesh(`${prefix}_TorsoMesh`, material, CV, [0.5, 0, 0.5], colorCount, {
+    relief: (g) => g
+      .mir(5, 0, -2, 6, 2, 3, CC.LEATHER) // Bolsitos del cinturón
+      .mir(2, 3, 4, 3, 9, 4, CC.LEATHER)  // Tiradores
+      .fillBox(-2, 7, -5, 3, 8, -5, CC.GOLD),
+  }));
 
   const head = new THREE.Group();
   head.name = `${prefix}_Head`;
@@ -107,7 +115,24 @@ export function createTinyCrewMember(prefix, { role = 'engineer', prop = 'none' 
     hg.fillBox(-1, 5, -2, 1, 6, 0, CC.PURPLE);
     hg.set(0, 3, 2, CC.VIOLET);
   }
-  head.add(hg.buildMesh(`${prefix}_HeadMesh`, material, CV, [0.5, 0, 0.5], colorCount));
+  head.add(hg.buildMesh(`${prefix}_HeadMesh`, material, CV, [0.5, 0, 0.5], colorCount, {
+    relief(g) {
+      g.fillBox(0, 3, 6, 1, 4, 6, CC.SKIN_D).fillBox(-2, -1, 6, 3, 2, 6, CC.HAIR).mir(4, 0, 5, 5, 0, 5, CC.HAIR);
+      if (role === 'arcane') {
+        // Sombrero de punta con ala
+        g.fillBox(-6, 6, -6, 7, 6, 7, hatColor).fillBox(-1, 14, -4, 2, 15, -1, hatColor).fillBox(0, 16, -5, 1, 17, -4, hatColor);
+        g.fillBox(-4, 7, 6, 5, 7, 6, CC.VIOLET);
+      } else if (role === 'dark') {
+        // Capucha que cae a los costados
+        g.mir(5, 0, -4, 6, 8, 3, hatColor).fillBox(-4, 0, -5, 5, 8, -5, hatColor).fillBox(-2, 10, -5, 3, 11, 1, hatColor);
+      } else if (role === 'acolyte') {
+        g.mir(5, 6, -4, 5, 6, 5, hatColor).fillBox(-1, 10, 4, 2, 12, 5, hatColor);
+      } else {
+        // Casco con ala y cresta
+        g.fillBox(-5, 6, -5, 6, 6, 7, hatColor).fillBox(0, 10, -4, 1, 11, 4, role === 'fire' ? CC.RED : CC.STEEL);
+      }
+    },
+  }));
 
   for (const side of ['L', 'R']) {
     const sign = side === 'L' ? 1 : -1;
@@ -134,7 +159,9 @@ export function createTinyCrewMember(prefix, { role = 'engineer', prop = 'none' 
       ag.fillBox(0, -4, 1, 0, -2, 2, CC.VIOLET);
     }
 
-    arm.add(ag.buildMesh(`${prefix}_ArmMesh_${side}`, material, CV, [0.5, 0.5, 0.5], colorCount));
+    arm.add(ag.buildMesh(`${prefix}_ArmMesh_${side}`, material, CV, [0.5, 0.5, 0.5], colorCount, {
+      relief: (g) => g.fillBox(-1, -5, -1, 2, -4, 2, CC.LEATHER), // Puño del guante
+    }));
     torso.add(arm);
   }
 
@@ -295,8 +322,9 @@ export function makeGuardBeatTracks(prefix, startPos, endPos, yawForward, yawBac
     const mid = [(startPos[0] + endPos[0]) / 2, startPos[1], (startPos[2] + endPos[2]) / 2];
     const t = [0, 0.3, 0.65, 1.0].map((f) => f * duration);
     return [
-      positionTrack(prefix, [0, duration], [mid, mid]),
-      rotationTrack(prefix, [0, duration], [[0, 0, 0], [0, 0, 0]]),
+      // Sale y vuelve al inicio de la posta (primer cuadro de Idle): sin teletransporte entre clips
+      positionTrack(prefix, [0, 0.2, 0.78, 1].map((f) => f * duration), [startPos, mid, mid, startPos]),
+      rotationTrack(prefix, [0, 0.2, 0.78, 1].map((f) => f * duration), [[0, yawForward, 0], [0, 0, 0], [0, 0, 0], [0, yawForward, 0]]),
       rotationTrack(`${prefix}_Torso`, t, [[8, 0, 0], [20, 0, 0], [14, 0, 0], [8, 0, 0]]),
       rotationTrack(`${prefix}_Arm_R`, t, [[-70, 0, -10], [-120, 0, -18], [-85, 0, -12], [-70, 0, -10]]),
       rotationTrack(`${prefix}_Arm_L`, t, [[-55, -20, 16], [-72, -25, 22], [-60, -20, 16], [-55, -20, 16]]),

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { enableShadows, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
+import { addAbilityReleaseNode, enableShadows, makeAbilityReleaseTrack, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
+import { ZONE3_RELIEF } from './relief/zone3Relief.js';
 
 // Paleta enriquecida Zona 3 (Vampiros, Pesadillas, Ángel Caído)
 const Z3_PALETTE = [
@@ -30,7 +31,13 @@ const C = {
 };
 
 function makeZ3Material(name) {
-  return createVoxelPaletteMaterial(name, Z3_PALETTE, { roughness: 0.76, metalness: 0.16 });
+  return createVoxelPaletteMaterial(name, Z3_PALETTE, {
+    roughness: 0.76,
+    metalness: 0.16,
+    kinds: 'skin skin cloth cloth cloth glow cloth cloth glow metal metal bone skin metal metal',
+    relief: ZONE3_RELIEF[name],
+    names: C,
+  });
 }
 
 // ============================================================================
@@ -229,7 +236,9 @@ export function buildVampiro() {
     rotationTrack('VampireCape', abT, [[6, 0, 0], [28, -16, 0], [66, 20, 0], [32, 8, 0], [10, 0, 0], [6, 0, 0]]),
     positionTrack('BloodWave', [0, 0.44, 0.98, 1.06, 1.25], [[0, 8 * V, 10 * V], [0, 8 * V, 16 * V], [0, 6 * V, 86 * V], [0, 8 * V, 10 * V], [0, 8 * V, 10 * V]]),
     scaleTrack('BloodWave', [0, 0.42, 0.48, 0.92, 1.0, 1.25], [0.001, 0.001, 1.15, 1.65, 0.001, 0.001]),
+    makeAbilityReleaseTrack(0.44, 1.25),
   ]);
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE VAMPIRO (cuerpo entero conectado con piernas unidas!): se lleva las manos al corazón, cae de rodillas y se derrumba de costado hacia adelante!
   const dT = [0, 0.28, 0.62, 1.02, 1.6];
@@ -374,7 +383,9 @@ export function buildPesadilla() {
     rotationTrack('ShadowOrbit', [0, 0.6, 1.2], [[0, 0, 0], [0, 540, 0], [0, 720, 0]]),
     scaleTrack('ShadowOrbit', abT, [1, 1.5, 1.9, 1.35, 1, 1]),
     scaleTrack('ShadowCore', abT, [1, 1.45, 1.85, 1.3, 1, 1]),
+    makeAbilityReleaseTrack(0.45, 1.2),
   ]);
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE PESADILLA (sin estirarse!): pierde la levitación, se retuerce agarrándose el pecho y se estrella de frente contra el suelo con las garras abiertas!
   const dT = [0, 0.22, 0.52, 0.78, 1.35];
@@ -509,7 +520,9 @@ export function buildOjoMaligno() {
     positionTrack('Torso', [0, 0.4, 0.85, 1.3], [[0, 0.96, 0], [0, 1.35, 0], [0, 1.32, 0], [0, 0.96, 0]]),
     scaleTrack('HealHalo', [0, 0.4, 0.85, 1.3], [1, 1.85, 1.75, 1]),
     rotationTrack('HealHalo', [0, 0.65, 1.3], [[0, 0, 0], [0, 360, 0], [0, 720, 0]]),
+    makeAbilityReleaseTrack(0.42, 1.3),
   ]);
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE OJO MALIGNO: el globo ocular SALE EXPULSADO de la cuenca, rebota rodando adelante y se desintegra mientras el cuerpo cae y se disuelve!
   const dT = [0, 0.22, 0.55, 0.88, 1.22, 1.65];
@@ -735,7 +748,9 @@ export function buildProgenitor() {
     scaleTrack('BloodOrbit', abT, [1, 0.35, 0.15, 1.55, 1]),
     rotationTrack('BloodOrbit', [0, 0.7, 1.4], [[0, 0, 0], [0, 540, 0], [0, 720, 0]]),
     scaleTrack('BloodCore', abT, [1, 1.4, 2.1, 1.6, 1]),
+    makeAbilityReleaseTrack(0.72, 1.4),
   ]);
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE PROGENITOR: el corazón de sangre estalla, cae de rodillas con las alas rendidas y se desploma sobre su espada!
   const dT = [0, 0.28, 0.65, 1.05, 1.6];
@@ -968,7 +983,9 @@ export function buildAngelCaido() {
     scaleTrack('AngelCore', abT, [1, 1.65, 2.2, 1.4, 1]),
     rotationTrack('BrokenHalo', [0, 0.75, 1.5], [[0, 0, 14], [0, 540, 14], [0, 720, 14]]),
     scaleTrack('DeathDust', [0, 1.5], [0.001, 0.001]),
+    makeAbilityReleaseTrack(0.7, 1.5),
   ]);
+  addAbilityReleaseNode(root);
 
   // NUEVA MUERTE ÁNGEL CAÍDO: se ARRODILLA lentamente, suelta la lanza al piso, se le caen las alas y el halo, y se DESINTEGRA en partículas luminosas!
   const dT = [0, 0.38, 0.82, 1.25, 1.75, 2.15];

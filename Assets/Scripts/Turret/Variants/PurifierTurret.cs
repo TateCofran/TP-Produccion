@@ -14,6 +14,9 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
 
     private LineRenderer beam;
     private TurretAttackSync attackSync;
+    private TurretImpactVfx impactFx;
+    private Enemy touchedEnemy;
+    private int touchedSpawnId;
     private VoxelShotMotion voxelBeam;
     private Transform beamTarget;
     private Transform beamOrigin;
@@ -26,6 +29,7 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
     private void Awake()
     {
         attackSync = GetComponent<TurretAttackSync>();
+        impactFx = GetComponent<TurretImpactVfx>();
     }
 
     public void Shoot(Transform firePoint, Transform target, ITurretStats stats)
@@ -51,7 +55,9 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
             ShieldedHits++;
         }
 
+        bool hadShield = health.HasHealthShield;
         health.TakeDamage(TurretDamageCalculator.Compute(tickDamage * multiplier, enemy), flags, this);
+        PlayImpact(enemy, target, hadShield && !health.HasHealthShield);
 
         beamOrigin = firePoint;
         beamTarget = target;
@@ -66,6 +72,19 @@ public class PurifierTurret : MonoBehaviour, IShootingBehavior
         EnsureBeam();
         beam.enabled = true;
         UpdateBeam();
+    }
+
+    private void PlayImpact(Enemy enemy, Transform target, bool shieldBroke)
+    {
+        if (impactFx == null) return;
+        Vector3 dir = target.position - transform.position;
+        // The beam ticks many times per second: the hit plays only when it touches a new enemy or after a pause.
+        bool newContact = touchedEnemy != enemy || !enemy.IsSameSpawn(touchedSpawnId) || Time.time - lastTick > tickInterval * 1.6f;
+        touchedEnemy = enemy;
+        touchedSpawnId = enemy.SpawnId;
+        if (shieldBroke) impactFx.PlayHit(enemy, target.position + targetOffset, dir, TurretImpactVfx.Kind.Strong);
+        else if (newContact) impactFx.PlayHit(enemy, target.position + targetOffset, dir);
+        if (!enemy.Health.IsDead()) impactFx.HoldLoop(enemy, tickInterval * 1.6f);
     }
 
     private void Update()

@@ -15,6 +15,12 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
     [Tooltip("Optional. Its type text must be the nameLabel so it can find the turret data.")]
     [SerializeField] private DupeBarUI dupeBar;
     [SerializeField] private GameObject levelUpBadge;
+    [SerializeField] private TMP_Text affinityLabel;
+    [SerializeField] private TMP_Text damageLabel;
+    [SerializeField] private TMP_Text rangeLabel;
+    [SerializeField] private TMP_Text fireRateLabel;
+    [SerializeField] private Image affinityIcon;
+    [SerializeField] private CopiesBarUI copies;
 
     private TurretDataSO turret;
     private TurretLevelData level;
@@ -54,6 +60,23 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (dupeBar != null && dupeBar.isActiveAndEnabled && TurretDupeUI.Instance != null) dupeBar.UpdateDupeBar();
         if (levelLabel != null) levelLabel.text = level != null ? $"Lv {level.currentLevel}" : "Lv 1";
         if (levelUpBadge != null) levelUpBadge.SetActive(WillLevelUp(level));
+
+        if (affinityLabel != null && so != null)
+        {
+            bool neutral = so.affinity == WorldAffinity.Neutral;
+            affinityLabel.text = neutral ? "Both realms" : $"+{so.affinityBonus * 100f:0}% in {(so.affinity == WorldAffinity.Normal ? "Mortal" : "Shadow")}";
+            affinityLabel.color = neutral ? UiKit.Ink2 : EffectPaletteSO.Current.Realm(so.affinity);
+            if (affinityIcon != null)
+            {
+                affinityIcon.sprite = UiKit.Sprite(neutral ? "Swap" : "Up");
+                affinityIcon.color = affinityLabel.color;
+            }
+        }
+        ComputeStats(so, level, out float damage, out float range, out float fireRate);
+        if (damageLabel != null) damageLabel.text = $"{damage:0.#}";
+        if (rangeLabel != null) rangeLabel.text = $"{range:0.#}";
+        if (fireRateLabel != null) fireRateLabel.text = fireRate > 0f ? $"{fireRate:0.##}/s" : "Aura";
+        if (copies != null) copies.Show(level != null ? level.currentDupes : 0, level != null ? level.dupesRequiredForNextLevel : 0, level != null ? level.currentLevel : 1, true);
     }
 
     public static string GetDisplayName(TurretDataSO so)

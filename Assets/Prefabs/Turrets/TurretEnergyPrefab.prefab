@@ -82,6 +82,7 @@ GameObject:
   - component: {fileID: 6405480139700245470}
   - component: {fileID: 8273646260836560820}
   - component: {fileID: 8992188727552174499}
+  - component: {fileID: 7075058276868105701}
   m_Layer: 8
   m_Name: TurretEnergyPrefab
   m_TagString: Turret
@@ -402,6 +403,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   baseEnergyPerSecond: 0.5
   perLevelMultiplier: 0.5
+  pulseInterval: 2.5
+  pulseHeight: 0.7
 --- !u!114 &6405480139700245470
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -461,6 +464,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurretVisualAnimator
   animator: {fileID: 1752149903421316371}
+--- !u!114 &7075058276868105701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7333658948748976991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e44a1238d552b70468ad76a407098a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretImpactVfx
+  hit: {fileID: 2498779208908209626, guid: 537e5c17ca5c56d48a99c99141191a49, type: 3}
+  strong: {fileID: 0}
+  max: {fileID: 0}
+  loop: {fileID: 0}
+  hitScale: 0.65
+  bodyScale: 1
+  loopScale: 1.5
 --- !u!1001 &5993274231119585436
 PrefabInstance:
   m_ObjectHideFlags: 0

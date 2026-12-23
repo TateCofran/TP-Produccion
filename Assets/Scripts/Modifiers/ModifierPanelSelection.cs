@@ -6,6 +6,7 @@ public class ModifierPanelSelection : MonoBehaviour
 {
     public GameObject panel;
     public Transform cardContainer;
+    [SerializeField] private TMPro.TMP_Text titleText;
 
     public GameObject cardNormalWorldPrefab;
     public GameObject cardOtherWorldPrefab;
@@ -61,6 +62,7 @@ public class ModifierPanelSelection : MonoBehaviour
 
         if (panel) panel.SetActive(true);
         onModifierChosen = onChosen;
+        if (titleText) titleText.text = GameModifiersManager.IsLegendary(options[0].Category) ? "Choose a legendary modifier" : "Choose a modifier";
 
         ClearCards();
         currentOptions.Clear();
@@ -116,6 +118,12 @@ public class ModifierPanelSelection : MonoBehaviour
             }
             onChosen?.Invoke();
         });
+    }
+
+    /// <summary>Picks a card with its number key.</summary>
+    public void Pick(int index)
+    {
+        if (index < spawnedCards.Count) spawnedCards[index].GetComponentInChildren<UnityEngine.UI.Button>().onClick.Invoke();
     }
 
     private GameObject GetPrefabFor(ModifierCategory category)

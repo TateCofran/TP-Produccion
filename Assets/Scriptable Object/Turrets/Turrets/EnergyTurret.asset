@@ -16,7 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 3
   displayName: Energy Turret
-  icon: {fileID: 21300000, guid: fa0b41ac091afe743a08fae33621e924, type: 3}
+  icon: {fileID: 21300000, guid: bc76d11cf57aac24bacf892a33dd05d9, type: 3}
   damage: 2
   range: 2
   fireRate: 1

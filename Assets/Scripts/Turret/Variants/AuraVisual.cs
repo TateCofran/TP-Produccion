@@ -59,11 +59,8 @@ public class AuraVisual : MonoBehaviour
         }
     }
 
-    private float GroundY()
-    {
-        var slot = GetComponentInParent<CellSlot>();
-        return slot != null ? slot.transform.position.y : transform.position.y - 0.5f;
-    }
+    // Turrets stand on top of the cell (BaseAnchor is at their origin), so their own height is the ground.
+    private float GroundY() => transform.position.y;
 
     private void EnsureRing()
     {

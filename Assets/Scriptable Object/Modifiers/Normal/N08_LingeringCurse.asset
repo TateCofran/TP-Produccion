@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N08
   displayName: Lingering Curse
   description: Slow and stun last 1 more second after leaving the tile.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2f511c98c6b7a684b8684e4a2580642f, type: 3}
   category: 0
   entries:
   - stat: 7

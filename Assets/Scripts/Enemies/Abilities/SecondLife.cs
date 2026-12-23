@@ -10,9 +10,6 @@ public class Ability_SecondLifeBerserk : MonoBehaviour, IEnemyAbility
     [SerializeField, Min(1f)] private float speedMultiplier = 5f;
     [SerializeField] private float speedBuffDuration = 0f;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject reviveVfx;
-
     private AbilityContext _ctx;
     private bool _used;
 
@@ -74,10 +71,8 @@ public class Ability_SecondLifeBerserk : MonoBehaviour, IEnemyAbility
         }
 
         if (_ctx.Enemy != null) _ctx.Enemy.PlayAbilityVisual();
-        if (reviveVfx != null)
-        {
-            VfxPool.Spawn(reviveVfx, _ctx.Transform.position, Quaternion.identity, 2.0f, _ctx.Transform);
-        }
+        AbilityVfxSO.PlayBody(AbilityVfx.Revive, _ctx.Enemy);
+        if (_ctx.Enemy != null) _ctx.Enemy.StatusVfx.Sprint(speedBuffDuration > 0f ? speedBuffDuration : 9999f);
 
         return true;
     }

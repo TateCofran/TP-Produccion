@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { buildDetailGeometry, chamfer, createToneTexture, makeRules, upscale } from './voxelDetail.js';
+
+// Material -> reglas de detalle. Va aparte de userData para que no viaje al GLB
+const DETAIL = new WeakMap();
 
 const FACES = [
   {
@@ -64,43 +68,25 @@ const FACES = [
 ];
 
 /**
- * Crea un MeshStandardMaterial con una textura de paleta (8x8 px por color).
+ * Crea un MeshStandardMaterial con una textura de paleta (cada color con sus tonos de sombra y luz).
  * - Compatible 100% con glTF 2.0 y Unity URP/Lit sin necesitar shaders custom.
  * - Cada parte del cuerpo termina siendo 1 solo draw call.
+ * - Las mallas que lo usan salen al doble de resolución, biseladas y sombreadas (ver voxelDetail.js).
+ * @param options.kinds tipo de cada color de la paleta ('stone wood metal ...'), define el grano
+ * @param options.relief { nombreDeMalla: (g, C, lado) => ... } relieve extra, en resolución fina
+ * @param options.names constantes de color que recibe `relief`
  */
 export function createVoxelPaletteMaterial(name, paletteHex, options = {}) {
-  const swatchSize = 8;
-  const count = Math.max(1, paletteHex.length);
-  const canvas = document.createElement('canvas');
-  canvas.width = count * swatchSize;
-  canvas.height = swatchSize;
-
-  const ctx = canvas.getContext('2d');
-  paletteHex.forEach((hex, i) => {
-    ctx.fillStyle = typeof hex === 'number'
-      ? `#${hex.toString(16).padStart(6, '0')}`
-      : hex;
-    ctx.fillRect(i * swatchSize, 0, swatchSize, swatchSize);
-  });
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-  texture.flipY = false;
-  texture.needsUpdate = true;
-
   const material = new THREE.MeshStandardMaterial({
     name,
-    map: texture,
+    map: createToneTexture(paletteHex),
     roughness: options.roughness ?? 0.85,
     metalness: options.metalness ?? 0.05,
     emissive: options.emissive ?? 0x000000,
     emissiveIntensity: options.emissiveIntensity ?? 0,
   });
-
-  return { material, colorCount: count };
+  DETAIL.set(material, { rules: makeRules(options.kinds ?? ''), relief: options.relief ?? {}, names: options.names });
+  return { material, colorCount: Math.max(1, paletteHex.length) };
 }
 
 /**
@@ -108,12 +94,52 @@ export function createVoxelPaletteMaterial(name, paletteHex, options = {}) {
  * eliminando todas las caras internas ocultas entre voxels vecinos.
  */
 export class VoxelGrid {
-  constructor() {
+  /** @param fine true si se dibuja directo en resolución fina (medio voxel) */
+  constructor(fine = false) {
     this.cells = new Map();
+    this.fine = fine;
   }
 
+  // --- Resolución fina. El eje de simetría pasa entre x = 0 y x = 1 (y lo mismo en z) ---
+
+  /** Caja espejada en X. */
+  mir(x0, y0, z0, x1, y1, z1, c) {
+    return this.fillBox(x0, y0, z0, x1, y1, z1, c).fillBox(1 - x1, y0, z0, 1 - x0, y1, z1, c);
+  }
+
+  /** Caja espejada en X y en Z (las cuatro esquinas). */
+  mir4(x0, y0, z0, x1, y1, z1, c) {
+    return this.mir(x0, y0, z0, x1, y1, z1, c).mir(x0, y0, 1 - z1, x1, y1, 1 - z0, c);
+  }
+
+  /** Cilindro de cualquier eje ('x', 'y', 'z'). (a, b) es el centro en los otros dos ejes, en orden xyz; 0.5 = eje de simetría. */
+  tube(axis, a, b, t0, t1, r, c, hole = 0, teeth = 0) {
+    for (let i = Math.floor(a - r); i <= a + r; i++) {
+      for (let j = Math.floor(b - r); j <= b + r; j++) {
+        const d = Math.hypot(i - a, j - b);
+        const max = teeth && Math.cos(Math.atan2(j - b, i - a) * teeth) < 0.1 ? r - 1.2 : r;
+        if (d > max || d < hole) continue;
+        if (axis === 'x') this.fillBox(t0, i, j, t1, i, j, c);
+        else if (axis === 'y') this.fillBox(i, t0, j, i, t1, j, c);
+        else this.fillBox(i, j, t0, i, j, t1, c);
+      }
+    }
+    return this;
+  }
+
+  /** Pinta solo los voxels que ya existen dentro de la caja. */
+  paint(x0, y0, z0, x1, y1, z1, c) {
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        for (let z = z0; z <= z1; z++) if (this.has(x, y, z)) this.set(x, y, z, c);
+      }
+    }
+    return this;
+  }
+
+  // Numérica en vez de texto: con el doble de resolución son millones de búsquedas. Alcanza para ±1024 por eje
   _key(x, y, z) {
-    return `${x},${y},${z}`;
+    return ((x + 1024) * 2048 + y + 1024) * 2048 + z + 1024;
   }
 
   set(x, y, z, colorIndex) {
@@ -279,8 +305,18 @@ export class VoxelGrid {
     return geometry;
   }
 
-  buildMesh(name, material, voxelSize, pivot = [0, 0, 0], colorCount = 16) {
-    const geo = this.buildGeometry(voxelSize, pivot, colorCount);
+  /** voxelSize y pivot van siempre en voxels normales, aunque la grilla sea fina. options.relief: relieve solo de esta malla. */
+  buildMesh(name, material, voxelSize, pivot = [0, 0, 0], colorCount = 16, options = {}) {
+    const detail = DETAIL.get(material);
+    let geo;
+    if (detail) {
+      const fine = this.fine ? this : chamfer(upscale(this), detail.rules.round);
+      const [, base, side] = name.match(/^(.*?)(?:_([LR]))?$/);
+      (options.relief ?? detail.relief[name] ?? detail.relief[base])?.(fine, detail.names, side === 'R' ? -1 : 1);
+      geo = buildDetailGeometry(fine, voxelSize / 2, pivot.map((p) => p * 2), colorCount, { ...detail.rules, ...options });
+    } else {
+      geo = this.buildGeometry(voxelSize, pivot, colorCount);
+    }
     const mesh = new THREE.Mesh(geo, material);
     mesh.name = name;
     return mesh;

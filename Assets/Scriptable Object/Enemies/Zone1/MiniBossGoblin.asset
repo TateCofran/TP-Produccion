@@ -20,6 +20,6 @@ MonoBehaviour:
   essenceReward: 15
   abilityDescription: The orc has a lot of health and moves slowly. Its ability grants
     itself a shield equal to 100% of its health when it reaches 25% HP.
-  icon: {fileID: 21300000, guid: 653f3ff6ee1200d4a9f51f8ca5350857, type: 3}
+  icon: {fileID: 21300000, guid: 1d1cd30818a97c04886ec83553b17a38, type: 3}
   type: 3
   vulnerableIn: 0

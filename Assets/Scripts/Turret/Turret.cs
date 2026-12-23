@@ -59,6 +59,8 @@ public class Turret : MonoBehaviour
         if (stats != null)
             stats.OnStatsChanged -= HandleStatsChanged;
         if (TurretManager.Existing != null) TurretManager.Existing.UnregisterTurret(this);
+        if (_disableVfx != null) VfxPool.Release(_disableVfx);
+        _disableVfx = null;
     }
 
     private void Start()
@@ -139,6 +141,7 @@ public class Turret : MonoBehaviour
     }
 
     private Coroutine _disableCo;
+    private GameObject _disableVfx;
     public bool IsTemporarilyDisabled => _disableCo != null;
 
     public void DisableFor(float seconds)
@@ -146,6 +149,8 @@ public class Turret : MonoBehaviour
         if (!isActiveAndEnabled) return;
         if (_disableCo != null) StopCoroutine(_disableCo);
         _disableCo = StartCoroutine(DisableRoutine(seconds));
+        if (_disableVfx != null) VfxPool.Release(_disableVfx);
+        _disableVfx = AbilityVfxSO.PlayTurret(AbilityVfx.TurretDisabled, transform, seconds);
     }
 
     private IEnumerator DisableRoutine(float seconds)
@@ -153,6 +158,7 @@ public class Turret : MonoBehaviour
         ToggleCombat(false);
         yield return new WaitForSeconds(seconds);
         _disableCo = null;
+        _disableVfx = null; // the pool already took it back
         ToggleCombat(isPlaced);
     }
 }

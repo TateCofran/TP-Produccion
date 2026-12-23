@@ -21,6 +21,6 @@ MonoBehaviour:
   abilityDescription: The Progenitor has a lot of health and moves slowly. It heals
     itself by 10% HP every 5 seconds, and when it dies, it spawns 3 vampires where
     it died.
-  icon: {fileID: 21300000, guid: 4673c65eba41d9e4eb6c3efe41b8e8fa, type: 3}
+  icon: {fileID: 21300000, guid: 0b3a17cbe8206da4d9893de4369da202, type: 3}
   type: 13
   vulnerableIn: 0

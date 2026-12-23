@@ -355,11 +355,8 @@ export function buildGuillotineTurret() {
   base.add(bg.buildMesh('FrameMesh', mat, V, [0.5, 0, 0.5], colorCount));
 
   // Contrapeso de piedra/hierro DENTRO de la base que sube cuando cae la cuchilla!
-  const cw = new THREE.Mesh(
-    new THREE.BoxGeometry(4 * V, 3 * V, 3 * V),
-    mat
-  );
-  cw.name = 'Counterweight';
+  const cw = new VoxelGrid().fillBox(0, 0, 0, 3, 2, 2, TC.IRON)
+    .buildMesh('Counterweight', mat, V, [2, 1.5, 1.5], colorCount);
   cw.position.set(0, 4 * V, 0);
   base.add(cw);
 

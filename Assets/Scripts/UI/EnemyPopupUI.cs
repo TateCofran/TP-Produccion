@@ -50,7 +50,7 @@ public class EnemyPopupUI : MonoBehaviour
     private void HandleFirstSpawn(EnemyData data)
     {
         currentData = data;
-        popupIcon.sprite = GetSprite(data.enemyName);
+        popupIcon.sprite = data.icon != null ? data.icon : GetSprite(data.enemyName);
         popupObject.SetActive(true);
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);

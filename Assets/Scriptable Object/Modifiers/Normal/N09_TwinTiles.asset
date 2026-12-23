@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N09
   displayName: Twin Tiles
   description: 20% chance to gain an extra copy when placing a tile.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad7c59d097f669a46a70d56fc0ecc748, type: 3}
   category: 0
   entries:
   - stat: 8

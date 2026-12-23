@@ -15,7 +15,7 @@ MonoBehaviour:
   id: O11
   displayName: Executioner
   description: Turrets deal 50% more damage to enemies below 25% health.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 2f511c98c6b7a684b8684e4a2580642f, type: 3}
   category: 1
   entries:
   - stat: 25

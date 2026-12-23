@@ -15,7 +15,7 @@ MonoBehaviour:
   id: O10
   displayName: Twin Forge
   description: 20% chance to gain an extra copy when choosing a turret.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ad7c59d097f669a46a70d56fc0ecc748, type: 3}
   category: 1
   entries:
   - stat: 24

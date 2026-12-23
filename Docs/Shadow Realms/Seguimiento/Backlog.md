@@ -9,8 +9,12 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 > [!tip] Vista filtrable
 > Abrí [[Backlog.base]] para ver las tareas filtradas y ordenadas por sus propiedades. Necesita el plugin core **Bases** activado.
 
-## Resumen (estado al 2026-11-16)
+## Resumen (estado al 2026-12-22)
 
+- [[Niebla nueva en Enemy Studio]] — Estado: Implementado en Unity; Probado: Parcial; Fecha: 2026-12-22
+- [[Salas del hub en Enemy Studio]] — Estado: Implementado en Unity; Probado: Parcial; Fecha: 2026-12-22
+- [[Detalle voxel e impactos de torretas]] — Estado: Falta en el Editor; Probado: Sí, automático; Fecha: 2026-12-22
+- [[Colores de tiles stun y anti-heal]] — Estado: Falta en el Editor; Probado: No; Fecha: 2026-12-22
 - [[MD15 A - Daño por segundo del Purifier]] — Estado: Hecho (queda en 8); Probado: No; Fecha: 2026-11-16
 - [[MD15 A - Altura máxima de la cámara]] — Estado: Pendiente de decisión; Probado: No; Fecha: 2026-11-16; Commit: 3e054db
 - [[MD15 C - Íconos de Free copy y Bar surge]] — Estado: Falta en el Editor; Probado: No; Fecha: 2026-11-16; Commit: 1fa6c22
@@ -38,3 +42,6 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[MD12 A Sinergias]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: 6ba8c17
 - [[MD12 B+C Élites y bounty]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: 5caa7d3
 - [[MD10 Torretas nuevas (T1–T8)]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-07; Commit: cd725a7
+- [[Habilidades voxel de enemigos]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-22
+- [[UI de partida y menú]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-22
+- [[UI voxel en Enemy Studio]] — Estado: Pasado a Unity; Probado: Parcial; Fecha: 2026-12-22

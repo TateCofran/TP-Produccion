@@ -37,14 +37,14 @@ public class TurretStats : MonoBehaviour, ITurretStats
     public WorldAffinity Affinity => affinity;
     public TurretDataSO Source { get; private set; }
     public bool IsInAffinityWorld => affinity != WorldAffinity.Neutral && WorldState.Matches(affinity);
-    public float AffinityMultiplier
+    public float AffinityMultiplier => MultiplierIn(WorldState.Current);
+
+    public float MultiplierIn(ShiftingWorldMechanic.World world)
     {
-        get
-        {
-            if (affinity == WorldAffinity.Neutral) return 1f;
-            if (GameModifiersManager.Stat(ModifierStat.Worldless) > 0f) return 1f + affinityBonus;
-            return WorldState.Matches(affinity) ? 1f + affinityBonus : 1f - offWorldPenalty;
-        }
+        if (affinity == WorldAffinity.Neutral) return 1f;
+        if (GameModifiersManager.Stat(ModifierStat.Worldless) > 0f) return 1f + affinityBonus;
+        bool matches = affinity == WorldAffinity.Normal == (world == ShiftingWorldMechanic.World.Normal);
+        return matches ? 1f + affinityBonus : 1f - offWorldPenalty;
     }
 
     private IRangeDisplay rangeDisplay;

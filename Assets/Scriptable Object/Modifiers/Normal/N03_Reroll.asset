@@ -15,7 +15,7 @@ MonoBehaviour:
   id: N03
   displayName: Reroll
   description: Reroll the tile options once per selection.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 08d83cfda3326a64d9bc18bd40359fc2, type: 3}
   category: 0
   entries:
   - stat: 2

@@ -54,6 +54,10 @@ public class CameraPanelManager : MonoBehaviour
     [SerializeField] private CinemachineBlenderSettings customBlends;
     [SerializeField] private bool restoreBlendAfterSwap = true;
 
+    [Header("Hub")]
+    [Tooltip("If set, the hub moves the camera (entrance, tabs) instead of the Cinemachine blend.")]
+    [SerializeField] private ShadowRealms.Hub.HubStage hub;
+
     [Header("Flow")]
     [Tooltip("Wait for the blend to finish before playing Alembic and showing panels.")]
     [SerializeField] private bool waitBlendBeforeAlembicAndPanel = true;
@@ -80,6 +84,8 @@ public class CameraPanelManager : MonoBehaviour
 
     private readonly Dictionary<string, Entry> _map = new();
     private string _currentKey;
+
+    public string CurrentKey => _currentKey;
 
     private void Awake()
     {
@@ -140,7 +146,13 @@ public class CameraPanelManager : MonoBehaviour
                 target.animationTimeoutSeconds));
         }
 
-        if (brain != null)
+        if (hub != null)
+        {
+            if (panelController != null) panelController.HideAllExcept(togglePanel);
+            if (togglePanel != null && !targetNeedsToggle) togglePanel.SetActive(false);
+            yield return hub.Travel(target.key, target.camera.transform);
+        }
+        else if (brain != null)
         {
             if (waitBlendBeforeAlembicAndPanel)
             {

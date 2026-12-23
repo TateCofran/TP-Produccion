@@ -11,10 +11,6 @@ public class Ability_SpawnOnDeath : MonoBehaviour, IEnemyAbility
     [Header("Flags")]
     [SerializeField] private bool onlyOnce = true;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject spawnVfxPrefab;
-    [SerializeField, Min(0f)] private float vfxLifetime = 2.0f;
-
     private AbilityContext _ctx;
     private bool _used;
 
@@ -40,6 +36,7 @@ public class Ability_SpawnOnDeath : MonoBehaviour, IEnemyAbility
         if (EnemyPool.Instance == null) return;
 
         Vector3 deathPos = _ctx.Transform.position;
+        AbilityVfxSO.PlayOnRoad(AbilityVfx.DeathSpawn, deathPos);
         IReadOnlyList<Vector3> baseRoute = _ctx.GetRoute != null ? _ctx.GetRoute() : null;
         int wpIndex = _ctx.GetWaypointIndex != null ? _ctx.GetWaypointIndex() : 0;
 
@@ -80,11 +77,6 @@ public class Ability_SpawnOnDeath : MonoBehaviour, IEnemyAbility
                 enemy.Init(route);
                 enemy.MarkAsSummoned();
                 WaveManager.Instance?.RegisterExtraEnemies(1);
-            }
-
-            if (spawnVfxPrefab != null)
-            {
-                VfxPool.Spawn(spawnVfxPrefab, spawnPos, Quaternion.identity, vfxLifetime);
             }
         }
     }

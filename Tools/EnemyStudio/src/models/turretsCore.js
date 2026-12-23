@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { enableShadows, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
+import { TURRET_RELIEF } from './relief/turretRelief.js';
 import {
   createTinyCrewMember,
   makeChannelerTracks,
@@ -42,7 +43,13 @@ export const TC = {
 };
 
 export function makeTurretMat(name) {
-  return createVoxelPaletteMaterial(name, TURRET_PALETTE, { roughness: 0.78, metalness: 0.22 });
+  return createVoxelPaletteMaterial(name, TURRET_PALETTE, {
+    roughness: 0.78,
+    metalness: 0.22,
+    kinds: 'stone stone stone wood wood metal metal metal metal metal metal glow cloth leather glow glow',
+    relief: TURRET_RELIEF[name],
+    names: TC,
+  });
 }
 
 /**
@@ -703,6 +710,9 @@ export function buildEnergyTurret() {
     rotationTrack('Crystal', [0, 1.3, 2.6], [[0, 0, 0], [0, 180, 0], [0, 360, 0]]),
     rotationTrack('TurretHead', [0, 1.3, 2.6], [[0, 0, 12], [0, -180, 12], [0, -360, 12]]),
     // Paquetes de energía subiendo constantemente desde las fuentes hacia el cristal!
+    // Nacen en la fuente y se absorben en el cristal: escala 0 en los extremos, así la vuelta al inicio no se ve
+    scaleTrack('EnergyPacket_1', [0, 0.2, 1.1, 1.3, 1.35, 1.55, 2.4, 2.6], [0.001, 1, 1, 0.001, 0.001, 1, 1, 0.001]),
+    scaleTrack('EnergyPacket_2', [0, 0.45, 0.65, 0.7, 0.9, 1.75, 1.95, 2.0, 2.2, 2.6], [1, 1, 0.001, 0.001, 1, 1, 0.001, 0.001, 1, 1]),
     positionTrack('EnergyPacket_1', [0, 1.3, 1.35, 2.6], [[0, 3 * V, 0], [0, 15 * V, 0], [0, 3 * V, 0], [0, 15 * V, 0]]),
     positionTrack('EnergyPacket_2', [0, 0.65, 0.7, 1.95, 2.0, 2.6], [[0, 9 * V, 0], [0, 15 * V, 0], [0, 3 * V, 0], [0, 15 * V, 0], [0, 3 * V, 0], [0, 9 * V, 0]]),
     scaleTrack('PowerSources', [0, 1.3, 2.6], [1, 1.12, 1]),
@@ -714,6 +724,8 @@ export function buildEnergyTurret() {
   const fire = new THREE.AnimationClip('Fire', 1.1, [
     scaleTrack('Crystal', [0, 0.25, 0.55, 1.1], [1, 1.42, 1.1, 1]),
     rotationTrack('Crystal', [0, 0.55, 1.1], [[0, 0, 0], [0, 180, 0], [0, 360, 0]]),
+    scaleTrack('EnergyPacket_1', [0, 0.12, 0.43, 0.55, 0.6, 0.72, 0.98, 1.1], [0.001, 1, 1, 0.001, 0.001, 1, 1, 0.001]),
+    scaleTrack('EnergyPacket_2', [0, 1.1], [1, 1]),
     positionTrack('EnergyPacket_1', [0, 0.55, 0.6, 1.1], [[0, 3 * V, 0], [0, 15 * V, 0], [0, 3 * V, 0], [0, 15 * V, 0]]),
     positionTrack('EnergyPacket_2', [0, 0.55, 1.1], [[0, 9 * V, 0], [0, 15 * V, 0], [0, 9 * V, 0]]),
     positionTrack('Projectile', [0, 0.15, 0.9, 1.0, 1.1], [[0, 17 * V, 0], [0, 23 * V, 8 * V], [0, 38 * V, 46 * V], [0, 17 * V, 0], [0, 17 * V, 0]]),
@@ -823,8 +835,8 @@ export function buildBallistaTurret() {
       [8.0 * V, 1.5 * V, 4.5 * V],
     ]),
     rotationTrack('Helper1', [0, 1.5, 2.0, 3.4], [[0, 180, 0], [0, -90, 0], [0, 0, 0], [0, 180, 0]]),
-    rotationTrack('Helper1_Leg_L', [0, 0.5, 1.0, 1.5, 2.5, 3.4], [[28, 0, 0], [-28, 0, 0], [28, 0, 0], [0, 0, 0], [28, 0, 0], [-28, 0, 0]]),
-    rotationTrack('Helper1_Leg_R', [0, 0.5, 1.0, 1.5, 2.5, 3.4], [[-28, 0, 0], [28, 0, 0], [-28, 0, 0], [0, 0, 0], [-28, 0, 0], [28, 0, 0]]),
+    rotationTrack('Helper1_Leg_L', [0, 0.4, 0.8, 1.2, 1.5, 2.0, 2.35, 2.7, 3.05, 3.4], [0, 28, -28, 28, 0, 0, 28, -28, 28, 0].map((a) => [a, 0, 0])),
+    rotationTrack('Helper1_Leg_R', [0, 0.4, 0.8, 1.2, 1.5, 2.0, 2.35, 2.7, 3.05, 3.4], [0, -28, 28, -28, 0, 0, -28, 28, -28, 0].map((a) => [a, 0, 0])),
   ];
 
   const stairFire = [
@@ -865,7 +877,7 @@ export function buildBallistaTurret() {
     headName: 'TurretHead',
     headY: 11.2 * V,
     crewNames: ['Op', 'Helper1', 'Helper2'],
-    projectileNames: ['Projectile'],
+    barrelName: 'Projectile', // La flecha está siempre montada: crece con la torreta y no aparece de golpe en Idle
   });
 
   return { group: root, animations: [idle, fire, ...lifecycle], joints: ['TurretHead', 'Projectile', 'Op', 'Helper1', 'Helper2'] };

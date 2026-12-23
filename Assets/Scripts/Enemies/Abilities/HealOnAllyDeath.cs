@@ -6,10 +6,6 @@ public class Ability_HealOnAllyDeath : MonoBehaviour, IEnemyAbility
     [SerializeField, Min(0f)] private float radius = 2.5f;
     [SerializeField, Range(0f, 1f)] private float healPercent = 0.15f;
 
-    [Header("FX (optional)")]
-    [SerializeField] private GameObject healVfxPrefab;
-    [SerializeField, Min(0f)] private float vfxLifetime = 1.5f;
-
     private AbilityContext _ctx;
     private bool _active;
     private bool _subscribed;
@@ -80,7 +76,7 @@ public class Ability_HealOnAllyDeath : MonoBehaviour, IEnemyAbility
 
         _ctx.Health.Heal(amount);
 
-        if (healVfxPrefab != null)
-            VfxPool.Spawn(healVfxPrefab, _ctx.Transform.position, Quaternion.identity, vfxLifetime, _ctx.Transform);
+        AbilityVfxSO.PlayBetween(AbilityVfx.SoulDrain, AbilityVfxSO.Chest(killed), AbilityVfxSO.Chest(_ctx.Enemy), loop: false);
+        AbilityVfxSO.PlayBody(AbilityVfx.HealReceived, _ctx.Enemy);
     }
 }

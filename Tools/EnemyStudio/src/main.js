@@ -4,8 +4,10 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import GUI from 'lil-gui';
 import { MODELS } from './models/registry.js';
+import { installMaterials } from './voxelUi.js';
 import { createGameUISimulator } from './uiPreview.js';
 import { createHubEntranceSimulator } from './hubPreview.js';
+import { createVfxEditorController } from './vfxEditorUI.js';
 
 // --- DOM ---
 const viewport = document.getElementById('viewport');
@@ -14,6 +16,7 @@ const btnModeGrid = document.getElementById('btn-mode-grid');
 const btnModeSingle = document.getElementById('btn-mode-single');
 const btnModeGame = document.getElementById('btn-mode-game');
 const btnModeHub = document.getElementById('btn-mode-hub');
+const btnModeVfx = document.getElementById('btn-mode-vfx');
 const gridFiltersEl = document.getElementById('grid-filters');
 
 const hudEl = document.getElementById('hud');
@@ -30,6 +33,8 @@ const zoneRow = document.getElementById('zone-row');
 const zoneSelect = document.getElementById('zone-select');
 const turretDestRow = document.getElementById('turret-dest-row');
 const tileDestRow = document.getElementById('tile-dest-row');
+const impactDestRow = document.getElementById('impact-dest-row');
+const abilityDestRow = document.getElementById('ability-dest-row');
 
 const statTris = document.getElementById('stat-tris');
 const statMeshes = document.getElementById('stat-meshes');
@@ -67,7 +72,7 @@ function showToast(message, type = 'ok', duration = 3400) {
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x141822);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 160);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 260);
 camera.position.set(0, 14, 22);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -110,6 +115,8 @@ const singleStage = new THREE.Group();
 const gridStage = new THREE.Group();
 scene.add(singleStage, gridStage);
 
+installMaterials();
+
 // Simulador 3D + Recreación interactiva de UI del juego Shadow Realms
 const gameSim = createGameUISimulator({
   scene,
@@ -117,6 +124,10 @@ const gameSim = createGameUISimulator({
   controls,
   lights: { hemiLight, sunLight, rimLight },
   showToast,
+  onExitToMenu: () => {
+    setViewMode('hub');
+    hubSim.goToPlay();
+  },
 });
 
 // Recreación Voxel de la Entrada (Main Title -> Puertas -> Hub Interior)
@@ -173,7 +184,7 @@ singleStage.add(humanRef);
 
 // Piso amplio del modo Grilla
 const gridFloor = new THREE.Mesh(
-  new THREE.PlaneGeometry(80, 80),
+  new THREE.PlaneGeometry(120, 120),
   new THREE.MeshStandardMaterial({ color: 0x171c26, roughness: 0.96, metalness: 0.0 })
 );
 gridFloor.rotation.x = -Math.PI / 2;
@@ -181,7 +192,7 @@ gridFloor.position.y = -0.005;
 gridFloor.receiveShadow = true;
 gridStage.add(gridFloor);
 
-const gridFloorLines = new THREE.GridHelper(60, 30, 0x2a364c, 0x202736);
+const gridFloorLines = new THREE.GridHelper(96, 48, 0x2a364c, 0x202736);
 gridFloorLines.position.y = 0.001;
 gridStage.add(gridFloorLines);
 
@@ -194,6 +205,17 @@ const gltfLoader = new GLTFLoader();
 const clock = new THREE.Clock();
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+
+// Editor Visual de VFX Voxel
+const vfxEditor = createVfxEditorController({
+  scene,
+  camera,
+  controls,
+  exporter,
+  gltfLoader,
+  showToast,
+  disposeObject,
+});
 
 let viewMode = localStorage.getItem('voxelStudio.viewMode') || 'grid';
 let activeGridFilter = localStorage.getItem('voxelStudio.gridFilter') || 'all';
@@ -451,7 +473,14 @@ function buildGridShowcase(filter = activeGridFilter) {
       { title: 'TORRETAS — BÁSICAS Y ASEDIO', accent: '#45b8ff', items: MODELS.filter((m) => m.group === 'Torretas').slice(0, 7) },
       { title: 'TORRETAS — ESPECIALES Y SOPORTE', accent: '#ffd54a', items: MODELS.filter((m) => m.group === 'Torretas').slice(7) },
       { title: 'TILES — CAMINOS Y PASTO', accent: '#c7bfb0', items: MODELS.filter((m) => m.group === 'Tiles').slice(0, 6) },
-      { title: 'TILES — EFECTOS, CORE Y PORTAL', accent: '#73ccff', items: MODELS.filter((m) => m.group === 'Tiles').slice(6) }
+      { title: 'TILES — EFECTOS, CORE Y PORTAL', accent: '#73ccff', items: MODELS.filter((m) => m.group === 'Tiles').slice(6, 12) },
+      { title: 'CELDAS 1x1 CONTINUAS (UNITY)', accent: '#62b846', items: MODELS.filter((m) => m.group === 'Tiles').slice(12) },
+      { title: 'IMPACTOS — BÁSICAS Y ELEMENTALES', accent: '#ff7b24', items: MODELS.filter((m) => m.group === 'Impactos').slice(0, 8) },
+      { title: 'IMPACTOS — ASEDIO Y RIFT', accent: '#e048ff', items: MODELS.filter((m) => m.group === 'Impactos').slice(8, 16) },
+      { title: 'IMPACTOS — EJECUCIÓN Y AURAS', accent: '#42ff96', items: MODELS.filter((m) => m.group === 'Impactos').slice(16) },
+      { title: 'HABILIDADES — EMP Y CURACIÓN', accent: '#3ae87b', items: MODELS.filter((m) => m.group === 'Habilidades').slice(0, 7) },
+      { title: 'HABILIDADES — ESCUDOS Y VÍNCULOS', accent: '#3dd4ff', items: MODELS.filter((m) => m.group === 'Habilidades').slice(7, 14) },
+      { title: 'HABILIDADES — REVIVIR, SUMMON Y VELOCIDAD', accent: '#c95aff', items: MODELS.filter((m) => m.group === 'Habilidades').slice(14) }
     );
   } else if (filter === 'Enemies') {
     rowDefs.push(
@@ -469,6 +498,18 @@ function buildGridShowcase(filter = activeGridFilter) {
       { title: 'TILES — CAMINOS Y PASTO', accent: '#c7bfb0', items: list.slice(0, 6) },
       { title: 'TILES — EFECTOS, CORE Y PORTAL', accent: '#73ccff', items: list.slice(6, 12) },
       { title: 'CELDAS 1x1 CONTINUAS (UNITY)', accent: '#62b846', items: list.slice(12) }
+    );
+  } else if (filter === 'Impactos') {
+    rowDefs.push(
+      { title: 'IMPACTOS — BASIC, SNIPER, FIRE, TESLA, BALLISTA', accent: '#ff7b24', items: list.slice(0, 8) },
+      { title: 'IMPACTOS — MORTAR, RIFT CANNON, PURIFIER', accent: '#e048ff', items: list.slice(8, 16) },
+      { title: 'IMPACTOS — GUILLOTINE, REAPER Y PULSOS', accent: '#42ff96', items: list.slice(16) }
+    );
+  } else if (filter === 'Habilidades') {
+    rowDefs.push(
+      { title: 'HABILIDADES — EMP, TORRETAS Y CURACIÓN', accent: '#3ae87b', items: list.slice(0, 7) },
+      { title: 'HABILIDADES — ESCUDOS Y VÍNCULOS', accent: '#3dd4ff', items: list.slice(7, 14) },
+      { title: 'HABILIDADES — REVIVIR, INVOCACIÓN Y VELOCIDAD', accent: '#c95aff', items: list.slice(14) }
     );
   } else {
     rowDefs.push({ title: filter.toUpperCase(), accent: '#4f8cff', items: list });
@@ -516,16 +557,23 @@ function buildGridShowcase(filter = activeGridFilter) {
       plaque.position.set(0, 0.012, 1.66);
       cellGroup.add(plaque);
 
-      // Modelo Voxel
+      // Modelo Voxel (AoEs grandes se reducen solo visualmente en la celda de grilla; el GLB exporta 1:1)
       const built = entry.build();
       const modelGroup = built.group;
-      cellGroup.add(modelGroup);
+      if (entry.gridScale) {
+        const previewWrap = new THREE.Group();
+        previewWrap.scale.setScalar(entry.gridScale);
+        previewWrap.add(modelGroup);
+        cellGroup.add(previewWrap);
+      } else {
+        cellGroup.add(modelGroup);
+      }
 
       const metrics = analyzeModel(modelGroup, built.animations || []);
       totalTris += metrics.triangles;
 
       // Hitbox invisible para clic / hover cómodo sobre toda la celda
-      const hitH = Math.max(1.8, metrics.size.y + 0.4);
+      const hitH = Math.min(3.4, Math.max(1.8, metrics.size.y + 0.4));
       const hitbox = new THREE.Mesh(
         new THREE.BoxGeometry(2.6, hitH, 2.8),
         new THREE.MeshBasicMaterial({ visible: false })
@@ -604,15 +652,15 @@ function applyGridItemAnim(item, mode) {
   };
 
   let chosen = null;
-  if (mode === 'idle') chosen = findBy(['Idle']);
-  else if (mode === 'action') chosen = findBy(['Fire', 'Run', 'Walk', 'Attack', 'Idle']);
-  else if (mode === 'special') chosen = findBy(['Build', 'Ability', 'Attack', 'Idle']);
-  else if (mode === 'end') chosen = findBy(['Destroy', 'Death', 'Idle']);
+  if (mode === 'idle') chosen = findBy(['Idle', 'Loop', 'Play']);
+  else if (mode === 'action') chosen = findBy(['Fire', 'Run', 'Walk', 'Attack', 'Play', 'Loop', 'Idle']);
+  else if (mode === 'special') chosen = findBy(['Build', 'Ability', 'Attack', 'Play', 'Loop', 'Idle']);
+  else if (mode === 'end') chosen = findBy(['Destroy', 'Death', 'End', 'Play', 'Loop', 'Idle']);
 
   if (chosen) {
     const act = item.mixer.clipAction(chosen);
     act.reset();
-    act.time = mode === 'idle' || mode === 'action' ? (item.phase % chosen.duration) : 0;
+    act.time = (mode === 'idle' || mode === 'action') && chosen.duration > 0 ? (item.phase % chosen.duration) : 0;
     act.play();
     item.activeAction = act;
   }
@@ -987,18 +1035,12 @@ function loadSingleModel(modelId, frameCam = true) {
   modelSelect.value = entry.id;
   localStorage.setItem('voxelStudio.selectedId', entry.id);
 
-  if (entry.category === 'Turrets') {
-    zoneRow.classList.add('hidden');
-    turretDestRow.classList.remove('hidden');
-    tileDestRow.classList.add('hidden');
-  } else if (entry.category === 'Tiles') {
-    zoneRow.classList.add('hidden');
-    turretDestRow.classList.add('hidden');
-    tileDestRow.classList.remove('hidden');
-  } else {
-    zoneRow.classList.remove('hidden');
-    turretDestRow.classList.add('hidden');
-    tileDestRow.classList.add('hidden');
+  zoneRow.classList.toggle('hidden', entry.category !== 'Enemies');
+  turretDestRow.classList.toggle('hidden', entry.category !== 'Turrets');
+  tileDestRow.classList.toggle('hidden', entry.category !== 'Tiles');
+  impactDestRow.classList.toggle('hidden', entry.category !== 'Impacts');
+  abilityDestRow.classList.toggle('hidden', entry.category !== 'Abilities');
+  if (entry.category === 'Enemies') {
     zoneSelect.value = entry.defaultZone || '';
   }
 
@@ -1038,9 +1080,13 @@ function setSingleCameraPreset(preset) {
   box.getCenter(center);
   box.getSize(size);
 
-  const radius = Math.max(size.x, size.y, size.z, 1.0);
+  const radius = Math.max(size.x, size.y, size.z, currentEntry?.previewRadius || 1.0);
   const dist = radius * 2.15;
-  controls.target.copy(center);
+  if (currentEntry?.category === 'Impacts' || currentEntry?.category === 'Abilities') {
+    controls.target.set(0, Math.max(0.35, center.y), 0);
+  } else {
+    controls.target.copy(center);
+  }
 
   switch (preset) {
     case 'front':
@@ -1070,12 +1116,15 @@ function setSingleCameraPreset(preset) {
 // CAMBIO DE MODO (GRILLA <-> INDIVIDUAL <-> SIMULACIÓN + UI <-> ENTRADA + HUB)
 // ============================================================================
 function setViewMode(mode, focusModelId = null) {
-  if (!['grid', 'single', 'game', 'hub'].includes(mode)) mode = 'grid';
+  if (!['grid', 'single', 'game', 'hub', 'vfx'].includes(mode)) mode = 'grid';
   if (viewMode === 'game' && mode !== 'game') {
     gameSim.exit();
   }
   if (viewMode === 'hub' && mode !== 'hub') {
     hubSim.exit();
+  }
+  if (viewMode === 'vfx' && mode !== 'vfx') {
+    vfxEditor.exit();
   }
 
   viewMode = mode;
@@ -1085,7 +1134,8 @@ function setViewMode(mode, focusModelId = null) {
   const isSingle = mode === 'single';
   const isGame = mode === 'game';
   const isHub = mode === 'hub';
-  const isFullSim = isGame || isHub;
+  const isVfx = mode === 'vfx';
+  const isFullSim = isGame || isHub || isVfx;
 
   singleStage.visible = isSingle;
   gridStage.visible = isGrid;
@@ -1094,6 +1144,7 @@ function setViewMode(mode, focusModelId = null) {
   btnModeSingle.classList.toggle('active', isSingle);
   btnModeGame.classList.toggle('active', isGame);
   btnModeHub.classList.toggle('active', isHub);
+  btnModeVfx.classList.toggle('active', isVfx);
   gridFiltersEl.classList.toggle('hidden', !isGrid);
 
   hudEl.classList.toggle('hidden', isFullSim);
@@ -1105,7 +1156,9 @@ function setViewMode(mode, focusModelId = null) {
   actionsSingleEl.classList.toggle('hidden', !isSingle);
   actionsGridEl.classList.toggle('hidden', !isGrid);
 
-  if (isHub) {
+  if (isVfx) {
+    vfxEditor.enter();
+  } else if (isHub) {
     hubSim.enter();
   } else if (isGame) {
     gameSim.enter();
@@ -1136,9 +1189,13 @@ function updatePointer(ev) {
 }
 
 renderer.domElement.addEventListener('pointermove', (ev) => {
-  if (viewMode !== 'grid') return;
+  if (viewMode !== 'grid' && viewMode !== 'game') return;
   updatePointer(ev);
   raycaster.setFromCamera(pointer, camera);
+  if (viewMode === 'game') {
+    gameSim.handlePointerMove(raycaster);
+    return;
+  }
 
   const hitboxes = gridItems.map((i) => i.hitbox);
   const hits = raycaster.intersectObjects(hitboxes, false);
@@ -1196,7 +1253,7 @@ renderer.domElement.addEventListener('pointerup', (ev) => {
 // ============================================================================
 // INICIALIZACIÓN DE SELECTORES, BOTONES Y ATAJOS
 // ============================================================================
-const groupsOrder = ['Zona 1', 'Zona 2', 'Zona 3', 'Torretas', 'Tiles'];
+const groupsOrder = ['Zona 1', 'Zona 2', 'Zona 3', 'Torretas', 'Tiles', 'Impactos', 'Habilidades'];
 for (const gName of groupsOrder) {
   const optGroup = document.createElement('optgroup');
   optGroup.label = gName;
@@ -1225,6 +1282,10 @@ btnNext.addEventListener('click', () => stepModel(1));
 
 window.addEventListener('keydown', (ev) => {
   if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return;
+  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub')) {
+    document.body.classList.toggle('clean-ui');
+    return;
+  }
   if (viewMode === 'game') {
     gameSim.handleKeyDown(ev);
     return;
@@ -1238,6 +1299,7 @@ btnModeGrid.addEventListener('click', () => setViewMode('grid'));
 btnModeSingle.addEventListener('click', () => setViewMode('single'));
 btnModeGame.addEventListener('click', () => setViewMode('game'));
 btnModeHub.addEventListener('click', () => setViewMode('hub'));
+btnModeVfx.addEventListener('click', () => setViewMode('vfx'));
 
 document.querySelectorAll('#grid-filters .pill').forEach((pill) => {
   pill.classList.toggle('active', pill.dataset.filter === activeGridFilter);
@@ -1300,7 +1362,9 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.1);
 
-  if (viewMode === 'hub') {
+  if (viewMode === 'vfx') {
+    vfxEditor.update(dt);
+  } else if (viewMode === 'hub') {
     hubSim.update(dt);
   } else if (viewMode === 'game') {
     gameSim.update(dt);

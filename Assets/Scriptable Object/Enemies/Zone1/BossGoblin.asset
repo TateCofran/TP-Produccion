@@ -20,6 +20,6 @@ MonoBehaviour:
   essenceReward: 50
   abilityDescription: The Orc King has the highest amount of health and moves extremely
     slowly, but its ability spawns 3 goblins every 5 seconds.
-  icon: {fileID: 21300000, guid: 77bf837e19228cc4a9fc632119fe93e8, type: 3}
+  icon: {fileID: 21300000, guid: 0c5f51680fe032148a5e137429bde0e0, type: 3}
   type: 4
   vulnerableIn: 0

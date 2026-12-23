@@ -1,101 +1,5 @@
 import * as THREE from 'three';
 import { enableShadows, makeGlowMaterial } from '../enemies/animHelpers.js';
-import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
-
-const PALETTE = [
-  '#2c3442', // 0: Hierro oscuro
-  '#454f62', // 1: Acero medio
-  '#6c788e', // 2: Acero claro
-  '#c99636', // 3: Bronce / latón
-  '#e8c454', // 4: Oro brillante
-  '#1b2029', // 5: Banda cinta oscura
-  '#2c3342', // 6: Banda cinta clara
-  '#3b5438', // 7: Pasto tile
-  '#c7bfb0', // 8: Camino adoquín
-  '#e03628', // 9: Lava / Fire rojo
-  '#66d0ff', // 10: Hielo / Tesla cian
-  '#ffd933', // 11: Stun / Oro amarillo
-  '#9e45d9', // 12: Anti-heal púrpura
-  '#7a5234', // 13: Madera torreta
-  '#ece2c8', // 14: Mármol / Purifier
-  '#ff8a24', // 15: Brasa naranja
-];
-
-const K = {
-  IRON_D: 0, IRON_M: 1, IRON_L: 2, BRASS: 3, GOLD: 4,
-  BELT_D: 5, BELT_L: 6,
-  GRASS: 7, ROAD: 8, RED: 9, CYAN: 10, YELLOW: 11, PURPLE: 12,
-  WOOD: 13, MARBLE: 14, EMBER: 15,
-};
-
-let sharedConvMat = null;
-function getConvMat() {
-  if (!sharedConvMat) {
-    sharedConvMat = createVoxelPaletteMaterial('Mat_HubConveyorVoxel', PALETTE, {
-      roughness: 0.8,
-      metalness: 0.22,
-    });
-    sharedConvMat.material.userData.shared = true;
-  }
-  return sharedConvMat;
-}
-
-function buildTransitTile(kind) {
-  const { material, colorCount } = getConvMat();
-  const g = new VoxelGrid();
-  const road =
-    kind === 'dps' ? K.RED :
-    kind === 'slow' ? K.CYAN :
-    kind === 'stun' ? K.YELLOW :
-    kind === 'curse' ? K.PURPLE : K.ROAD;
-  const side = kind === 'dps' ? K.IRON_D : kind === 'slow' ? K.MARBLE : K.GRASS;
-
-  g.fillBox(-4, 0, -4, 3, 0, 3, K.IRON_D);
-  for (let x = -4; x <= 3; x++) {
-    for (let z = -4; z <= 3; z++) {
-      g.set(x, 1, z, (x >= -2 && x <= 1) ? road : side);
-    }
-  }
-  g.set(-3, 2, -3, road);
-  g.set(2, 2, 2, road);
-  return g.buildMesh(`TransitTile_${kind}`, material, 0.11, [0, 0, 0], colorCount);
-}
-
-function buildTransitTurret(variant) {
-  const { material, colorCount } = getConvMat();
-  const g = new VoxelGrid();
-  g.fillBox(-3, 0, -3, 3, 1, 3, K.IRON_D);
-  g.fillBox(-2, 2, -2, 2, 3, 2, K.ROAD);
-
-  if (variant === 'fire') {
-    g.fillBox(-2, 4, -2, 2, 7, 2, K.IRON_D);
-    g.fillBox(-1, 5, -1, 1, 8, 1, K.RED);
-    g.fillBox(0, 6, 2, 0, 7, 5, K.EMBER);
-  } else if (variant === 'tesla') {
-    g.fillBox(-2, 4, -2, 2, 5, 2, K.IRON_L);
-    g.fillBox(-1, 6, -1, 1, 9, 1, K.GOLD);
-    g.fillBox(-2, 7, -2, 2, 7, 2, K.CYAN);
-    g.fillBox(-1, 10, -1, 1, 11, 1, K.CYAN);
-  } else if (variant === 'mortar') {
-    g.fillBox(-3, 4, -2, 3, 6, 2, K.WOOD);
-    g.fillBox(-2, 6, -2, 2, 9, 2, K.IRON_D);
-    g.fillBox(-2, 9, -2, 2, 9, 2, K.GOLD);
-  } else if (variant === 'sniper') {
-    g.fillBox(-2, 4, -2, 2, 6, 2, K.WOOD);
-    g.fillBox(-1, 6, -1, 1, 7, 2, K.IRON_L);
-    g.fillBox(0, 6, 2, 0, 7, 7, K.IRON_L);
-    g.set(0, 8, 3, K.CYAN);
-  } else if (variant === 'purifier') {
-    g.fillBox(-2, 4, -2, 2, 8, 2, K.MARBLE);
-    g.fillBox(-1, 9, -1, 1, 11, 1, K.GOLD);
-    g.fillBox(-2, 10, 0, 2, 10, 0, K.GOLD);
-  } else {
-    g.fillBox(-2, 4, -2, 2, 6, 2, K.IRON_L);
-    g.fillBox(-1, 5, 2, 1, 6, 6, K.IRON_D);
-    g.set(0, 7, 0, K.CYAN);
-  }
-  return g.buildMesh(`TransitTurret_${variant}`, material, 0.095, [0.5, 0, 0.5], colorCount);
-}
 
 // ============================================================================
 // SEGMENTO DE TUBO TRANSPARENTE STRICTAMENTE ORTOGONAL + CAJAS DE CODO 90°!
@@ -159,7 +63,7 @@ function buildOrthogonalTubeSegment(a, b, radius, glassMat, ringMat, glowMat) {
 /**
  * Caja de codo 90° limpia (marco cúbico de bronce + vidrio interior) para unir tramos ortogonales
  */
-function buildElbowJunction(pos, radius, glassMat, ringMat, glowMat) {
+function buildElbowJunction(pos, radius, glassMat, ringMat, glowMat, openings) {
   const box = new THREE.Group();
   box.position.copy(pos);
   const s = radius * 2 + 0.12;
@@ -179,12 +83,17 @@ function buildElbowJunction(pos, radius, glassMat, ringMat, glowMat) {
       box.add(ex, ey, ez);
     }
   }
-  // Cubo de vidrio interior
-  const innerGlass = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.96, radius * 1.96, radius * 1.96), glassMat);
-  box.add(innerGlass);
+  // Vidrio en las caras cerradas; por las abiertas entran y salen las piezas
+  for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+    const normal = new THREE.Vector3(...n);
+    if (openings.some((o) => o.dot(normal) > 0.9)) continue;
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(...n.map((c) => (c ? 0.05 : radius * 2))), glassMat);
+    pane.position.copy(normal).multiplyScalar(radius);
+    box.add(pane);
+  }
 
   // Pequeños nodos luminosos en las esquinas del codo
-  const nodeGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+  const nodeGeo = new THREE.BoxGeometry(0.26, 0.26, 0.26);
   for (const sx of [-h, h]) {
     const n = new THREE.Mesh(nodeGeo, glowMat);
     n.position.set(sx, h, h);
@@ -193,7 +102,8 @@ function buildElbowJunction(pos, radius, glassMat, ringMat, glowMat) {
   return box;
 }
 
-function buildConveyorBeltStructure(startPos, endPos, width, frameMat, slatMat, accentMat) {
+/** `open` = metros sin baranda en cada punta, donde se cargan o se agarran las piezas. */
+function buildConveyorBeltStructure(startPos, endPos, width, frameMat, slatMat, accentMat, open = [0, 0]) {
   const belt = new THREE.Group();
   const dir = new THREE.Vector3().subVectors(endPos, startPos);
   const len = dir.length();
@@ -206,8 +116,8 @@ function buildConveyorBeltStructure(startPos, endPos, width, frameMat, slatMat, 
   belt.add(deck);
 
   for (const sx of [-1, 1]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, len), accentMat);
-    rail.position.set(sx * (width * 0.5 + 0.05), 0.02, 0);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, len - open[0] - open[1]), accentMat);
+    rail.position.set(sx * (width * 0.5 + 0.05), 0.02, (open[0] - open[1]) / 2);
     belt.add(rail);
   }
 
@@ -247,9 +157,9 @@ function buildGiantDropChute(x, z, frameMat, brassMat, glowMat) {
 
   const outer = 2.6;
   const wallT = 0.36;
-  const hCurb = 1.05;
+  const hCurb = 0.8; // Bajo: los constructores (1.25 m) tienen que poder tirar piezas por encima
 
-  // Brocal cuadrado monumental (y = 0..1.05m) con 4 paredes dejando el hueco central abierto!
+  // Brocal cuadrado monumental (y = 0..0.8m) con 4 paredes dejando el hueco central abierto!
   for (let i = 0; i < 4; i++) {
     const ang = (i * Math.PI) / 2;
     const w = new THREE.Mesh(new THREE.BoxGeometry(outer, hCurb, wallT), frameMat);
@@ -276,14 +186,21 @@ function buildGiantDropChute(x, z, frameMat, brassMat, glowMat) {
   }
   chute.add(dispatchRing);
 
-  // Pozo oscuro central (para tapar el piso de la sala y dar sensación de profundidad real!)
-  const voidWell = new THREE.Mesh(
-    new THREE.PlaneGeometry(outer - wallT * 2 + 0.05, outer - wallT * 2 + 0.05),
+  // Pozo real: el piso de la sala tiene el hueco abierto (ver buildLargeWingHall) y el conducto
+  // se ve hacia abajo hasta perderse en un fondo oscuro.
+  const shaft = new THREE.Mesh(
+    new THREE.BoxGeometry(outer + 0.1, 11, outer + 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x14243a, roughness: 0.95, side: THREE.BackSide })
+  );
+  shaft.position.y = -6.0;
+  chute.add(shaft);
+  const shaftBottom = new THREE.Mesh(
+    new THREE.PlaneGeometry(outer, outer),
     new THREE.MeshBasicMaterial({ color: 0x05070e })
   );
-  voidWell.rotation.x = -Math.PI / 2;
-  voidWell.position.y = 0.06;
-  chute.add(voidWell);
+  shaftBottom.rotation.x = -Math.PI / 2;
+  shaftBottom.position.y = -11.4;
+  chute.add(shaftBottom);
 
   // Conducto gigante de vidrio transparente + anillos bajando -10m debajo del piso!
   const chuteGlass = new THREE.MeshStandardMaterial({
@@ -311,35 +228,81 @@ function buildGiantDropChute(x, z, frameMat, brassMat, glowMat) {
   return { group: chute, dispatchRing, wellLight };
 }
 
-function buildPolylineSampler(points) {
-  const segLens = [];
-  let total = 0;
-  for (let i = 0; i < points.length - 1; i++) {
-    const d = points[i].distanceTo(points[i + 1]);
-    segLens.push(d);
-    total += d;
-  }
-  return {
-    total,
-    sample(u) {
-      const dist = THREE.MathUtils.clamp(u, 0, 0.9999) * total;
-      let acc = 0;
-      for (let i = 0; i < segLens.length; i++) {
-        if (acc + segLens[i] >= dist || i === segLens.length - 1) {
-          const lt = segLens[i] > 0 ? (dist - acc) / segLens[i] : 0;
-          const pos = new THREE.Vector3().lerpVectors(points[i], points[i + 1], THREE.MathUtils.clamp(lt, 0, 1));
-          const dir = new THREE.Vector3().subVectors(points[i + 1], points[i]).normalize();
-          return { pos, dir };
+/** Hueco oscuro en un muro: la pieza entra y sale de ahí en vez de atravesar la pared. */
+function buildWallHole(pos, size) {
+  const hole = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color: 0x04060b }));
+  hole.position.copy(pos);
+  return hole;
+}
+
+const BELT_Y = 1.1; // a la altura de los bancos (0.6 m sobre el piso)
+const REST_Y = BELT_Y + 0.05;
+const BELT_SPEED = 1.2;
+const TUBE_SPEED = 5.4;
+const GAP = 1.05; // separación mínima entre piezas
+const MAX_RIDERS = 9;
+
+/**
+ * Un recorrido de cinta (o cinta -> tubo -> cinta). Las piezas entran por un extremo, hacen fila y esperan
+ * al final hasta que alguien las toma. Si la fila se llena, no entra ninguna más.
+ */
+function createLine({ pathFor, inLen, outLen, entry, rest = 0.4, belts }) {
+  const riders = []; // de la primera a la última
+  const sample = (r) => {
+    let d = r.dist;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const len = r.pts[i].distanceTo(r.pts[i + 1]);
+      if (d <= len || i === r.pts.length - 2) return r.item.position.lerpVectors(r.pts[i], r.pts[i + 1], Math.min(1, d / len));
+      d -= len;
+    }
+    return r.item.position;
+  };
+  const line = {
+    riders,
+    canEnter: () => !riders.length || (riders.length < MAX_RIDERS && riders[riders.length - 1].dist > entry + GAP),
+    enter(item) {
+      const pts = pathFor(item.userData.height);
+      const total = pts.reduce((sum, p, i) => sum + (i ? p.distanceTo(pts[i - 1]) : 0), 0);
+      riders.push({ item, pts, total, dist: entry, speed: 0 });
+    },
+    ready: () => riders.length > 0 && riders[0].dist >= riders[0].total - rest - 0.01,
+    front: () => riders[0]?.item,
+    take: () => riders.shift().item,
+    update(dt) {
+      const waiting = line.ready();
+      let ahead = -GAP; // la primera no tiene a nadie delante
+      for (const r of riders) {
+        const outAt = r.total - outLen;
+        const inTube = outLen > 0 && r.dist > inLen && r.dist < outAt - 0.6;
+        r.speed += THREE.MathUtils.clamp((inTube ? TUBE_SPEED : BELT_SPEED) - r.speed, -12 * dt, 6 * dt);
+        let limit = Math.min(r.total - rest, r.total - ahead - GAP);
+        if (waiting) limit = Math.min(limit, Math.max(outAt, r.dist)); // con una pieza esperando, la cinta de salida frena
+        const next = Math.max(r.dist, Math.min(limit, r.dist + r.speed * dt));
+        if (next === r.dist) r.speed = 0;
+        const before = r.item.position.clone();
+        r.dist = next;
+        const pos = sample(r);
+        const dx = pos.x - before.x;
+        const dz = pos.z - before.z;
+        if (r.item.userData.turns && Math.hypot(dx, dz) > 0.004) {
+          const diff = Math.atan2(dx, dz) - r.item.rotation.y;
+          r.item.rotation.y += (diff - Math.PI * 2 * Math.round(diff / (Math.PI * 2))) * Math.min(1, dt * 7);
         }
-        acc += segLens[i];
+        ahead = r.total - r.dist;
       }
-      return { pos: points[0].clone(), dir: new THREE.Vector3(1, 0, 0) };
+      belts.forEach((b, i) => {
+        if (i === belts.length - 1 && waiting) return;
+        b.run = (b.run || 0) + dt * BELT_SPEED;
+        const step = b.len / b.slats.length;
+        b.slats.forEach((slat, n) => (slat.position.z = -b.len * 0.5 + n * step + (b.run % step)));
+      });
     },
   };
+  return line;
 }
 
 // ============================================================================
-// SISTEMA COMPLETO: CINTAS LIMPIAS + TUBOS 90° ORTOGONALES + TUBO GIGANTE HACIA ABAJO!
+// SISTEMA COMPLETO: CINTAS + TUBOS ORTOGONALES + POZO DE DESPACHO
 // ============================================================================
 export function createHubConveyorSystem() {
   const root = new THREE.Group();
@@ -348,224 +311,143 @@ export function createHubConveyorSystem() {
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x353f52, roughness: 0.75, metalness: 0.35 });
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xc99636, roughness: 0.5, metalness: 0.48 });
   const slatMat = new THREE.MeshStandardMaterial({ color: 0x202633, roughness: 0.92, metalness: 0.08 });
-
-  const tileGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xa8e8ff,
-    transparent: true,
-    opacity: 0.24,
-    roughness: 0.12,
-    metalness: 0.15,
-    depthWrite: false,
-  });
-  const turretGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xffd098,
-    transparent: true,
-    opacity: 0.24,
-    roughness: 0.12,
-    metalness: 0.15,
-    depthWrite: false,
-  });
-
+  const glass = (color) => new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.2, roughness: 0.12, metalness: 0.15, depthWrite: false });
   const cyanGlow = makeGlowMaterial('Mat_TubeGlowCyan', 0x55e8ff, 0x00a8ff, 2.2);
   const amberGlow = makeGlowMaterial('Mat_TubeGlowAmber', 0xff9b36, 0xe85500, 2.2);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  // ==========================================================================
-  // LÍNEA 1 — TILES (100% ÁNGULOS RECTOS 90°! CERO COLISIONES CON TANQUES!)
-  //   0->1: Cinta recta corta al lado del banco de tallado (NO cruza tanques ni alquimista!)
-  //   1->2: Subida vertical EXACTA 90° por encima de toda la sala (y = 1.35 -> 7.8)
-  //   2->3: Tramo horizontal EXACTO 90° en -Z a altura de techo (z = -14.2 -> -19.8)
-  //   3->4: Gran recta EXACTA 90° en +X cruzando Sala Izq -> FONDO SALA CENTRAL -> Sala Der!
-  //   4->5: Tramo horizontal EXACTO 90° en +Z en techo Sala Der (z = -19.8 -> -7.6)
-  //   5->6: Bajada vertical EXACTA 90° hasta la tarima de recepción de Tiles (y = 7.8 -> 1.35)
-  //   6->7: Cinta recta corta de entrega sobre la tarima de Tiles
-  // ==========================================================================
-  const tilePathPoints = [
-    new THREE.Vector3(-44.4, 1.35, -10.7),
-    new THREE.Vector3(-44.4, 1.35, -14.2),
-    new THREE.Vector3(-44.4, 7.80, -14.2),
-    new THREE.Vector3(-44.4, 7.80, -19.8),
-    new THREE.Vector3( 49.4, 7.80, -19.8),
-    new THREE.Vector3( 49.4, 7.80,  -7.6),
-    new THREE.Vector3( 49.4, 1.35,  -7.6),
-    new THREE.Vector3( 46.8, 1.35,  -7.6),
-  ];
+  // Los tubos viajan a z = -19.1: por delante de los pilares del fondo y por debajo de las vigas del techo.
+  const TUBE_Z = -19.1;
 
-  // ==========================================================================
-  // LÍNEA 2 — TORRETAS (100% ÁNGULOS RECTOS 90°! CERO COLISIONES CON HORNO!)
-  //   0->1: Cinta recta corta desde el banco de forja hacia +X (delante del horno!)
-  //   1->2: Subida vertical EXACTA 90° (y = 1.35 -> 4.8)
-  //   2->3: Tramo horizontal EXACTO 90° en -Z pasando al costado libre del horno (x = -33.2)
-  //   3->4: Gran recta EXACTA 90° en +X cruzando FONDO SALA CENTRAL (y = 4.8, z = -19.8) -> Sala Der!
-  //   4->5: Tramo horizontal EXACTO 90° en +Z sobre el sector Torretas (x = +34.4)
-  //   5->6: Bajada vertical EXACTA 90° hasta la tarima de recepción de Torretas
-  //   6->7: Cinta recta corta de entrega sobre la tarima de Torretas
-  // ==========================================================================
-  const turretPathPoints = [
-    new THREE.Vector3(-37.4, 1.35, -10.8),
-    new THREE.Vector3(-32.8, 1.35, -10.8),
-    new THREE.Vector3(-32.8, 4.80, -10.8),
-    new THREE.Vector3(-32.8, 4.80, -19.8),
-    new THREE.Vector3( 34.4, 4.80, -19.8),
-    new THREE.Vector3( 34.4, 4.80,  -7.8),
-    new THREE.Vector3( 34.4, 1.35,  -7.8),
-    new THREE.Vector3( 36.2, 1.35,  -7.8),
-  ];
-
-  // 1) Cintas rectas limpias (sin ángulos rectos superpuestos!)
-  const animatedBelts = [];
-  const addBelt = (pA, pB, w, accent) => {
-    const b = buildConveyorBeltStructure(pA, pB, w, frameMat, slatMat, accent);
-    root.add(b.group);
-    animatedBelts.push(b);
-  };
-  addBelt(tilePathPoints[0], tilePathPoints[1], 1.15, cyanGlow);
-  addBelt(tilePathPoints[6], tilePathPoints[7], 1.15, cyanGlow);
-  addBelt(turretPathPoints[0], turretPathPoints[1], 1.15, amberGlow);
-  addBelt(turretPathPoints[6], turretPathPoints[7], 1.15, amberGlow);
-
-  // 2) Tubos transparentes STRICTAMENTE ORTOGONALES (tramos 1..6) + Cajas de Codo 90° en cada esquina!
-  const tileR = 0.86;
-  for (let i = 1; i < 6; i++) {
-    root.add(buildOrthogonalTubeSegment(tilePathPoints[i], tilePathPoints[i + 1], tileR, tileGlassMat, brassMat, cyanGlow));
-  }
-  for (let i = 1; i <= 6; i++) {
-    root.add(buildElbowJunction(tilePathPoints[i], tileR, tileGlassMat, brassMat, cyanGlow));
+  /** Cinta de entrada -> codo -> tubo -> codo -> cinta de salida. La cinta pasa por dentro de los dos codos. */
+  function tubeLine({ start, up, down, end, top, radius, glassMat, glow, entry }) {
+    const low = BELT_Y + radius - 0.1; // el piso del codo queda justo debajo de la cinta
+    const tube = [
+      V(up.x, low, up.z), V(up.x, top, up.z), V(up.x, top, TUBE_Z),
+      V(down.x, top, TUBE_Z), V(down.x, top, down.z), V(down.x, low, down.z),
+    ];
+    const dirTo = (a, b) => b.clone().sub(a).setY(b.y - a.y).normalize();
+    for (let i = 0; i < 5; i++) root.add(buildOrthogonalTubeSegment(tube[i], tube[i + 1], radius, glassMat, brassMat, glow));
+    const flat = (a, b) => V(b.x - a.x, 0, b.z - a.z).normalize();
+    tube.forEach((p, i) => {
+      const openings = [i ? dirTo(p, tube[i - 1]) : flat(up, start), i < 5 ? dirTo(p, tube[i + 1]) : flat(down, end)];
+      root.add(buildElbowJunction(p, radius, glassMat, brassMat, glow, openings));
+    });
+    for (const p of [up, down]) {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.5, BELT_Y - 0.7, radius * 1.5), frameMat);
+      base.position.set(p.x, 0.5 + (BELT_Y - 0.7) / 2, p.z);
+      root.add(base);
+    }
+    const past = (from, to) => to.clone().add(flat(from, to).multiplyScalar(radius - 0.1)).setY(BELT_Y);
+    const a = start.clone().setY(BELT_Y);
+    const z = end.clone().setY(BELT_Y);
+    const belts = [
+      buildConveyorBeltStructure(a, past(start, up), 1.0, frameMat, slatMat, glow, [1.1, 0]),
+      buildConveyorBeltStructure(past(end, down), z, 1.0, frameMat, slatMat, glow, [0, 1.0]),
+    ];
+    belts.forEach((b) => root.add(b.group));
+    // Collares y huecos donde el tubo cruza un muro
+    for (const wx of [-29.8, -14.5, 14.5, 29.8]) {
+      const side = radius * 2 + 0.7;
+      for (const s of [-1, 1]) {
+        const h = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.3, side), frameMat);
+        h.position.set(wx, top + s * (radius + 0.2), TUBE_Z);
+        const v = new THREE.Mesh(new THREE.BoxGeometry(1.35, side, 0.3), frameMat);
+        v.position.set(wx, top, TUBE_Z + s * (radius + 0.2));
+        root.add(h, v);
+      }
+      root.add(buildWallHole(V(wx, top, TUBE_Z), [1.3, radius * 2 - 0.02, radius * 2 - 0.02]));
+    }
+    return createLine({
+      belts, entry,
+      inLen: start.distanceTo(up),
+      outLen: down.distanceTo(end),
+      // La base de la pieza va por la cinta y, dentro del tubo, a media altura por debajo del eje
+      pathFor: (height) => {
+        const y = top - height / 2;
+        return [
+          start.clone().setY(REST_Y), up.clone().setY(REST_Y), up.clone().setY(y), V(up.x, y, TUBE_Z),
+          V(down.x, y, TUBE_Z), down.clone().setY(y), down.clone().setY(REST_Y), end.clone().setY(REST_Y),
+        ];
+      },
+    });
   }
 
-  const turretR = 0.90;
-  for (let i = 1; i < 6; i++) {
-    root.add(buildOrthogonalTubeSegment(turretPathPoints[i], turretPathPoints[i + 1], turretR, turretGlassMat, brassMat, amberGlow));
-  }
-  for (let i = 1; i <= 6; i++) {
-    root.add(buildElbowJunction(turretPathPoints[i], turretR, turretGlassMat, brassMat, amberGlow));
-  }
+  const TILE = { top: 7.45, radius: 0.86 };
+  const TURRET = { top: 5.4, radius: 0.9 };
+  const tiles = tubeLine({
+    ...TILE, start: V(-43.7, 0, -10.15), up: V(-43.7, 0, -14.2), down: V(52.7, 0, -7.6), end: V(50.6, 0, -7.6),
+    glassMat: glass(0xa8e8ff), glow: cyanGlow, entry: 0.55,
+  });
+  const turrets = tubeLine({
+    ...TURRET, start: V(-35.95, 0, -11.3), up: V(-32.8, 0, -11.3), down: V(31.7, 0, -7.8), end: V(35.3, 0, -7.8),
+    glassMat: glass(0xffd098), glow: amberGlow, entry: 0.5,
+  });
 
-  // Ménsulas en la pared trasera de la Sala Central sosteniendo ambos tubos a z = -19.8!
-  for (const sx of [-10, -4, 4, 10]) {
-    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.2, 5.2), frameMat);
+  // Entrada de piedra (Sala Izquierda): sale de la cantera, detrás del muro oeste
+  const quarryA = V(-54.4, REST_Y, -10.6);
+  const quarryB = V(-51.2, REST_Y, -10.6);
+  const quarryBelt = buildConveyorBeltStructure(V(-54.2, BELT_Y, -10.6), V(-51.2, BELT_Y, -10.6), 1.0, frameMat, slatMat, brassMat, [0, 1.0]);
+  root.add(quarryBelt.group, buildWallHole(V(-53.85, 1.6, -10.6), [0.2, 1.1, 1.3]));
+  for (const [w, h, y, z] of [[0.3, 0.2, 2.25, 0], [0.3, 1.3, 1.6, -0.75], [0.3, 1.3, 1.6, 0.75]]) {
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(w, h, z ? 0.2 : 1.7), brassMat);
+    jamb.position.set(-53.75, y, -10.6 + z);
+    root.add(jamb);
+  }
+  const quarry = createLine({ belts: [quarryBelt], entry: 0, inLen: 99, outLen: 0, pathFor: () => [quarryA, quarryB] });
+
+  // Ménsulas en la pared trasera de la Sala Central (entre los condensadores y las consolas)
+  for (const sx of [-10, -6.6, 6.6, 10]) {
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.2, 5.0), frameMat);
     bracket.position.set(sx, 6.3, -22.6);
     root.add(bracket);
-    const clampTop = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 2.2), brassMat);
-    clampTop.position.set(sx, 7.8, -20.6);
-    const clampBot = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 2.2), brassMat);
-    clampBot.position.set(sx, 4.8, -20.6);
-    root.add(clampTop, clampBot);
+    for (const { top, radius } of [TILE, TURRET]) {
+      const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 2.2), brassMat);
+      clamp.position.set(sx, top - radius - 0.2, TUBE_Z - 0.2);
+      root.add(clamp);
+    }
   }
 
-  // 3) TUBO GIGANTE VERTICAL HACIA ABAJO EN LA SALA DERECHA (x = +42.0, z = -9.6)
-  //    donde los constructores tiran las tandas de Tiles y Torretas hacia el campo de batalla!
+  // Pozo de despacho (Sala Derecha): lo que cae por acá sale hacia el campo de batalla
   const dropChute = buildGiantDropChute(42.0, -9.6, frameMat, brassMat, cyanGlow);
   root.add(dropChute.group);
-
-  // Tandas de piezas cayendo en cascada hacia abajo por el Tubo Gigante!
-  const batchItems = [
-    { mesh: buildTransitTile('slow'),      offsetX: -0.42, offsetZ: -0.25, delay: 0.00 },
-    { mesh: buildTransitTurret('basic'),   offsetX:  0.42, offsetZ: -0.20, delay: 0.06 },
-    { mesh: buildTransitTile('dps'),       offsetX:  0.00, offsetZ:  0.38, delay: 0.12 },
-    { mesh: buildTransitTurret('fire'),    offsetX: -0.36, offsetZ:  0.32, delay: 0.18 },
-    { mesh: buildTransitTile('stun'),      offsetX:  0.36, offsetZ: -0.34, delay: 0.24 },
-  ];
-  for (const bi of batchItems) root.add(bi.mesh);
-
-  // 4) Cargas continuas viajando por las cintas y tubos ortogonales
-  const tileSampler = buildPolylineSampler(tilePathPoints);
-  const turretSampler = buildPolylineSampler(turretPathPoints);
-
-  const tileKinds = ['slow', 'dps', 'stun', 'basic', 'curse', 'slow', 'dps', 'stun', 'basic', 'curse'];
-  const tilePackets = tileKinds.map((kind, i) => {
-    const mesh = buildTransitTile(kind);
-    root.add(mesh);
-    return { mesh, phase: i / tileKinds.length };
-  });
-
-  const turretKinds = ['basic', 'fire', 'tesla', 'sniper', 'mortar', 'purifier', 'basic', 'fire', 'tesla', 'mortar'];
-  const turretPackets = turretKinds.map((variant, i) => {
-    const mesh = buildTransitTurret(variant);
-    root.add(mesh);
-    return { mesh, phase: i / turretKinds.length };
-  });
-
   enableShadows(root);
 
-  let elapsed = 0;
+  const falling = [];
+  let dropGlow = 0;
 
-  function update(dt) {
-    elapsed += dt;
-
-    // Listones móviles de las 4 cintas cortas
-    for (const b of animatedBelts) {
-      const n = b.slats.length;
-      const step = b.len / n;
-      const shift = (elapsed * 1.65) % step;
-      for (let i = 0; i < n; i++) {
-        b.slats[i].position.z = -b.len * 0.5 + i * step + shift;
+  return {
+    group: root,
+    tiles,
+    turrets,
+    quarry,
+    /** Tira una pieza al pozo desde donde está. `gone` avisa cuando se perdió en el fondo. */
+    drop(item, gone) {
+      falling.push({ item, gone, t: 0, from: item.position.clone(), spin: item.rotation.y });
+    },
+    update(dt) {
+      tiles.update(dt);
+      turrets.update(dt);
+      quarry.update(dt);
+      let glow = 0;
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i];
+        f.t += dt;
+        const y = f.from.y + 3.4 * f.t - 4.9 * f.t * f.t;
+        const k = Math.min(1, f.t / 0.5);
+        f.item.position.set(THREE.MathUtils.lerp(f.from.x, 42, k), y, THREE.MathUtils.lerp(f.from.z, -9.6, k));
+        const roll = Math.max(0, f.t - 0.4); // recién gira cuando pasó el brocal
+        f.item.rotation.set(roll * 1.6, f.spin + roll * 2, 0);
+        if (y < 1.6) glow = Math.max(glow, Math.min(1, (y + 10.5) / 6));
+        if (y > -11.3) continue; // por debajo del fondo del pozo ya no se ve
+        falling.splice(i, 1);
+        f.item.rotation.set(0, 0, 0);
+        f.gone(f.item);
       }
-    }
-
-    // 10 Tiles viajando por el circuito ortogonal de Tiles
-    const tileCycleSec = 26.0;
-    for (const pkt of tilePackets) {
-      const u = ((elapsed / tileCycleSec) + pkt.phase) % 1.0;
-      const { pos, dir } = tileSampler.sample(u);
-      pkt.mesh.position.copy(pos);
-      if (pos.y > 2.0) {
-        pkt.mesh.rotation.y = elapsed * 0.8 + pkt.phase * 6.28;
-      } else {
-        pkt.mesh.rotation.y = Math.atan2(dir.x, dir.z);
-      }
-      const edgeScale = Math.min(1, u * 28, (1 - u) * 28);
-      pkt.mesh.scale.setScalar(Math.max(0.001, edgeScale));
-    }
-
-    // 10 Torretas viajando por el circuito ortogonal de Torretas
-    const turretCycleSec = 28.0;
-    for (const pkt of turretPackets) {
-      const u = ((elapsed / turretCycleSec) + pkt.phase) % 1.0;
-      const { pos, dir } = turretSampler.sample(u);
-      pkt.mesh.position.copy(pos);
-      if (pos.y > 2.0) {
-        pkt.mesh.position.y -= 0.28;
-        pkt.mesh.rotation.y = -elapsed * 0.7 + pkt.phase * 6.28;
-      } else {
-        pkt.mesh.rotation.y = Math.atan2(dir.x, dir.z);
-      }
-      const edgeScale = Math.min(1, u * 28, (1 - u) * 28);
-      pkt.mesh.scale.setScalar(Math.max(0.001, edgeScale));
-    }
-
-    // TANDAS CAYENDO EN CASCADA POR EL TUBO GIGANTE HACIA ABAJO (cada 5.5s sale una tanda completa!)
-    const batchDur = 5.5;
-    const batchPhase = (elapsed / batchDur) % 1.0;
-    let anyDropping = false;
-
-    for (const bi of batchItems) {
-      // Cada pieza de la tanda entra al tubo en batchPhase = 0.42 + delay y cae durante 0.34 del ciclo!
-      const localT = (batchPhase - (0.42 + bi.delay));
-      if (localT >= 0 && localT <= 0.36) {
-        anyDropping = true;
-        const k = localT / 0.36; // 0..1 caída acelerada (gravedad k*k!)
-        bi.mesh.visible = true;
-        const startY = 1.95;
-        const endY = -9.5;
-        bi.mesh.position.set(
-          42.0 + bi.offsetX * (1 - k * 0.35),
-          THREE.MathUtils.lerp(startY, endY, k * k),
-          -9.6 + bi.offsetZ * (1 - k * 0.35)
-        );
-        bi.mesh.rotation.y = elapsed * 3.5 + bi.delay * 12;
-        bi.mesh.rotation.x = k * 1.4;
-        const s = Math.min(1, k * 8, (1 - k) * 6);
-        bi.mesh.scale.setScalar(Math.max(0.001, s));
-      } else {
-        bi.mesh.visible = false;
-      }
-    }
-
-    // Pulso luminoso del anillo del Tubo Gigante mientras cae la tanda!
-    const pulse = anyDropping ? 1.0 + Math.sin(elapsed * 16) * 0.08 : 1.0;
-    dropChute.dispatchRing.scale.set(pulse, 1, pulse);
-    dropChute.wellLight.intensity = anyDropping ? 8.5 : 3.8;
-  }
-
-  return { group: root, update };
+      dropGlow += (glow - dropGlow) * Math.min(1, dt * 7);
+      const pulse = 1 + dropGlow * 0.05;
+      dropChute.dispatchRing.scale.set(pulse, 1, pulse);
+      dropChute.wellLight.intensity = 3.8 + dropGlow * 4.7;
+    },
+  };
 }

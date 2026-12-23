@@ -183,7 +183,7 @@ public class UIController : MonoBehaviour
     public void UpdateCoreHealth(int currentHealth, int maxHealth)
     {
         if (coreHealthText != null)
-            coreHealthText.text = $"Core HP: {currentHealth}/{maxHealth}";
+            coreHealthText.text = $"{currentHealth} / {maxHealth}";
     }
 
     public void UpdateWave(int currentWave, int _maxWaves)
@@ -191,14 +191,15 @@ public class UIController : MonoBehaviour
         if (waveText != null)
         {
             int collapse = GameModifiersManager.Instance != null ? GameModifiersManager.Instance.CollapseLevel : 0;
-            waveText.text = collapse > 0 ? $"Wave: {currentWave}  <size=75%>Collapse {collapse}</size>" : $"Wave: {currentWave}";
+            waveText.text = collapse > 0 ? $"Wave {currentWave}  <size=60%>Collapse {collapse}</size>" : $"Wave {currentWave}";
         }
     }
 
     public void UpdateEnemiesRemaining(int count)
     {
-        if (enemiesRemainingText != null)
-            enemiesRemainingText.text = $"Enemies Left: {count}";
+        if (enemiesRemainingText == null) return;
+        int total = WaveManager.Instance != null ? WaveManager.Instance.GetEnemiesThisWave() : 0;
+        enemiesRemainingText.text = $"{count} / {Mathf.Max(count, total)}";
     }
 
     public void UpdateNextWaveCountdown(float seconds)
@@ -207,7 +208,7 @@ public class UIController : MonoBehaviour
 
         if (seconds > 0f)
         {
-            nextWaveCountdownText.text = $"Next wave in: {seconds:0.0}s";
+            nextWaveCountdownText.text = $"in {seconds:0.0}s";
             SetNextWaveCountdownVisible(true);
         }
         else

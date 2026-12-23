@@ -42,6 +42,31 @@ export function scaleTrack(nodeName, times, scales) {
 }
 
 /**
+ * Agrega un nodo vacío "Release" al root del enemigo (escala inicial 0.001).
+ * Unity lee el salto 0 -> 1 en el clip Ability para lanzar el efecto sincronizado al gesto.
+ */
+export function addAbilityReleaseNode(root) {
+  let node = root.getObjectByName('Release');
+  if (!node) {
+    node = new THREE.Group();
+    node.name = 'Release';
+    node.scale.setScalar(0.001);
+    root.add(node);
+  }
+  return node;
+}
+
+/**
+ * Crea el track de escala del nodo "Release" (salto 0.001 -> 1 en releaseTime).
+ */
+export function makeAbilityReleaseTrack(releaseTime, duration) {
+  const tPre = Math.max(0.005, releaseTime - 0.015);
+  const tHit = Math.max(tPre + 0.005, releaseTime);
+  const tHold = Math.min(duration - 0.01, tHit + 0.06);
+  return scaleTrack('Release', [0, tPre, tHit, tHold, duration], [0.001, 0.001, 1, 1, 0.001]);
+}
+
+/**
  * Habilita sombras en todas las mallas de un grupo.
  */
 export function enableShadows(root) {
@@ -293,6 +318,8 @@ export function makeBipedClips({
       rotationTrack('Arm_R', abT, [[-12, 0, -8], [-40, 0, -22], [-155, 0, -30], [-145, 0, -28], [-12, 0, -8]]),
     ];
   }
+  const releaseTime = abilityStyle === 'revive' ? 0.76 * abDur : 0.48 * abDur;
+  abTracks.push(makeAbilityReleaseTrack(releaseTime, abDur));
   const abilityClip = new THREE.AnimationClip('Ability', abDur, abTracks);
 
   // --- DEATH ---

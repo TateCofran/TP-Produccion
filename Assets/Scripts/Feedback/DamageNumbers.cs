@@ -145,6 +145,14 @@ public class DamageNumbers : MonoBehaviour
         return popup;
     }
 
+    public void ShowCoreHit(Vector3 worldPosition, int lost)
+    {
+        var popup = Show(worldPosition + Vector3.up, lost, true);
+        if (popup == null) return;
+        popup.SetText($"-{lost}");
+        popup.SetStyle(EffectPaletteSO.Current.threat, bigHitScale * 1.8f);
+    }
+
     private DamageTextPopup Get()
     {
         while (free.Count > 0)

@@ -11,6 +11,12 @@ public sealed class TurretEnergy : MonoBehaviour, IWorldEnergySource
     [Tooltip("Additional multiplier per level above 1. For example 0.5 means +50% per extra level.")]
     [SerializeField] private float perLevelMultiplier = 0.5f;
 
+    [Header("Visual")]
+    [SerializeField, Min(0.5f)] private float pulseInterval = 2.5f;
+    [SerializeField, Min(0f)] private float pulseHeight = 0.7f;
+
+    private TurretImpactVfx impactFx;
+    private float nextPulse;
     private Turret turret;
     private TurretStats stats;
     private bool isRegistered;
@@ -19,6 +25,7 @@ public sealed class TurretEnergy : MonoBehaviour, IWorldEnergySource
     {
         turret = GetComponent<Turret>();
         stats = GetComponent<TurretStats>();
+        impactFx = GetComponent<TurretImpactVfx>();
 
         if (turret == null)
         {
@@ -48,6 +55,9 @@ public sealed class TurretEnergy : MonoBehaviour, IWorldEnergySource
     private void Update()
     {
         UpdateRegistration();
+        if (!isRegistered || impactFx == null || Time.time < nextPulse) return;
+        nextPulse = Time.time + pulseInterval;
+        impactFx.PlayHit(null, transform.position + Vector3.up * pulseHeight, Vector3.forward);
     }
 
     private void UpdateRegistration()
