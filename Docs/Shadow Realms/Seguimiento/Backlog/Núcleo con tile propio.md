@@ -34,4 +34,4 @@ Parte del [[Backlog]]. Se ve sobre el [[Terreno de los reinos]].
 ## Pendiente
 
 - Verlo en una partida completa.
-- `WorldProgressMaterialFiller`, en GameScene, llenaba los tubos viejos. Se puede sacar.
+- Hecho (2026-12-24): se sacó `WorldProgressMaterialFiller`, que llenaba los tubos viejos.

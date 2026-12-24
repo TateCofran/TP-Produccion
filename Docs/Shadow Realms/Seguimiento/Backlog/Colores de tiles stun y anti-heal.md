@@ -19,4 +19,4 @@ Los íconos de los tiles no necesitan cambios: `TileIconPalette.GetPathColor` ya
 ## Falta implementar
 
 - Abrir Unity y revisar los prefabs `PathStun` y `PathAntiHeal` en los dos mundos.
-- Opcional: borrar de `TileIconPalette` los cinco campos sin uso, que muestran colores viejos en el Inspector.
+- Hecho (2026-12-24): se borraron de `TileIconPalette` los cinco campos sin uso.

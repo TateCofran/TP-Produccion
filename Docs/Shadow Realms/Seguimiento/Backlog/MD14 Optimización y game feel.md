@@ -39,7 +39,7 @@ Bloque B (`49ce8f6`), todo probado en Play Mode:
 
 ## Falta implementar
 
-- Actualizar el GDD: el dps de los tiles es daño por segundo con `tileDpsScale` 0,85 (aprobado; el cruce de un Straight DPS da 25,5).
+- Hecho (2026-12-24), en el GDD: el dps de los tiles es daño por segundo con `tileDpsScale` 0,85 (aprobado; el cruce de un Straight DPS da 25,5).
 - Decidir si la niebla pasa a `Graphics.RenderMeshInstanced` (hoy cuesta unos 45 draw calls).
 - Tener en cuenta [[Defensa de los enemigos]]: con ticks chicos, la defensa plana anula el daño de los tiles.
 - El puntaje numérico de ResultScene queda pendiente de decisión.
