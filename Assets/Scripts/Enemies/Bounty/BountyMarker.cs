@@ -28,6 +28,7 @@ public class BountyMarker : MonoBehaviour
 
     public bool IsActive { get; private set; }
     public Color GoldColor => gold;
+    public Color Glow => gold * glow;
     public static event System.Action<BountyMarker> OnBountyStarted;
     public static event System.Action<BountyMarker> OnBountyEnded;
 
@@ -111,16 +112,7 @@ public class BountyMarker : MonoBehaviour
         if (on && !emissionPrepared)
         {
             emissionPrepared = true;
-            foreach (var r in renderers)
-            {
-                if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || r is SpriteRenderer) continue;
-                foreach (var m in r.materials)
-                {
-                    if (m == null || !m.HasProperty(EmissionColorId)) continue;
-                    m.EnableKeyword("_EMISSION");
-                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                }
-            }
+            foreach (var r in renderers) EmissiveMaterials.Prepare(r);
         }
 
         foreach (var r in renderers)
@@ -132,11 +124,7 @@ public class BountyMarker : MonoBehaviour
                 block.SetColor(BaseColorId, gold);
                 block.SetColor(EmissionColorId, gold * glow);
             }
-            else
-            {
-                block.Clear();
-            }
-            r.SetPropertyBlock(block);
+            r.SetPropertyBlock(on ? block : null);
         }
 
         if (on)

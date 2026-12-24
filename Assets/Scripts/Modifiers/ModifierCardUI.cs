@@ -10,7 +10,9 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 {
     /// <summary>Enough to leave the screen by the top.</summary>
     public const float Away = 1161f;
-    private const float EntryDelay = 0.09f, EntryDuration = 0.66f, LeaveDuration = 0.36f;
+    private const float EntryDelay = 0.05f, EntryDuration = 0.44f, LeaveDuration = 0.2f;
+    // It can be picked before it stops moving
+    private const float ReadyAt = 0.55f;
     private const int MaxTargets = 4;
 
     [Tooltip("Everything that moves. The root keeps the place in the row.")]
@@ -35,7 +37,8 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [SerializeField] private GameObject chosenLight;
 
     private Color tone;
-    private bool interactive, hovered;
+    private bool interactive, hovered, picked;
+    private float height = Away, hover, pop;
 
     public RectTransform Rune => runeStone.rectTransform;
 
@@ -68,7 +71,7 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() => { if (interactive) onClick?.Invoke(); });
-        ShowHover(false);
+        Place();
         StartCoroutine(Enter(index * EntryDelay));
     }
 
@@ -94,39 +97,37 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (found.Count > MaxTargets) UiKit.Text(targets, "More", $"+{found.Count - MaxTargets}", 22f, TextAlignmentOptions.Center, UiKit.Ink2, true);
     }
 
-    private void SetHeight(float y) => body.anchoredPosition = new Vector2(0f, Mathf.Round(y / VoxelArt.Block) * VoxelArt.Block);
+    private void Update()
+    {
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        hover = Mathf.Lerp(hover, interactive && hovered || picked ? 1f : 0f, 1f - Mathf.Exp(-16f * dt));
+        pop = Mathf.MoveTowards(pop, 0f, dt * 4f);
+        Place();
+    }
 
-    /// <summary>Goes down with the crane, passes its place and settles.</summary>
+    private void Place()
+    {
+        body.anchoredPosition = new Vector2(0f, height - 14f * hover);
+        body.localScale = Vector3.one * (1f + 0.035f * hover + 0.07f * Mathf.Sin(pop * Mathf.PI));
+        runeStone.color = Color.Lerp(UiKit.Well, tone, 0.26f + 0.3f * hover);
+    }
+
+    /// <summary>Drops in one go, passes its place a bit and settles.</summary>
     private IEnumerator Enter(float delay)
     {
-        SetHeight(Away);
         for (float t = -delay; t < EntryDuration; t += Time.unscaledDeltaTime)
         {
-            float k = Mathf.Clamp01(t / EntryDuration);
-            SetHeight(k < 0.6f ? Mathf.Lerp(Away, -22.5f, Mathf.Floor(k / 0.6f * 11f) / 11f) : k < 0.75f ? Mathf.Lerp(-22.5f, 9f, (k - 0.6f) / 0.15f) : k < 0.88f ? Mathf.Lerp(9f, -4.5f, (k - 0.75f) / 0.13f) : Mathf.Lerp(-4.5f, 0f, (k - 0.88f) / 0.12f));
+            float k = Mathf.Clamp01(t / EntryDuration), left = k - 1f;
+            height = -Away * (1.6f * left * left * left + 0.6f * left * left);
+            if (k > ReadyAt) interactive = true;
             yield return null;
         }
+        height = 0f;
         interactive = true;
-        ShowHover(hovered);
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        hovered = true;
-        if (interactive) ShowHover(true);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        hovered = false;
-        if (interactive) ShowHover(false);
-    }
-
-    private void ShowHover(bool on)
-    {
-        runeStone.color = Color.Lerp(UiKit.Well, tone, on ? 0.48f : 0.26f);
-        if (interactive) SetHeight(on ? -9f : 0f);
-    }
+    public void OnPointerEnter(PointerEventData eventData) => hovered = true;
+    public void OnPointerExit(PointerEventData eventData) => hovered = false;
 
     /// <summary>The chosen one stays with more light. The others go up with the crane.</summary>
     public void Confirm(bool chosen)
@@ -134,17 +135,26 @@ public class ModifierCardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         interactive = false;
         chosenLight.SetActive(chosen);
         button.transition = Selectable.Transition.None;
-        if (chosen) UiKit.Slab((Image)button.targetGraphic, "SlabGold");
+        StopAllCoroutines();
+        picked = chosen;
+        if (chosen)
+        {
+            height = 0f;
+            pop = 1f;
+            UiKit.Slab((Image)button.targetGraphic, "SlabGold");
+        }
         else StartCoroutine(Leave());
     }
 
     private IEnumerator Leave()
     {
+        float from = height;
         for (float t = 0f; t < LeaveDuration; t += Time.unscaledDeltaTime)
         {
-            SetHeight(Away * Mathf.Ceil(t / LeaveDuration * 9f) / 9f);
+            float k = t / LeaveDuration;
+            height = Mathf.Lerp(from, Away, k * k);
             yield return null;
         }
-        SetHeight(Away);
+        height = Away;
     }
 }

@@ -84,6 +84,7 @@ public class CameraPanelManager : MonoBehaviour
 
     private readonly Dictionary<string, Entry> _map = new();
     private string _currentKey;
+    private bool _travelling;
 
     public string CurrentKey => _currentKey;
 
@@ -111,6 +112,10 @@ public class CameraPanelManager : MonoBehaviour
         if (panelController != null)
             panelController.HideAllExcept(togglePanel);
 
+        foreach (var root in _map.Values.Select(e => e.panel).Append(togglePanel))
+            if (root != null)
+                foreach (var button in root.GetComponentsInChildren<Button>(true)) UiMotion.Add(button, 1.05f);
+
         if (!string.IsNullOrWhiteSpace(defaultKey))
         {
             _currentKey = defaultKey;
@@ -122,6 +127,9 @@ public class CameraPanelManager : MonoBehaviour
     public void Activate(string key)
     {
         if (!_map.TryGetValue(key, out var target)) return;
+        // A double click must not restart the trip
+        if (hub != null && _travelling && key == _currentKey) return;
+        _travelling = true;
         _currentKey = key;
         StopAllCoroutines();
         StartCoroutine(DoActivate(target));
@@ -131,6 +139,12 @@ public class CameraPanelManager : MonoBehaviour
     {
         bool targetNeedsToggle = toggleOnKeys != null &&
                                  toggleOnKeys.Any(k => string.Equals(k, _currentKey, StringComparison.OrdinalIgnoreCase));
+
+        if (hub != null)
+        {
+            yield return GoToHall(target, targetNeedsToggle);
+            yield break;
+        }
 
         if (togglePanel != null && targetNeedsToggle && target.waitToggleUntilAnimEnds)
             togglePanel.SetActive(false);
@@ -146,13 +160,7 @@ public class CameraPanelManager : MonoBehaviour
                 target.animationTimeoutSeconds));
         }
 
-        if (hub != null)
-        {
-            if (panelController != null) panelController.HideAllExcept(togglePanel);
-            if (togglePanel != null && !targetNeedsToggle) togglePanel.SetActive(false);
-            yield return hub.Travel(target.key, target.camera.transform);
-        }
-        else if (brain != null)
+        if (brain != null)
         {
             if (waitBlendBeforeAlembicAndPanel)
             {
@@ -190,12 +198,30 @@ public class CameraPanelManager : MonoBehaviour
                 togglePanel.SetActive(false);
         }
 
-        if (target.startGameButton != null && !string.IsNullOrEmpty(target.sceneToLoad))
+        BindStartButton(target);
+    }
+
+    /// <summary>The old panel leaves while the camera starts to move, and the new one comes in before it stops.</summary>
+    private IEnumerator GoToHall(Entry target, bool withTabs)
+    {
+        cameraActivator?.SetActive(target.camera, activePriority, inactivePriority);
+        BindStartButton(target);
+        if (panelController != null) panelController.LeaveAllExcept(togglePanel, target.panel);
+        if (!withTabs) UiPanelMotion.Hide(togglePanel);
+
+        yield return hub.Travel(target.key, target.camera.transform, () =>
         {
-            target.startGameButton.onClick.RemoveAllListeners();
-            string scene = target.sceneToLoad;
-            target.startGameButton.onClick.AddListener(() => LoadScene(scene));
-        }
+            UiPanelMotion.Show(target.panel);
+            if (withTabs) UiPanelMotion.Show(togglePanel);
+        });
+    }
+
+    private void BindStartButton(Entry target)
+    {
+        if (target.startGameButton == null || string.IsNullOrEmpty(target.sceneToLoad)) return;
+        target.startGameButton.onClick.RemoveAllListeners();
+        string scene = target.sceneToLoad;
+        target.startGameButton.onClick.AddListener(() => LoadScene(scene));
     }
 
     public void LoadScene(string sceneName)

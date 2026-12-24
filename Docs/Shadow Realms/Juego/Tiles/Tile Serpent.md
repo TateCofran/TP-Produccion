@@ -24,6 +24,7 @@ aliases: ["Tile-Serpent"]
 Tile del modo Normal. Ficha generada desde `Assets/Scriptable Object/Tiles/Special/Tile-Serpent.asset` el 2026-11-16.
 
 - Grilla 5×5, 9 celdas de camino, 1 salida(s).
+- 2026-12-24: la entrada y la salida pasaron a la columna del medio. Antes estaban corridas una celda y el resto del mapa quedaba desalineado.
 
 > [!question] Tile Basic al subir de nivel
 > Subir de nivel aumenta la fuerza del efecto, pero este tile no tiene efecto. Ver [[Tiles Basic al subir de nivel]].

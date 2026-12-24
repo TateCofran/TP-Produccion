@@ -22,42 +22,29 @@ public sealed class LayoutInstantiator : ILayoutInstantiator
 
     public int InstantiateLayout(TileLayout layout, Vector3 worldOrigin, int rotSteps, bool flip, Transform parent)
     {
-        var map = new Dictionary<Vector2Int, TileLayout.TileType>(layout.tiles.Count);
-        foreach (var t in layout.tiles)
-        {
-            if (t.grid.x < 0 || t.grid.x >= layout.gridWidth || t.grid.y < 0 || t.grid.y >= layout.gridHeight) continue;
-            map[t.grid] = t.type;
-        }
-
         int count = 0;
 
         for (int y = 0; y < layout.gridHeight; y++)
             for (int x = 0; x < layout.gridWidth; x++)
-            {
-                var cell = new Vector2Int(x, y);
-                if (!map.TryGetValue(cell, out var type)) type = TileLayout.TileType.Grass;
-
-                GameObject prefab = (type == TileLayout.TileType.Path)
-                    ? _prefabs.ChooseForMods(layout.GetPathModifiers(cell))
-                    : _prefabs.Grass;
-                if (!prefab) continue;
-
-                Vector3 local = _orientation.CellToWorldLocal(cell, layout, rotSteps, flip);
-                Vector3 offset = (type == TileLayout.TileType.Path) ? _pathOffset : _grassOffset;
-                var rot = Quaternion.Euler(0f, rotSteps * 90f, 0f);
-
-                var go = (_pool != null)
-                    ? _pool.GetPooledObject(prefab, worldOrigin + local + offset, rot, parent)
-                    : Object.Instantiate(prefab, worldOrigin + local + offset, rot, parent);
-
-                go.name = $"{prefab.name}_({x},{y})";
-                count++;
-
-                if (type == TileLayout.TileType.Grass) SetupGrassCell(go, layout);
-                else SetupPathCell(go, layout, cell);
-            }
+                if (InstantiateCell(layout, new Vector2Int(x, y), worldOrigin, rotSteps, flip, parent) != null) count++;
 
         return count;
+    }
+
+    public GameObject InstantiateCell(TileLayout layout, Vector2Int cell, Vector3 worldOrigin, int rotSteps, bool flip, Transform parent)
+    {
+        bool isPath = layout.IsPath(cell);
+        GameObject prefab = isPath ? _prefabs.ChooseForMods(layout.GetPathModifiers(cell)) : _prefabs.Grass;
+        if (!prefab) return null;
+
+        Vector3 position = worldOrigin + _orientation.CellToWorldLocal(cell, layout, rotSteps, flip) + (isPath ? _pathOffset : _grassOffset);
+        var rot = Quaternion.Euler(0f, rotSteps * 90f, 0f);
+        var go = _pool != null ? _pool.GetPooledObject(prefab, position, rot, parent) : Object.Instantiate(prefab, position, rot, parent);
+        go.name = $"{prefab.name}_({cell.x},{cell.y})";
+
+        if (isPath) SetupPathCell(go, layout, cell);
+        else SetupGrassCell(go, layout);
+        return go;
     }
 
     private static void SetupGrassCell(GameObject go, TileLayout layout)

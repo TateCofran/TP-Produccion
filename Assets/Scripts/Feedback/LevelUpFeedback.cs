@@ -15,6 +15,7 @@ public class LevelUpFeedback : MonoBehaviour
         public Renderer renderer;
         public float start;
         public Color color;
+        public bool plain; // it had no property block of its own
     }
 
     private class Label
@@ -51,7 +52,6 @@ public class LevelUpFeedback : MonoBehaviour
 
     private readonly List<FlashTarget> flashes = new();
     private readonly List<Label> labels = new();
-    private readonly HashSet<Material> prepared = new();
     private MaterialPropertyBlock block;
     private AudioSource source;
     private Camera cam;
@@ -138,35 +138,14 @@ public class LevelUpFeedback : MonoBehaviour
         float now = Time.unscaledTime;
         foreach (var r in root.GetComponentsInChildren<Renderer>())
         {
-            if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || r is SpriteRenderer) continue;
-            PrepareEmission(r);
+            if (!EmissiveMaterials.Prepare(r)) continue;
             Color emission = color * flashIntensity * mult;
+            bool plain = !r.HasPropertyBlock();
+            foreach (var f in flashes) if (f.renderer == r) plain = f.plain;
             r.GetPropertyBlock(block);
             block.SetColor(EmissionColorId, emission);
             r.SetPropertyBlock(block);
-            flashes.Add(new FlashTarget { renderer = r, start = now, color = emission });
-        }
-    }
-
-    private void PrepareEmission(Renderer r)
-    {
-        foreach (var m in r.sharedMaterials)
-        {
-            if (m == null || prepared.Contains(m) || !m.HasProperty(EmissionColorId)) continue;
-            if (!m.IsKeywordEnabled("_EMISSION"))
-            {
-                var mats = r.materials;
-                foreach (var inst in mats)
-                {
-                    if (inst == null || !inst.HasProperty(EmissionColorId)) continue;
-                    inst.EnableKeyword("_EMISSION");
-                    inst.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                    inst.SetColor(EmissionColorId, Color.black);
-                    prepared.Add(inst);
-                }
-                return;
-            }
-            prepared.Add(m);
+            flashes.Add(new FlashTarget { renderer = r, start = now, color = emission, plain = plain });
         }
     }
 
@@ -222,8 +201,9 @@ public class LevelUpFeedback : MonoBehaviour
             f.renderer.GetPropertyBlock(block);
             if (k >= 1f)
             {
+                // Without a block again, so it can be drawn together with the others
                 block.SetColor(EmissionColorId, Color.black);
-                f.renderer.SetPropertyBlock(block);
+                f.renderer.SetPropertyBlock(f.plain ? null : block);
                 flashes.RemoveAt(i);
                 continue;
             }

@@ -1,12 +1,12 @@
 using UnityEngine;
 
-/// <summary>Arrives from the side in steps, as if a belt brought it. Works with the run paused.</summary>
+/// <summary>Arrives from the side and slows down at its place. Works with the run paused.</summary>
 [RequireComponent(typeof(CanvasGroup))]
 public class UiSlideIn : MonoBehaviour
 {
     [SerializeField] private float distance = -780f;
-    [SerializeField, Min(0.05f)] private float duration = 0.45f;
-    [SerializeField, Min(1)] private int steps = 12;
+
+    private const float Duration = 0.3f;
 
     private CanvasGroup group;
     private float restX, startedAt;
@@ -26,12 +26,13 @@ public class UiSlideIn : MonoBehaviour
 
     private void Update()
     {
-        if (group.alpha < 1f) Apply(Mathf.Clamp01((Time.unscaledTime - startedAt) / duration));
+        if (group.alpha < 1f) Apply(Mathf.Clamp01((Time.unscaledTime - startedAt) / Duration));
     }
 
     private void Apply(float t)
     {
-        float k = Mathf.Ceil((1f - (1f - t) * (1f - t)) * steps) / steps;
+        float left = 1f - t;
+        float k = 1f - left * left * left * left;
         var rt = (RectTransform)transform;
         rt.anchoredPosition = new Vector2(restX + distance * (1f - k), rt.anchoredPosition.y);
         group.alpha = t >= 1f ? 1f : k * 0.99f;

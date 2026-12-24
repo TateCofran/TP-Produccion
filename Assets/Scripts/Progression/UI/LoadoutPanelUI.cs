@@ -135,7 +135,7 @@ public class LoadoutPanelUI : MonoBehaviour
     }
 
     private static string NameOf(TileLayout tile, TurretDataSO turret) =>
-        tile != null ? tile.name.Replace("Tile-", string.Empty) : TurretOptionButton.GetDisplayName(turret);
+        tile != null ? tile.DisplayName : TurretOptionButton.GetDisplayName(turret);
 
     private void BuildCollapseSelector(RectTransform side)
     {

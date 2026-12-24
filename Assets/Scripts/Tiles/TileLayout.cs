@@ -52,11 +52,22 @@ public class TileLayout : ScriptableObject
     [Tooltip("Effect multiplier in its own world when the layout is world-locked.")]
     [Min(0f)] public float lockedStrengthMultiplier = 2f;
 
+    [Tooltip("It is not placed at an exit: it opens a new one on a tile that is already on the board.")]
+    public bool isGraft;
+
+    /// <summary>Cells that a graft adds to the tile. Null in the layouts of the project.</summary>
+    // Without this the editor turns the null into an empty list when it reloads the scripts
+    [field: System.NonSerialized] public List<Vector2Int> GraftedCells { get; private set; }
+
+    /// <summary>Tile-ForkFireIce is read as Fork Fire Ice.</summary>
+    public string DisplayName => NameOf(name);
+    public static string NameOf(string asset) => System.Text.RegularExpressions.Regex.Replace(asset.Replace("Tile-", string.Empty), "(?<=[a-z])(?=[A-Z])", " ");
+
     public TileLayout MirrorOf => mirrorOf;
     public bool IsMirror => mirrorOf != null;
     public TileLayout DupeKey => mirrorOf != null ? mirrorOf : this;
     public bool IsDeadEnd => exits == null || exits.Count == 0;
-    public int ExtraLanes => exits != null ? Mathf.Max(0, exits.Count - 1) : 0;
+    public int ExtraLanes => isGraft ? 1 : exits != null ? Mathf.Max(0, exits.Count - 1) : 0;
 
     public void SetMirrorOf(TileLayout original)
     {
@@ -76,6 +87,42 @@ public class TileLayout : ScriptableObject
 
     [Header("Path Modifiers (per cell overrides)")]
     public List<PathModOverride> perCellOverrides = new List<PathModOverride>();
+
+    /// <summary>Sides of the tile, seen from its centre.</summary>
+    public Vector2Int SideCell(Vector2Int side)
+        => new(side.x == 0 ? gridWidth / 2 : side.x > 0 ? gridWidth - 1 : 0, side.y == 0 ? gridHeight / 2 : side.y > 0 ? gridHeight - 1 : 0);
+
+    /// <summary>Grass cells from the middle of a side to the path. Null when the side is taken or there is no clean way in.</summary>
+    public List<Vector2Int> FindBranch(Vector2Int side)
+    {
+        var cell = SideCell(side);
+        var branch = new List<Vector2Int>();
+        while (IsInside(cell) && !IsPath(cell))
+        {
+            branch.Add(cell);
+            int touching = 0;
+            foreach (var d in OrthoDirs) if (IsPath(cell + d)) touching++;
+            // An exit has a single neighbour, and it is the one in front
+            if (touching > 0) return branch.Count > 1 || touching == 1 && IsPath(cell - side) ? branch : null;
+            cell -= side;
+        }
+        return null;
+    }
+
+    /// <summary>Copy of this layout with a new exit. It levels up with the original.</summary>
+    public TileLayout WithBranch(List<Vector2Int> branch)
+    {
+        var copy = Instantiate(this);
+        copy.name = name;
+        copy.hideFlags = HideFlags.DontSave;
+        copy.mirrorOf = DupeKey;
+        copy.tiles.RemoveAll(t => branch.Contains(t.grid));
+        foreach (var cell in branch) copy.tiles.Add(new TileEntry { grid = cell, type = TileType.Path });
+        copy.exits.Add(branch[0]);
+        copy.GraftedCells = branch;
+        copy.BuildCaches();
+        return copy;
+    }
 
     private Dictionary<Vector2Int, TileType> _tileMap;
 

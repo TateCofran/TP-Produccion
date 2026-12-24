@@ -24,6 +24,14 @@ public class UIPanelController : MonoBehaviour, IPanelController
             p.SetActive(false);
         }
     }
+
+    /// <summary>The open ones leave with their animation.</summary>
+    public void LeaveAllExcept(params GameObject[] except)
+    {
+        foreach (var p in panels)
+            if (p && Array.IndexOf(except, p) < 0) UiPanelMotion.Hide(p);
+    }
+
     public void Show(GameObject panel)
     {
         if (panel) panel.SetActive(true);

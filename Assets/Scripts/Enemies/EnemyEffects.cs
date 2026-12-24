@@ -14,6 +14,11 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
 
     private float _exposedUntil;
     private float _healBlockedUntil;
+    private float _steamedUntil;
+    private float _steamBonus;
+    private float _burstUntil;
+    private float _nextChain;
+    private ParticleSystem _steamFx;
     private ParticleSystem _healBlockFx;
     private static Material _healBlockMaterial;
 
@@ -23,43 +28,72 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
         _exposedUntil = Mathf.Max(_exposedUntil, Time.time + duration);
     }
 
+    public bool IsSteamed => _steamedUntil > Time.time;
+    public float DamageTakenMultiplier => IsSteamed ? 1f + _steamBonus : 1f;
+    /// <summary>It explodes if it dies now.</summary>
+    public bool IsBurstReady => _burstUntil > Time.time;
+
+    public void ApplySteam(float damageTaken, float duration)
+    {
+        if (duration <= 0f) return;
+        _steamBonus = damageTaken;
+        _steamedUntil = Mathf.Max(_steamedUntil, Time.time + duration);
+        if (_steamFx == null) _steamFx = CreateFx("SteamFx", new Color(0.92f, 0.95f, 1f, 0.8f), 0.9f);
+        if (!_steamFx.isPlaying) _steamFx.Play();
+    }
+
+    public void ReadyBurst(float duration) => _burstUntil = Mathf.Max(_burstUntil, Time.time + duration);
+
+    /// <summary>True once per cooldown: the same enemy cannot start or get chains all the time.</summary>
+    public bool TryConsumeChain(float cooldown)
+    {
+        if (Time.time < _nextChain) return false;
+        _nextChain = Time.time + cooldown;
+        return true;
+    }
+
+    public bool CanChain => Time.time >= _nextChain;
+
     public void ApplyHealBlock(float duration)
     {
         if (duration <= 0f) return;
         _healBlockedUntil = Mathf.Max(_healBlockedUntil, Time.time + duration);
-        EnsureHealBlockFx();
-        if (_healBlockFx != null && !_healBlockFx.isPlaying) _healBlockFx.Play();
+        if (_healBlockFx == null) _healBlockFx = CreateFx("HealBlockFx", new Color(0.12f, 0.3f, 0.12f, 0.85f), 0.4f);
+        if (!_healBlockFx.isPlaying) _healBlockFx.Play();
     }
 
     public void ClearStatus()
     {
         _exposedUntil = 0f;
         _healBlockedUntil = 0f;
+        _steamedUntil = 0f;
+        _burstUntil = 0f;
+        _nextChain = 0f;
+        if (_steamFx != null) _steamFx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         _stunUntil = 0f;
         _slowUntil = 0f;
         _currentSlow = 0f;
         if (_healBlockFx != null) _healBlockFx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
-    private void EnsureHealBlockFx()
+    private ParticleSystem CreateFx(string fxName, Color color, float speed)
     {
-        if (_healBlockFx != null) return;
-        var go = new GameObject("HealBlockFx");
+        var go = new GameObject(fxName);
         go.transform.SetParent(transform, false);
         go.transform.localPosition = new Vector3(0f, 1.2f, 0f);
-        _healBlockFx = go.AddComponent<ParticleSystem>();
-        _healBlockFx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = _healBlockFx.main;
+        var fx = go.AddComponent<ParticleSystem>();
+        fx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = fx.main;
         main.loop = true;
         main.startLifetime = 0.8f;
-        main.startSpeed = 0.4f;
+        main.startSpeed = speed;
         main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.22f);
-        main.startColor = new Color(0.12f, 0.3f, 0.12f, 0.85f);
+        main.startColor = color;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 24;
-        var emission = _healBlockFx.emission;
+        var emission = fx.emission;
         emission.rateOverTime = 10f;
-        var shape = _healBlockFx.shape;
+        var shape = fx.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = 0.3f;
         var r = go.GetComponent<ParticleSystemRenderer>();
@@ -69,6 +103,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
             _healBlockMaterial = new Material(shader != null ? shader : Shader.Find("Sprites/Default")) { hideFlags = HideFlags.DontSave };
         }
         r.sharedMaterial = _healBlockMaterial;
+        return fx;
     }
 
     private const float MaxSpeedBuff = 2f;
@@ -106,6 +141,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
     private void Update()
     {
         if (Time.time > _slowUntil) _currentSlow = 0f;
+        if (_steamFx != null && _steamFx.isPlaying && !IsSteamed) _steamFx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         if (_healBlockFx != null && _healBlockFx.isPlaying && !IsHealBlocked) _healBlockFx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
 

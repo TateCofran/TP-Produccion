@@ -88,6 +88,10 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         if (data == null)
             Debug.LogError($"[Enemy] {name} has no EnemyData assigned");
 
+        // Any enemy of a single realm turns into a ghost in the other one
+        if (data != null && data.vulnerableIn != WorldAffinity.Neutral && !TryGetComponent<EnemyPhaseVisual>(out _)) gameObject.AddComponent<EnemyPhaseVisual>();
+        EnemyMarkers.Ensure();
+
         _abilities = GetComponents<IEnemyAbility>().ToList();
     }
 

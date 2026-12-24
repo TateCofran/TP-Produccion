@@ -9,6 +9,7 @@ import { installMaterials } from './voxelUi.js';
 import { createGameUISimulator } from './uiPreview.js';
 import { createHubEntranceSimulator } from './hubPreview.js';
 import { createVfxEditorController } from './vfxEditorUI.js';
+import { createSynergyLab } from './synergyLab.js';
 
 // --- DOM ---
 const viewport = document.getElementById('viewport');
@@ -18,6 +19,7 @@ const btnModeSingle = document.getElementById('btn-mode-single');
 const btnModeGame = document.getElementById('btn-mode-game');
 const btnModeHub = document.getElementById('btn-mode-hub');
 const btnModeVfx = document.getElementById('btn-mode-vfx');
+const btnModeSynergy = document.getElementById('btn-mode-synergy');
 const gridFiltersEl = document.getElementById('grid-filters');
 
 const hudEl = document.getElementById('hud');
@@ -219,6 +221,8 @@ const vfxEditor = createVfxEditorController({
   showToast,
   disposeObject,
 });
+
+const synergyLab = createSynergyLab({ scene, camera, controls, canvas: renderer.domElement, disposeObject });
 
 let viewMode = localStorage.getItem('voxelStudio.viewMode') || 'grid';
 let activeGridFilter = localStorage.getItem('voxelStudio.gridFilter') || 'all';
@@ -1129,14 +1133,14 @@ function refreshRealm() {
   btnRealm.textContent = `Reino: ${shadowRealm ? 'Shadow' : 'Mortal'}`;
   btnRealm.classList.toggle('active', shadowRealm);
   btnRealm.setAttribute('aria-pressed', shadowRealm);
-  if (viewMode === 'game') return;
+  if (viewMode === 'game' || viewMode === 'synergy') return;
   realmGround.uShadow.value = has && shadowRealm ? 1 : 0;
   // Una celda sola queda sobre un tramo del mapa que tiene grietas
   realmGround.uOrigin.value.set(single ? -5 : 0, single ? 4 : 0);
 }
 
 function setViewMode(mode, focusModelId = null) {
-  if (!['grid', 'single', 'game', 'hub', 'vfx'].includes(mode)) mode = 'grid';
+  if (!['grid', 'single', 'game', 'hub', 'vfx', 'synergy'].includes(mode)) mode = 'grid';
   if (viewMode === 'game' && mode !== 'game') {
     gameSim.exit();
   }
@@ -1145,6 +1149,9 @@ function setViewMode(mode, focusModelId = null) {
   }
   if (viewMode === 'vfx' && mode !== 'vfx') {
     vfxEditor.exit();
+  }
+  if (viewMode === 'synergy' && mode !== 'synergy') {
+    synergyLab.exit();
   }
 
   viewMode = mode;
@@ -1155,7 +1162,8 @@ function setViewMode(mode, focusModelId = null) {
   const isGame = mode === 'game';
   const isHub = mode === 'hub';
   const isVfx = mode === 'vfx';
-  const isFullSim = isGame || isHub || isVfx;
+  const isSynergy = mode === 'synergy';
+  const isFullSim = isGame || isHub || isVfx || isSynergy;
 
   singleStage.visible = isSingle;
   gridStage.visible = isGrid;
@@ -1165,6 +1173,7 @@ function setViewMode(mode, focusModelId = null) {
   btnModeGame.classList.toggle('active', isGame);
   btnModeHub.classList.toggle('active', isHub);
   btnModeVfx.classList.toggle('active', isVfx);
+  btnModeSynergy.classList.toggle('active', isSynergy);
   gridFiltersEl.classList.toggle('hidden', !isGrid);
 
   hudEl.classList.toggle('hidden', isFullSim);
@@ -1176,7 +1185,9 @@ function setViewMode(mode, focusModelId = null) {
   actionsSingleEl.classList.toggle('hidden', !isSingle);
   actionsGridEl.classList.toggle('hidden', !isGrid);
 
-  if (isVfx) {
+  if (isSynergy) {
+    synergyLab.enter();
+  } else if (isVfx) {
     vfxEditor.enter();
   } else if (isHub) {
     hubSim.enter();
@@ -1210,11 +1221,15 @@ function updatePointer(ev) {
 }
 
 renderer.domElement.addEventListener('pointermove', (ev) => {
-  if (viewMode !== 'grid' && viewMode !== 'game') return;
+  if (viewMode !== 'grid' && viewMode !== 'game' && viewMode !== 'synergy') return;
   updatePointer(ev);
   raycaster.setFromCamera(pointer, camera);
   if (viewMode === 'game') {
     gameSim.handlePointerMove(raycaster);
+    return;
+  }
+  if (viewMode === 'synergy') {
+    synergyLab.handlePointerMove(raycaster);
     return;
   }
 
@@ -1256,6 +1271,13 @@ renderer.domElement.addEventListener('pointerup', (ev) => {
     updatePointer(ev);
     raycaster.setFromCamera(pointer, camera);
     gameSim.handleClick(raycaster);
+    return;
+  }
+
+  if (viewMode === 'synergy') {
+    updatePointer(ev);
+    raycaster.setFromCamera(pointer, camera);
+    synergyLab.handleClick(raycaster);
     return;
   }
 
@@ -1303,7 +1325,7 @@ btnNext.addEventListener('click', () => stepModel(1));
 
 window.addEventListener('keydown', (ev) => {
   if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return;
-  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub')) {
+  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub' || viewMode === 'synergy')) {
     document.body.classList.toggle('clean-ui');
     return;
   }
@@ -1321,6 +1343,7 @@ btnModeSingle.addEventListener('click', () => setViewMode('single'));
 btnModeGame.addEventListener('click', () => setViewMode('game'));
 btnModeHub.addEventListener('click', () => setViewMode('hub'));
 btnModeVfx.addEventListener('click', () => setViewMode('vfx'));
+btnModeSynergy.addEventListener('click', () => setViewMode('synergy'));
 
 document.querySelectorAll('#grid-filters .pill').forEach((pill) => {
   pill.classList.toggle('active', pill.dataset.filter === activeGridFilter);
@@ -1388,7 +1411,9 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.1);
 
-  if (viewMode === 'vfx') {
+  if (viewMode === 'synergy') {
+    synergyLab.update(dt);
+  } else if (viewMode === 'vfx') {
     vfxEditor.update(dt);
   } else if (viewMode === 'hub') {
     hubSim.update(dt);

@@ -68,10 +68,12 @@ public partial class ShiftingWorldUI
             string label = GetTurretDisplayName(so);
             BindButton(turretButtons, turretLabels, i, label, () => OnChooseTurret(idx));
         }
+        MarkOptions(turretPanelRoot, turretButtons);
     }
 
     private void OnChooseTurret(int index)
     {
+        if (picking) return;
         var so = (index >= 0 && index < currentTurretOptions.Count) ? currentTurretOptions[index] : null;
         if (!so || !so.prefab)
         {
@@ -79,6 +81,11 @@ public partial class ShiftingWorldUI
             return;
         }
 
+        StartCoroutine(PickRoutine(turretButtons, index, () => BeginTurretPlacement(so)));
+    }
+
+    private void BeginTurretPlacement(TurretDataSO so)
+    {
         selectedTurret = so;
 
         if (turretPanelRoot) turretPanelRoot.SetActive(false);

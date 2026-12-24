@@ -140,7 +140,7 @@ public static class RunStats
             string key = layout != null ? layout.name : "Unknown tile";
             if (!tiles.TryGetValue(key, out entry))
             {
-                entry = new Entry { key = key, displayName = key.Replace("Tile-", string.Empty), tile = layout };
+                entry = new Entry { key = key, displayName = TileLayout.NameOf(key), tile = layout };
                 tiles[key] = entry;
             }
         }

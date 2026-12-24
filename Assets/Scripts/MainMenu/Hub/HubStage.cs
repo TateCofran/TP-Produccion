@@ -14,6 +14,8 @@ namespace ShadowRealms.Hub
     {
         private const float EnterTime = 3.4f;
         private const float LeaveTime = 2.2f;
+        private const float ArriveTime = 0.95f;
+        private const float SideStep = 5.5f; // meters that the camera moves on each side of the wall
         private const float GateAngle = 108f * Mathf.Deg2Rad;
 
         [SerializeField] private Transform model;
@@ -59,6 +61,7 @@ namespace ShadowRealms.Hub
         private HubHalls halls;
         private Transform cameraPoint;
         private View view = Title;
+        private HubWipe wipe;
         private string current;
         private float gate, inside, time, motesYaw, holoLYaw, holoRYaw;
 
@@ -96,8 +99,11 @@ namespace ShadowRealms.Hub
 
         private View ViewOf(string key) => key == playKey ? Play : key == progressionKey ? Progression : key == loadoutKey ? Loadout : Title;
 
-        /// <summary>Takes the camera to the place of <paramref name="key"/>. The first call jumps straight there.</summary>
-        public IEnumerator Travel(string key, Transform virtualCamera)
+        /// <summary>
+        /// Takes the camera to the place of <paramref name="key"/>. The first call jumps straight there.
+        /// <paramref name="arriving"/> is called a bit before the end, for the panel.
+        /// </summary>
+        public IEnumerator Travel(string key, Transform virtualCamera, System.Action arriving)
         {
             string from = current;
             current = key;
@@ -109,25 +115,43 @@ namespace ShadowRealms.Hub
                 view = goal;
                 inside = gate = key == startKey ? 0f : 1f;
                 PlaceCamera();
+                arriving();
                 yield break;
             }
 
             IsTravelling = true;
-            if (from == startKey && key != startKey) yield return Enter();
-            else if (from != startKey && key == startKey) yield return Leave();
-            if (key != startKey && key != playKey || from != startKey && key == playKey) yield return Settle(goal);
+            if (from == startKey && key == playKey) yield return Enter(arriving);
+            else if (from == playKey && key == startKey) yield return Leave(arriving);
+            else if (from != key)
+            {
+                yield return Cross(from, key);
+                // From a side hall there is no way out: it goes through the central one
+                if (key == startKey) yield return Leave(arriving);
+                else
+                {
+                    arriving();
+                    yield return Arrive(goal, SideOf(from, key));
+                }
+            }
+            else arriving();
             IsTravelling = false;
         }
 
         private static float EaseInOut(float t) => t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f;
 
         /// <summary>From the title, through the gates, to the central hall.</summary>
-        private IEnumerator Enter()
+        private IEnumerator Enter(System.Action arriving)
         {
             var start = view;
+            bool told = false;
             for (float p = 0f; p < 1f;)
             {
                 p = Mathf.Min(1f, p + Delta / EnterTime);
+                if (!told && p > 0.84f)
+                {
+                    told = true;
+                    arriving();
+                }
                 gate = Mathf.Max(gate, EaseInOut(Mathf.Clamp01(p / 0.48f)));
                 if (p < 0.35f)
                 {
@@ -152,11 +176,17 @@ namespace ShadowRealms.Hub
         }
 
         /// <summary>Back out through the gates, which close behind.</summary>
-        private IEnumerator Leave()
+        private IEnumerator Leave(System.Action arriving)
         {
+            bool told = false;
             for (float p = 0f; p < 1f;)
             {
                 p = Mathf.Min(1f, p + Delta / LeaveTime);
+                if (!told && p > 0.7f)
+                {
+                    told = true;
+                    arriving();
+                }
                 float k = EaseInOut(p);
                 view = k < 0.25f ? View.Lerp(Play, GatePass, k / 0.25f) : k < 0.5f ? View.Lerp(GatePass, GateMid, (k - 0.25f) / 0.25f) : View.Lerp(GateMid, Title, (k - 0.5f) / 0.5f);
                 inside = 1f - k;
@@ -165,16 +195,41 @@ namespace ShadowRealms.Hub
             }
         }
 
-        /// <summary>Between halls there is a wall: it cuts and settles from a little higher and further back.</summary>
-        private IEnumerator Settle(View goal)
+        private int SideOf(string from, string to) => ViewOf(to).pos.x >= ViewOf(from).pos.x ? 1 : -1;
+
+        private static View Shifted(View v, float x, float turn) => new(v.pos + new Vector3(x, 0f, 0f), v.target + new Vector3(x + turn, 0f, 0f));
+
+        /// <summary>Between halls there is a wall: the camera speeds up to one side until the columns cover the screen.</summary>
+        private IEnumerator Cross(string from, string to)
         {
-            view = new View(goal.pos + new Vector3(0f, 0.9f, 2.6f), goal.target);
-            inside = gate = 1f;
-            for (float t = 0f; t < 0.9f; t += Delta)
+            if (wipe == null) wipe = HubWipe.Create(FindFirstObjectByType<HubTabs>(FindObjectsInactive.Include).GetComponentInParent<Canvas>(true).rootCanvas);
+            int side = SideOf(from, to);
+            var start = view;
+            var closing = wipe.Close(side);
+            for (float t = 0f; closing.MoveNext(); t += Delta)
             {
-                view = View.Lerp(view, goal, Mathf.Min(1f, Delta * 4.2f));
+                float k = Mathf.Min(1f, t / 0.3f);
+                view = Shifted(start, side * SideStep * k * k, side * 2f * k * k);
                 yield return null;
             }
+            inside = gate = 1f;
+            view = Play;
+            wipe.Open();
+        }
+
+        /// <summary>It comes in with the speed it had and slows down at its place.</summary>
+        private IEnumerator Arrive(View goal, int side)
+        {
+            inside = gate = 1f;
+            for (float t = 0f; t < 1f;)
+            {
+                float left = 1f - t;
+                left *= left * left;
+                view = Shifted(goal, -side * SideStep * left, side * 2f * left);
+                yield return null;
+                t = Mathf.Min(1f, t + Delta / ArriveTime);
+            }
+            view = goal;
         }
 
         private static float Delta => Mathf.Min(Time.unscaledDeltaTime, 0.05f);

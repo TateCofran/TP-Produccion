@@ -27,12 +27,7 @@ public class TurretGhostPreview : MonoBehaviour
     private CellSlot lastSlot;
     private bool lastFree;
 
-    [Header("Synergy Preview")]
-    [SerializeField] private Color synergyColor = new Color(1f, 0.85f, 0.25f, 1f);
-    [SerializeField, Min(0.1f)] private float synergyLabelSize = 3.5f;
-
-    private TMPro.TextMeshPro synergyLabel;
-    private readonly System.Collections.Generic.List<LineRenderer> cellMarkers = new();
+    private SynergyOverlay synergy;
 
     public string LastSynergyText { get; private set; } = string.Empty;
     public int LastSynergyCells { get; private set; }
@@ -42,6 +37,7 @@ public class TurretGhostPreview : MonoBehaviour
     private void Awake()
     {
         ghostLayer = GhostVisuals.ResolveLayer(ghostLayerName);
+        synergy = new SynergyOverlay(transform, ghostLayer);
     }
 
     public void Configure(Camera camera, LayerMask layers)
@@ -99,7 +95,11 @@ public class TurretGhostPreview : MonoBehaviour
         }
     }
 
-    private void LateUpdate() => range.Draw(rangeCenter, lastFree ? freeColor : occupiedColor, 1f);
+    private void LateUpdate()
+    {
+        range.Draw(rangeCenter, lastFree ? freeColor : occupiedColor, 1f);
+        synergy?.Layout(cam ? cam : Camera.main);
+    }
 
     private CellSlot RaycastSlot()
     {
@@ -129,84 +129,26 @@ public class TurretGhostPreview : MonoBehaviour
         var service = SynergyService.Instance;
         if (!free || service == null || currentTurret == null) return;
 
-        var rules = service.GetActiveSynergies(slot, currentTurret, out var cells);
-        if (rules.Count == 0) return;
+        var found = service.Evaluate(service.CellOf(slot.transform.position), currentTurret, service.Zones);
+        if (found.Count == 0) return;
 
-        var sb = new System.Text.StringBuilder();
-        foreach (var r in rules)
+        var palette = EffectPaletteSO.Current;
+        var sb = new System.Text.StringBuilder("Synergy");
+        foreach (var s in found)
         {
-            if (sb.Length > 0) sb.Append('\n');
-            sb.Append(r.BonusLabel);
+            sb.Append('\n').Append(s.Label);
+            LastSynergyCells += s.zone.cells.Count;
+            foreach (var cell in s.zone.cells) synergy.Frame(service.Paths[cell].transform.position, palette.For(s.zone.kind));
         }
         LastSynergyText = sb.ToString();
-        LastSynergyCells = cells.Count;
-        Color color = SynergyColor(rules[0]);
-
-        if (synergyLabel == null)
-        {
-            var go = new GameObject("SynergyLabel");
-            go.transform.SetParent(transform, false);
-            synergyLabel = go.AddComponent<TMPro.TextMeshPro>();
-            synergyLabel.alignment = TMPro.TextAlignmentOptions.Center;
-            synergyLabel.fontStyle = TMPro.FontStyles.Bold;
-            synergyLabel.outlineWidth = 0.2f;
-            synergyLabel.rectTransform.sizeDelta = new Vector2(6f, 2f);
-            go.layer = ghostLayer;
-        }
-        synergyLabel.fontSize = synergyLabelSize;
-        synergyLabel.color = color;
-        synergyLabel.text = "Synergy\n" + LastSynergyText;
-        synergyLabel.transform.position = ghostPosition + Vector3.up * 2.2f;
-        var c = cam ? cam : Camera.main;
-        if (c != null) synergyLabel.transform.rotation = c.transform.rotation;
-        synergyLabel.gameObject.SetActive(true);
-
-        for (int i = 0; i < cells.Count; i++)
-        {
-            if (i >= cellMarkers.Count) cellMarkers.Add(CreateMarker());
-            var m = cellMarkers[i];
-            Vector3 p = cells[i] + Vector3.up * 0.12f;
-            float h = 0.45f;
-            m.SetPosition(0, p + new Vector3(-h, 0f, -h));
-            m.SetPosition(1, p + new Vector3(-h, 0f, h));
-            m.SetPosition(2, p + new Vector3(h, 0f, h));
-            m.SetPosition(3, p + new Vector3(h, 0f, -h));
-            m.startColor = color;
-            m.endColor = color;
-            m.enabled = true;
-        }
-    }
-
-    public static Color SynergyColor(SynergyRule rule)
-    {
-        var palette = EffectPaletteSO.Current;
-        if (rule == null || rule.requiredEffect == TileEffectKind.Any) return palette.reward;
-        return palette.For(rule.requiredEffect);
-    }
-
-    private LineRenderer CreateMarker()
-    {
-        var go = new GameObject("SynergyCellMarker");
-        go.transform.SetParent(transform, false);
-        go.layer = ghostLayer;
-        var lr = go.AddComponent<LineRenderer>();
-        lr.useWorldSpace = true;
-        lr.loop = true;
-        lr.positionCount = 4;
-        lr.widthMultiplier = 0.06f;
-        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        lr.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.DontSave };
-        lr.startColor = synergyColor;
-        lr.endColor = synergyColor;
-        return lr;
+        synergy.Label(ghostPosition + Vector3.up * 2.2f, LastSynergyText, palette.For(found[0].zone.kind));
     }
 
     private void HideSynergy()
     {
         LastSynergyText = string.Empty;
         LastSynergyCells = 0;
-        if (synergyLabel != null) synergyLabel.gameObject.SetActive(false);
-        foreach (var m in cellMarkers) if (m != null) m.enabled = false;
+        synergy?.Clear();
     }
 
     public void PreviewAt(CellSlot slot)

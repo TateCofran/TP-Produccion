@@ -86,6 +86,9 @@ const WEEDS = { blade: C.TOXIC_D, leaf: C.TOXIC_D, dark: C.GRASS_D, rock: C.ROCK
 const RUBBLE = { blade: C.OBS, leaf: C.ROCK, dark: C.OBS, rock: C.ROCK };
 const FROST = { blade: C.ICE_L, leaf: C.SNOW, dark: C.ICE_L, rock: C.SNOW };
 
+// Para tileSynergy.js
+export { C as TILE_COLORS, SOIL as TILE_SOIL, THEMES as TILE_THEMES, getTileMat };
+
 /** Tile modular de 2 m: camino con losas, cordón y terreno a los costados. */
 function buildRoadTile(connections, theme, props, plants = { colors: MEADOW }) {
   return buildTerrain({ road: roadShape(connections), theme: THEMES[theme], soil: SOIL, plants, props });

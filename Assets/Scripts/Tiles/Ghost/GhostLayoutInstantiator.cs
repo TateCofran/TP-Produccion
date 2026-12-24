@@ -41,6 +41,8 @@ public sealed class GhostLayoutInstantiator : ILayoutInstantiator
             for (int x = 0; x < layout.gridWidth; x++)
             {
                 var cell = new Vector2Int(x, y);
+                // The rest of the tile is already on the board
+                if (layout.GraftedCells != null && !layout.GraftedCells.Contains(cell)) continue;
                 bool isPath = layout.IsPath(cell);
 
                 var orientedCell = orientation.ApplyToCell(cell, layout, rotSteps, flip);

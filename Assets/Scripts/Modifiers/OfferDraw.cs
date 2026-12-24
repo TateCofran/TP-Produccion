@@ -10,7 +10,7 @@ public static class OfferDraw
     private static readonly ModifierStat[] OddsStats =
     {
         ModifierStat.DamageTileOdds, ModifierStat.SlowTileOdds, ModifierStat.StunTileOdds,
-        ModifierStat.BestTurretOdds, ModifierStat.MortalTurretOdds, ModifierStat.ShadowTurretOdds,
+        ModifierStat.BestTurretOdds, ModifierStat.MortalTurretOdds, ModifierStat.ShadowTurretOdds, ModifierStat.ForkTileOdds,
     };
 
     public static float Weight(Object piece)
@@ -32,6 +32,7 @@ public static class OfferDraw
             ModifierStat.DamageTileOdds => HasEffect(piece, TileEffectKind.Dps),
             ModifierStat.SlowTileOdds => HasEffect(piece, TileEffectKind.Slow),
             ModifierStat.StunTileOdds => HasEffect(piece, TileEffectKind.Stun),
+            ModifierStat.ForkTileOdds or ModifierStat.ForkGuaranteed => piece is TileLayout tile && tile.ExtraLanes > 0,
             ModifierStat.MortalTurretOdds => turret != null && turret.affinity == WorldAffinity.Normal,
             ModifierStat.ShadowTurretOdds => turret != null && turret.affinity == WorldAffinity.Other,
             ModifierStat.BestTurretOdds or ModifierStat.SignatureTurret => turret != null && turret == BestTurret(),
@@ -86,6 +87,16 @@ public static class OfferDraw
         return picked;
     }
 
+    /// <summary>With Endless Roads one of the choices is always a fork, in any position.</summary>
+    public static List<TileLayout> PickTiles(List<TileLayout> pool, int count, Func<double> random)
+    {
+        var picked = Pick(pool, count, random);
+        if (GameModifiersManager.Stat(ModifierStat.ForkGuaranteed) <= 0f || picked.Count == 0 || picked.Any(t => t.ExtraLanes > 0)) return picked;
+        var fork = Pick(pool.Where(t => t.ExtraLanes > 0), 1, random);
+        if (fork.Count > 0) picked[Math.Min(picked.Count - 1, (int)(random() * picked.Count))] = fork[0];
+        return picked;
+    }
+
     public static List<TurretDataSO> PickTurrets(List<TurretDataSO> pool, int count, Func<double> random)
     {
         var signature = Signature();
@@ -111,7 +122,7 @@ public static class OfferDraw
 
     private static ModifierEntry OddsEntry(ModifierSO mod) => mod.entries.Find(e => e != null && Array.IndexOf(OddsStats, e.stat) >= 0);
 
-    private static bool IsTileStat(ModifierStat stat) => stat is ModifierStat.DamageTileOdds or ModifierStat.SlowTileOdds or ModifierStat.StunTileOdds;
+    private static bool IsTileStat(ModifierStat stat) => stat is ModifierStat.DamageTileOdds or ModifierStat.SlowTileOdds or ModifierStat.StunTileOdds or ModifierStat.ForkTileOdds;
 
     /// <summary>What is drawn by chance, without the Signature turret, and how many are taken.</summary>
     private static List<Object> DrawnPool(bool tiles, out int count)
@@ -132,6 +143,7 @@ public static class OfferDraw
             var best = BestTurret();
             return best != null ? new List<Object> { best } : new List<Object>();
         }
+        if (mod.Affects(ModifierStat.ForkGuaranteed)) return RunLoadout.Tiles.Where(t => t.ExtraLanes > 0).ToList<Object>();
         var entry = OddsEntry(mod);
         return entry == null ? null : DrawnPool(IsTileStat(entry.stat), out _).Where(p => Favors(entry.stat, p)).ToList();
     }

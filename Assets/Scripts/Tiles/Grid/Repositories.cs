@@ -10,6 +10,12 @@ public sealed class ChainRepository : IChainRepository
     public IReadOnlyList<PlacedTile> GetAll() => _chain;
     public void Clear() => _chain.Clear();
     public void Add(PlacedTile tile) => _chain.Add(tile);
+    public int Version { get; private set; }
+    public void Replace(int index, PlacedTile tile)
+    {
+        _chain[index] = tile;
+        Version++;
+    }
 }
 
 public sealed class ExitRepository : IExitRepository

@@ -15,16 +15,13 @@ public class ModifierPanelSelection : MonoBehaviour
     [Header("Extra Pick")]
     [SerializeField, Min(1)] private int extraPickOptions = 3;
 
-    [Header("Confirm Animation (unscaled)")]
-    [SerializeField, Min(0f)] private float confirmDuration = 0.42f;
-
     [Header("See the board")]
     [SerializeField] private UnityEngine.UI.Image dim;
     [SerializeField] private GameObject header;
     [SerializeField] private UnityEngine.UI.Button peekButton;
     [SerializeField] private TMPro.TMP_Text peekLabel;
 
-    private const float PeekDuration = 0.36f;
+    private const float PeekDuration = 0.24f, FadeDuration = 0.18f, ConfirmDuration = 0.3f;
     // Up to the place of the header: lower it covers the core
     private const float PeekButtonRise = 831f;
 
@@ -95,11 +92,25 @@ public class ModifierPanelSelection : MonoBehaviour
         float from = ((RectTransform)cardContainer).anchoredPosition.y, to = on ? cardsY + ModifierCardUI.Away : cardsY;
         for (float t = 0f; t < PeekDuration; t += Time.unscaledDeltaTime)
         {
-            SetY(cardContainer, Mathf.Lerp(from, to, Mathf.Ceil(t / PeekDuration * 9f) / 9f));
+            SetY(cardContainer, Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / PeekDuration)));
             yield return null;
         }
         SetY(cardContainer, to);
         peekRoutine = null;
+    }
+
+    private System.Collections.IEnumerator FadeDim(float from, float to)
+    {
+        var color = dim.color;
+        for (float t = 0f; t < FadeDuration; t += Time.unscaledDeltaTime)
+        {
+            if (peeking) yield break;
+            color.a = Mathf.Lerp(from, to, t / FadeDuration);
+            dim.color = color;
+            yield return null;
+        }
+        color.a = to;
+        dim.color = color;
     }
 
     private static void SetY(Transform t, float y)
@@ -136,6 +147,7 @@ public class ModifierPanelSelection : MonoBehaviour
         if (panel) panel.SetActive(true);
         ShowPeek(false);
         SetY(cardContainer, cardsY);
+        StartCoroutine(FadeDim(0f, dimAlpha));
         onModifierChosen = onChosen;
         if (titleText) titleText.text = GameModifiersManager.IsLegendary(options[0].Category) ? "Choose a legendary modifier" : "Choose a modifier";
 
@@ -218,7 +230,7 @@ public class ModifierPanelSelection : MonoBehaviour
     {
         if (idx < 0 || idx >= currentOptions.Count || confirming) return;
 
-        if (confirmDuration > 0f && isActiveAndEnabled)
+        if (isActiveAndEnabled)
         {
             StartCoroutine(ConfirmRoutine(idx));
             return;
@@ -233,8 +245,9 @@ public class ModifierPanelSelection : MonoBehaviour
         for (int i = 0; i < spawnedCardUIs.Count; i++)
             if (spawnedCardUIs[i] != null) spawnedCardUIs[i].Confirm(i == idx);
 
+        StartCoroutine(FadeDim(dim.color.a, 0f));
         float t = 0f;
-        while (t < confirmDuration)
+        while (t < ConfirmDuration)
         {
             t += Time.unscaledDeltaTime;
             yield return null;

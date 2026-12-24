@@ -136,7 +136,7 @@ namespace ShadowRealms.Editor.Voxel
             ["O01"] = "Clock", ["O02"] = "Cards", ["O03"] = "Sword", ["O04"] = "Bolt", ["O05"] = "Eye", ["O06"] = "Fire", ["O07"] = "Bolt", ["O08"] = "Target",
             ["O09"] = "Bolt", ["O10"] = "Cards", ["O11"] = "Skull", ["O12"] = "Crown", ["O13"] = "Core", ["O14"] = "Sword", ["O15"] = "Skull",
             ["LN1"] = "Tile", ["LN2"] = "Fog", ["LN3"] = "Tile", ["LO1"] = "Crown", ["LO2"] = "Swap", ["LO3"] = "Turret",
-            ["N16"] = "Fire", ["N17"] = "Snow", ["N18"] = "Bolt", ["O16"] = "Target", ["O17"] = "Turret", ["O18"] = "Turret", ["LO4"] = "Crown",
+            ["N16"] = "Fire", ["N17"] = "Snow", ["N18"] = "Bolt", ["N19"] = "Fork", ["LN4"] = "Fork", ["O16"] = "Target", ["O17"] = "Turret", ["O18"] = "Turret", ["LO4"] = "Crown",
         };
 
         // Number, label, what does not fit in the number, cost and whether it improves every turret. {0} is the value of the first entry.
@@ -177,6 +177,8 @@ namespace ShadowRealms.Editor.Voxel
             ["N16"] = ("x3", "Chance of damage tiles", null, null, false),
             ["N17"] = ("x3", "Chance of slow tiles", null, null, false),
             ["N18"] = ("x3", "Chance of stun tiles", null, null, false),
+            ["N19"] = ("x3", "Chance of fork tiles", null, null, false),
+            ["LN4"] = ("{0:0}", "Tile option is always a fork", null, null, false),
             ["O16"] = ("x3", "Chance of your highest level turret", null, null, false),
             ["O17"] = ("x3", "Chance of Mortal turrets", null, null, false),
             ["O18"] = ("x3", "Chance of Shadow turrets", null, null, false),

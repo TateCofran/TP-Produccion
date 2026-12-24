@@ -72,7 +72,7 @@ public sealed class TurretEnergyMaterialSwitcher : MonoBehaviour
         {
             if (rend == null) continue;
 
-            Material[] mats = rend.materials;
+            Material[] mats = rend.sharedMaterials;
 
             if (materialIndexToChange < 0 || materialIndexToChange >= mats.Length)
             {
@@ -82,7 +82,7 @@ public sealed class TurretEnergyMaterialSwitcher : MonoBehaviour
 
             mats[materialIndexToChange] = targetMaterial;
 
-            rend.materials = mats;
+            rend.sharedMaterials = mats;
         }
     }
 }

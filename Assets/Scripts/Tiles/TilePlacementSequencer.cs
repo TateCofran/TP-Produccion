@@ -32,6 +32,11 @@ public class TilePlacementSequencer : MonoBehaviour
         StartCoroutine(Co_PlayGroup(tileGroup, startDelay, entryWorld, Mathf.Max(0.01f, cellSize)));
     }
 
+    public void PlayForCell(GameObject cell, int order)
+    {
+        if (cell != null && cell.TryGetComponent<TilePlacementAnimator>(out var anim)) anim.Play(order * perCellDelay * 3f, dustPrefab, dustLifetime);
+    }
+
     private IEnumerator Co_PlayGroup(Transform group, float startDelay, Vector3? entryWorld, float cellSize)
     {
         var toAnimate = new List<Transform>(group.childCount);

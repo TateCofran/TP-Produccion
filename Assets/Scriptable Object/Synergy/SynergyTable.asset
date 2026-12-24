@@ -91,3 +91,28 @@ MonoBehaviour:
     useAlternative: 0
     stat: 11
     value: 0.5
+  midZoneCells: 10
+  bigZoneCells: 20
+  sizeBonus:
+  - 1
+  - 1.5
+  - 2
+  sizeBonusAny:
+  - 1
+  - 1.25
+  - 1.5
+  clashes:
+    steamDamageTaken: 0.25
+    steamSeconds: 2
+    chainStunSeconds: 0.5
+    chainRadius: 2.5
+    chainCooldown: 3
+    burstHealthShare: 0.2
+    burstRadius: 1.5
+    burstSeconds: 1
+    cutRadius: 2.5
+    cutSeconds: 4
+  grassMaterial: {fileID: 2100000, guid: e460cc33656632a489b577126c193976, type: 2}
+  groundMaterial: {fileID: 2100000, guid: e30d2d6987c1f2b498e435e5a9e91a97, type: 2}
+  glowMaterial: {fileID: 2100000, guid: 960c6ec47d056d245aac698a99a5cf6b, type: 2}
+  sparkMaterial: {fileID: 2100000, guid: cda453fb0fffb9c42aaab8135f672895, type: 2}

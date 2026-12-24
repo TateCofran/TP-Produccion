@@ -848,3 +848,67 @@ button.btn-ghost:hover {
   color: #93a6c8;
   font-family: monospace;
 }
+
+/* Vista Sinergias */
+#synergy-lab {
+  position: absolute;
+  z-index: 6;
+  top: 64px;
+  left: 18px;
+  width: 236px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: rgba(18, 22, 31, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #dbe2ee;
+  font-size: 13px;
+}
+#synergy-lab { scrollbar-width: thin; scrollbar-color: #465066 transparent; }
+#synergy-lab.hidden { display: none; }
+#synergy-lab h2 { margin: 0 0 8px; font-size: 16px; }
+#synergy-lab h3 { margin: 12px 0 5px; font-size: 12px; font-weight: 600; color: #a9b5c9; }
+#synergy-lab p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #a9b5c9; }
+#synergy-lab .sl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#synergy-lab .sl-list { display: grid; gap: 4px; }
+#synergy-lab :is(button, select) {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  background: #232a38;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+#synergy-lab select { width: 100%; }
+#synergy-lab button:hover { background: #303a4d; }
+#synergy-lab :is(button, select):focus-visible { outline: 2px solid #8db7ff; outline-offset: 1px; }
+#synergy-lab :is(button, select).active { background: #2f6fe0; border-color: #8db7ff; color: #fff; }
+#synergy-lab i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: #4c6644; }
+#synergy-lab ul { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.4; color: #a9b5c9; }
+#synergy-lab li + li { margin-top: 4px; }
+#synergy-lab li b { color: #dbe2ee; }
+body.clean-ui #synergy-lab { display: none; }
+
+/* Carteles sobre el tablero */
+#synergy-tags { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+#synergy-tags.hidden, body.clean-ui #synergy-tags { display: none; }
+#synergy-tags span {
+  position: absolute;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(14, 17, 24, 0.86);
+  color: #dbe2ee;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#synergy-tags .clash { font-weight: 400; }
+#synergy-tags .dim { opacity: 0.6; }
+#synergy-tags .zone { background: #2f6fe0; color: #fff; z-index: 1; }
+#synergy-tags .gain { background: #fff; color: #11151d; z-index: 2; }
+#synergy-tags .loss { background: #59626f; color: #fff; z-index: 2; }

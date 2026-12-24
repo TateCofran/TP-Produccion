@@ -50,6 +50,7 @@ public class GameHud : MonoBehaviour
     [SerializeField] private TMP_Text noteText;
 
     private ShiftingWorldMechanic mechanic;
+    private UiMotion shiftMotion;
     private bool paused;
     private int shownCooldown = -1, shownSecond = -1;
     private readonly int[] shownBars = { -2, -2 };
@@ -107,6 +108,13 @@ public class GameHud : MonoBehaviour
                 Unfocus();
             });
         }
+
+        shiftMotion = UiMotion.Add(shiftButton, 1.07f, false);
+        foreach (var panel in barPanels) UiMotion.Add(panel, 1.02f);
+        foreach (var b in speedButtons) UiMotion.Add(b, 1.1f, false);
+        UiMotion.Add(menuButton, 1.1f, false);
+        UiMotion.Add(pauseButton, 1.1f, false);
+        foreach (var b in nextWaveButton.GetComponentsInChildren<Button>(true)) UiMotion.Add(b, 1.04f);
 
         GameTime.OnSpeedChanged += ShowSpeed;
         WorldState.OnWorldChanged += ShowRealm;
@@ -225,8 +233,8 @@ public class GameHud : MonoBehaviour
         hidden.alpha = 0f;
         for (float t = 0f; t < duration && slot != null; t += Time.unscaledDeltaTime)
         {
-            // Two parts, like the voxel animations: it arrives a bit bigger and then fits
-            float k = Mathf.Floor(t / duration * 16f) / 16f, move = Mathf.Clamp01(k / 0.85f);
+            // It arrives a bit bigger and then fits
+            float k = t / duration, move = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k / 0.85f));
             fly.position = Vector3.Lerp(from, slot.position, move);
             fly.localScale = Vector3.one * (move < 1f ? Mathf.Lerp(scale, 1.5f, move) : Mathf.Lerp(1.5f, 1f, (k - 0.85f) / 0.15f));
             yield return null;
@@ -303,6 +311,7 @@ public class GameHud : MonoBehaviour
 
         float total = mechanic.EffectiveCooldownSeconds;
         portal.Show(EffectPaletteSO.Current.Realm(mechanic.CurrentWorld), total > 0f ? 1f - mechanic.CooldownLeft / total : 1f);
+        portal.Hot = shiftMotion.Hovered;
         int tenths = Mathf.CeilToInt(mechanic.CooldownLeft * 10f);
         if (tenths == shownCooldown) return;
         shownCooldown = tenths;

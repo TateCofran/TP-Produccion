@@ -10,11 +10,9 @@ public class TurretSynergy : MonoBehaviour, ITurretInfoProvider
         if (host != null) host.Synergy = this;
     }
 
-    private readonly List<SynergyRule> active = new();
-    private readonly List<Vector3> sourceCells = new();
+    private readonly List<ActiveSynergy> active = new();
 
-    public IReadOnlyList<SynergyRule> Active => active;
-    public IReadOnlyList<Vector3> SourceCells => sourceCells;
+    public IReadOnlyList<ActiveSynergy> Active => active;
     public bool HasAny => active.Count > 0;
 
     public event System.Action OnSynergiesChanged;
@@ -22,24 +20,19 @@ public class TurretSynergy : MonoBehaviour, ITurretInfoProvider
     public float Get(SynergyStat stat)
     {
         float total = 0f;
-        foreach (var r in active)
-            if (r.stat == stat) total += r.value;
+        foreach (var s in active)
+            if (s.rule.stat == stat) total += s.rule.value * s.scale;
         return total;
     }
 
-    public void SetActive(IEnumerable<SynergyRule> rules, IEnumerable<Vector3> cells)
+    public void SetActive(List<ActiveSynergy> next)
     {
-        var previous = new List<SynergyRule>(active);
+        bool changed = active.Count != next.Count;
+        for (int i = 0; i < next.Count && !changed; i++)
+            changed = active[i].rule != next[i].rule || active[i].scale != next[i].scale || active[i].zone.kind != next[i].zone.kind;
+
         active.Clear();
-        if (rules != null) active.AddRange(rules);
-        sourceCells.Clear();
-        if (cells != null) sourceCells.AddRange(cells);
-
-        bool changed = previous.Count != active.Count;
-        if (!changed)
-            for (int i = 0; i < active.Count; i++)
-                if (previous[i] != active[i]) { changed = true; break; }
-
+        active.AddRange(next);
         if (!changed) return;
         Apply();
         OnSynergiesChanged?.Invoke();
@@ -70,10 +63,11 @@ public class TurretSynergy : MonoBehaviour, ITurretInfoProvider
     {
         if (active.Count == 0) return string.Empty;
         var sb = new System.Text.StringBuilder();
-        foreach (var r in active)
+        foreach (var s in active)
         {
             if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"Synergy ({r.EffectLabel}): {r.BonusLabel}");
+            int cells = s.zone.cells.Count;
+            sb.Append($"Synergy ({SynergyRule.Label(s.zone.kind)}, {cells} {(cells == 1 ? "cell" : "cells")}): {s.Label}");
         }
         return sb.ToString();
     }

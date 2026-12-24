@@ -61,6 +61,10 @@ public class FeedbackSettings : ScriptableObject
     [Header("World UI")]
     public Material rangeMaterial;
     public Material healthBarMaterial;
+    [Tooltip("Sign over the enemies that can't be hurt now.")]
+    public Material enemyMarkerMaterial;
+    [Tooltip("Enemies that belong to the other realm. It takes the color of that realm.")]
+    public Material phasedMaterial;
     [Tooltip("Text material of the title font, drawn over everything.")]
     public Material damageTextMaterial;
 

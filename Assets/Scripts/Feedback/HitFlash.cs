@@ -7,8 +7,6 @@ public class HitFlash : MonoBehaviour
 {
     public static event Action<EnemyHealth, float, Vector3> OnEnemyHit;
 
-    private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
-
     [Header("Refs")]
     [SerializeField] private EnemyHealth health;
     [Tooltip("Optional. Scaled for the hit punch. Uses this transform when empty.")]
@@ -27,16 +25,20 @@ public class HitFlash : MonoBehaviour
     private Vector3 baseScale;
     private bool flashing;
     private bool punching;
-    private bool emissionPrepared;
+    private EnemyStatusVisuals status;
+    private BountyMarker bounty;
 
     private void Awake()
     {
         if (health == null) health = GetComponent<EnemyHealth>();
         if (punchTarget == null) punchTarget = transform;
         baseScale = punchTarget.localScale;
-        renderers = GetComponentsInChildren<Renderer>(true);
+        status = GetComponent<EnemyStatusVisuals>();
+        renderers = System.Array.FindAll(GetComponentsInChildren<Renderer>(true), EmissiveMaterials.Prepare);
         block = new MaterialPropertyBlock();
     }
+
+    public bool Flashing => flashing;
 
     private void OnEnable()
     {
@@ -49,7 +51,7 @@ public class HitFlash : MonoBehaviour
         flashing = false;
         punching = false;
         if (punchTarget != null) punchTarget.localScale = baseScale;
-        ApplyEmission(Color.black);
+        ClearEmission();
     }
 
     private void OnDisable()
@@ -83,7 +85,6 @@ public class HitFlash : MonoBehaviour
         float flash = settings.FlashMultiplier;
         if (flash > 0f)
         {
-            PrepareEmission();
             ApplyEmission(flashColor * flashIntensity * flash);
             flashUntil = Time.time + settings.hitFlashDuration;
             flashing = true;
@@ -101,7 +102,7 @@ public class HitFlash : MonoBehaviour
         if (flashing && Time.time >= flashUntil)
         {
             flashing = false;
-            ApplyEmission(Color.black);
+            ClearEmission();
         }
 
         if (punching)
@@ -121,34 +122,25 @@ public class HitFlash : MonoBehaviour
         }
     }
 
-    private void PrepareEmission()
-    {
-        if (emissionPrepared) return;
-        emissionPrepared = true;
-
-        foreach (var r in renderers)
-        {
-            if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
-            var mats = r.materials;
-            foreach (var m in mats)
-            {
-                if (m == null || !m.HasProperty(EmissionColorId)) continue;
-                m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                m.SetColor(EmissionColorId, Color.black);
-            }
-        }
-    }
-
     private void ApplyEmission(Color color)
     {
         if (renderers == null || block == null) return;
         foreach (var r in renderers)
         {
-            if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+            if (r == null) continue;
             r.GetPropertyBlock(block);
-            block.SetColor(EmissionColorId, color);
+            block.SetColor(EmissiveMaterials.ColorId, color);
             r.SetPropertyBlock(block);
         }
+    }
+
+    /// <summary>An enemy with no tint goes back to having no property block, so it can be drawn with the others.</summary>
+    private void ClearEmission()
+    {
+        if (renderers == null) return;
+        if (bounty == null) bounty = GetComponent<BountyMarker>();
+        bool tinted = status != null && status.AppliedTint > 0f || bounty != null && bounty.IsActive;
+        if (tinted) ApplyEmission(bounty != null && bounty.IsActive ? bounty.Glow : Color.black);
+        else foreach (var r in renderers) if (r != null) r.SetPropertyBlock(null);
     }
 }

@@ -138,6 +138,7 @@ Shader "Shadow Realms/Voxel Terrain"
             //--------------------------------------
             // GPU Instancing
             #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma instancing_options renderinglayer
 
             #include "VoxelTerrain.hlsl"
@@ -177,6 +178,7 @@ Shader "Shadow Realms/Voxel Terrain"
             //--------------------------------------
             // GPU Instancing
             #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
 
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -221,6 +223,7 @@ Shader "Shadow Realms/Voxel Terrain"
             //--------------------------------------
             // GPU Instancing
             #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
             #include "VoxelTerrain.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
@@ -260,6 +263,7 @@ Shader "Shadow Realms/Voxel Terrain"
             //--------------------------------------
             // GPU Instancing
             #pragma multi_compile_instancing
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
             #include "VoxelTerrain.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"

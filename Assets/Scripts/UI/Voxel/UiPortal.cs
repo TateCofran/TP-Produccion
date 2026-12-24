@@ -17,6 +17,19 @@ public class UiPortal : MonoBehaviour
     private float charge = 1f;
     private Color tone = Color.white;
 
+    private bool hot;
+
+    /// <summary>The mouse is over it: brighter and faster.</summary>
+    public bool Hot
+    {
+        set
+        {
+            if (hot == value) return;
+            hot = value;
+            drawnStep = -1;
+        }
+    }
+
     public bool BothRealms { get => bothRealms; set => bothRealms = value; }
 
     public static UiPortal Create(RectTransform rt, bool both)
@@ -50,7 +63,7 @@ public class UiPortal : MonoBehaviour
 
     private void Update()
     {
-        int step = Mathf.FloorToInt(Time.unscaledTime * StepsPerSecond);
+        int step = Mathf.FloorToInt(Time.unscaledTime * StepsPerSecond * (hot ? 2f : 1f));
         if (step == drawnStep) return;
         drawnStep = step;
         Draw(step);
@@ -80,15 +93,15 @@ public class UiPortal : MonoBehaviour
                     bool seam = turn * 24f % 1f < 0.14f;
                     bool lit = (block + 0.5f) / 24f <= charge;
                     pixels[at] = seam ? (Color32)dark
-                        : lit ? VoxelArt.Shade(color, (VoxelArt.Hash(block, 1, 4) - 0.5f) * 0.3f + (r > 17.4f ? 0.3f : r < 15.3f ? -0.3f : 0f))
+                        : lit ? VoxelArt.Shade(color, (VoxelArt.Hash(block, 1, 4) - 0.5f) * 0.3f + (r > 17.4f ? 0.3f : r < 15.3f ? -0.3f : 0f) + (hot ? 0.28f : 0f))
                         : VoxelArt.Shade(stone, (h - 0.5f) * 0.2f - (r < 15.3f ? 0.3f : 0f));
                 }
                 else
                 {
                     // Dark in the middle so the text on top can be read
                     float swirl = Mathf.Sin(turn * Mathf.PI * 6f + r * 0.7f - step * 0.45f) + (h - 0.5f) * 0.9f;
-                    float k = -0.9f + Mathf.Max(0f, (r - 7f) / 7f) * (swirl > 0.35f ? 0.42f : 0.1f);
-                    pixels[at] = VoxelArt.Shade(color, Mathf.Min(-0.42f, k));
+                    float k = -0.9f + Mathf.Max(0f, (r - 7f) / 7f) * (swirl > 0.35f ? (hot ? 0.75f : 0.42f) : 0.1f);
+                    pixels[at] = VoxelArt.Shade(color, Mathf.Min(hot ? -0.2f : -0.42f, k));
                 }
             }
         texture.SetPixels32(pixels);

@@ -19,7 +19,7 @@ public class UnlockedItem
         {
             switch (kind)
             {
-                case Kind.Tile: return tile != null ? tile.name.Replace("Tile-", string.Empty) : "?";
+                case Kind.Tile: return tile != null ? tile.DisplayName : "?";
                 case Kind.Turret: return turret != null ? (!string.IsNullOrEmpty(turret.displayName) ? turret.displayName : turret.name) : "?";
                 default: return modifier != null ? modifier.displayName : "?";
             }

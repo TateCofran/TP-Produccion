@@ -46,6 +46,7 @@ public class TileGhostPreview : MonoBehaviour
     private int ghostLayer;
 
     private Transform labelRoot;
+    private TileSynergyPreview synergy;
     private TextMeshPro rewardLabel;
     private TextMeshPro fogLabel;
     private TextMeshPro pathLabel;
@@ -55,6 +56,7 @@ public class TileGhostPreview : MonoBehaviour
     public int LastResultingCells { get; private set; } = -1;
     private SpriteRenderer rewardIcon;
 
+    public TileSynergyPreview Synergy => synergy;
     public bool IsShowing => current != null && current.root != null && current.root.gameObject.activeSelf;
 
     private void Awake()
@@ -70,6 +72,7 @@ public class TileGhostPreview : MonoBehaviour
         if (rewardZones == null) rewardZones = FindFirstObjectByType<RewardZoneSystem>();
         if (fog == null) fog = FindFirstObjectByType<FogOfWarSystem>();
         ghostLayer = GhostVisuals.ResolveLayer(ghostLayerName);
+        synergy = new TileSynergyPreview(transform, ghostLayer);
         BuildLabels();
     }
 
@@ -80,6 +83,7 @@ public class TileGhostPreview : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (current != null) synergy.Overlay.Layout(cam ? cam : Camera.main, pathLabel);
         if (labelRoot == null || !labelRoot.gameObject.activeSelf) return;
         var c = cam ? cam : Camera.main;
         if (c != null) labelRoot.rotation = Quaternion.LookRotation(labelRoot.position - c.transform.position);
@@ -102,6 +106,7 @@ public class TileGhostPreview : MonoBehaviour
         entry.root.gameObject.SetActive(true);
 
         UpdateExtras(info, center);
+        synergy.Show(grid, info);
 
         if (enterRoutine != null) StopCoroutine(enterRoutine);
         enterRoutine = StartCoroutine(EnterRoutine(entry));
@@ -118,6 +123,7 @@ public class TileGhostPreview : MonoBehaviour
         if (current != null && current.root != null) current.root.gameObject.SetActive(false);
         current = null;
 
+        synergy?.Hide();
         if (fog != null) fog.ClearHover();
         if (labelRoot != null) labelRoot.gameObject.SetActive(false);
     }
@@ -280,7 +286,7 @@ public class TileGhostPreview : MonoBehaviour
         tmp.fontSize = labelFontSize;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = color;
-        tmp.fontStyle = FontStyles.Bold;
+        SynergyOverlay.Style(tmp);
         tmp.rectTransform.sizeDelta = new Vector2(8f, 1.5f);
         return tmp;
     }

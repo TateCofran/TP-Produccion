@@ -18,6 +18,9 @@ namespace ShadowRealms.Editor.Voxel
             settings.rangeMaterial = Mat("M_Range", "Shadow Realms/Voxel Range");
             settings.healthBarMaterial = Mat("M_HealthBar", "Shadow Realms/Voxel Health Bar");
             settings.healthBarMaterial.enableInstancing = true;
+            settings.enemyMarkerMaterial = Mat("M_EnemyMarker", "Shadow Realms/Voxel Enemy Marker");
+            settings.enemyMarkerMaterial.enableInstancing = true;
+            settings.phasedMaterial = Mat("M_EnemyPhased", "Shadow Realms/Ghost Fresnel");
 
             var font = UiKit.TitleFont;
             var text = Mat("M_DamageNumbers", "TextMeshPro/Distance Field Overlay");

@@ -89,6 +89,7 @@ public partial class ShiftingWorldUI
             BindButton(tileButtons, tileLabels, i, GetTileOptionLabel(layout), () => OnChooseTile(idx));
             UpdateTileDupeBar(i, layout);
         }
+        MarkOptions(tilePanelRoot, tileButtons);
     }
 
     public int OptionsCount(bool tiles) => tiles ? GetOptionsCount(ModifierStat.TileOptionsCount, tileButtons) : GetOptionsCount(ModifierStat.TurretOptionsCount, turretButtons);
@@ -175,7 +176,7 @@ public partial class ShiftingWorldUI
 
         tileChoiceLocked = true;
         selectedTileLayout = chosen;
-        EnterTilePlacementMode();
+        StartCoroutine(PickRoutine(tileButtons, index, EnterTilePlacementMode));
     }
 
     private void EnterTilePlacementMode()
@@ -379,8 +380,13 @@ public partial class ShiftingWorldUI
 
         if (tileGhost != null) tileGhost.Hide();
 
-        grid.UI_SetExitByLabel(exitLabel);
-        bool ok = grid.AppendNextUsingSelectedExitWithLayout(selectedTileLayout);
+        bool ok;
+        if (selectedTileLayout.isGraft) ok = grid.PlaceGraft(exitLabel);
+        else
+        {
+            grid.UI_SetExitByLabel(exitLabel);
+            ok = grid.AppendNextUsingSelectedExitWithLayout(selectedTileLayout);
+        }
 
         HideExitButtons();
         CreateExitButtons();

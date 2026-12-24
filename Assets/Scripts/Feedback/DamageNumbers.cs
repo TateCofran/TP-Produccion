@@ -27,6 +27,8 @@ public class DamageNumbers : MonoBehaviour
     [Tooltip("Damage to the same enemy within this window adds to the number already shown.")]
     [SerializeField, Min(0f)] private float mergeWindow = 0.25f;
     [SerializeField, Min(0f)] private float blockedInterval = 0.8f;
+    [Tooltip("The path hits all the time: the name of the realm where the enemy can be hurt is shown less often.")]
+    [SerializeField, Min(0f)] private float outOfRealmInterval = 2.4f;
 
     private class Merge
     {
@@ -59,12 +61,14 @@ public class DamageNumbers : MonoBehaviour
     {
         EnemyHealth.OnAnyDamageTaken += HandleDamage;
         EnemyHealth.OnAnyBlocked += HandleBlocked;
+        EnemyHealth.OnAnyOutOfRealm += HandleOutOfRealm;
     }
 
     private void OnDisable()
     {
         EnemyHealth.OnAnyDamageTaken -= HandleDamage;
         EnemyHealth.OnAnyBlocked -= HandleBlocked;
+        EnemyHealth.OnAnyOutOfRealm -= HandleOutOfRealm;
     }
 
     private void OnDestroy()
@@ -120,6 +124,15 @@ public class DamageNumbers : MonoBehaviour
         if (blockedAt.TryGetValue(health, out float last) && Time.time - last < blockedInterval) return;
         blockedAt[health] = Time.time;
         Spawn(health.transform, Over(health), "Blocked", blockedColor, 0.8f, 0f);
+    }
+
+    private void HandleOutOfRealm(Enemy enemy)
+    {
+        var health = enemy.Health;
+        if (blockedAt.TryGetValue(health, out float last) && Time.time - last < outOfRealmInterval) return;
+        blockedAt[health] = Time.time;
+        bool mortal = enemy.Data.vulnerableIn == WorldAffinity.Normal;
+        Spawn(health.transform, Over(health), mortal ? "Mortal only" : "Shadow only", EffectPaletteSO.Current.Realm(enemy.Data.vulnerableIn), 0.8f, 0f);
     }
 
     public void ShowCoreHit(Vector3 worldPosition, int lost) =>

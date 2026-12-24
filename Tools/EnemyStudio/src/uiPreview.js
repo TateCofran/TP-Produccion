@@ -18,7 +18,7 @@ import { realmGround } from './models/realmGround.js';
 import { MODELS } from './models/registry.js';
 import {
   AFFINITY_BONUS, BAR_PASSIVE, BAR_SPEED, CHOICES, CHARGE_PER_ESSENCE, CORE_MAX_HP, EFFECTS, ENEMIES, LANE_BONUS,
-  LEGENDARY_WAVES, MODIFIER_HERO, MODIFIERS, MODIFIER_INTERVAL, OFFWORLD_PENALTY, REALMS, SWITCH_COOLDOWN, TARGETING, TILES,
+  LEGENDARY_WAVES, MODIFIER_HERO, MODIFIERS, MODIFIER_INTERVAL, OFFWORLD_PENALTY, REALMS, SWITCH_COOLDOWN, TARGETING, TILES, opensLane,
   TOTAL_WAVES, TURRETS, ZONE_1, addCopy, chanceOf, levelMultiplier, loadAccount, newProgress, tileCellCount,
 } from './gameData.js';
 import { FOG_REWARDS, createFogOfWar } from './fogOfWar.js';
@@ -77,11 +77,11 @@ const EFFECT_BUILDERS = { dps: buildTileDps, slow: buildTileSlow, stun: buildTil
 /** Modelo 3D que mejor representa a un tile de gameData. */
 function tileBuilder(id) {
   const t = TILES[id];
+  if (opensLane(t)) return id === 'Cross' ? buildTileBasicCross : t.effect === 'basic' || t.alt ? buildTileBasicFork : EFFECT_BUILDERS[t.effect];
   if (t.alt === 'slow') return buildTileHybridSlowDps;
   if (t.effect !== 'basic') return EFFECT_BUILDERS[t.effect];
-  if (id === 'Cross') return buildTileBasicCross;
   if (id === 'Left' || id === 'Serpent') return buildTileBasicCorner;
-  return id === 'UpLeft' || id === 'ForkT' ? buildTileBasicFork : buildTileBasicStraight;
+  return buildTileBasicStraight;
 }
 
 const ENEMY_SCALE = 0.62;
@@ -868,6 +868,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     let art = [];
     if (on === 'best') art = bestTurret() ? [thumb(bestTurret(), TURRETS[bestTurret()].name)] : [];
     else if (REALMS[on]) art = loadAccount().turrets.filter((t) => TURRETS[t].affinity === on).map((t) => thumb(t, TURRETS[t].name));
+    else if (on === 'fork') art = loadAccount().tiles.filter((t) => opensLane(TILES[t])).map((t) => tileArt(TILES[t]));
     else if (EFFECTS[on]) art = loadAccount().tiles.filter((t) => TILES[t].effect === on).map((t) => tileArt(TILES[t]));
     else art = [...new Set(turrets.filter((t) => !t.removed && (on === 'turrets' || t.id === on)).map((t) => t.id))].map((t) => thumb(t, TURRETS[t].name));
     if (!art.length) return `<span class="gu-stone-on none">You have none yet</span>`;
@@ -889,6 +890,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     oddsDps: ['tile', (id) => [TILES[id].effect, TILES[id].alt].includes('dps')],
     oddsSlow: ['tile', (id) => [TILES[id].effect, TILES[id].alt].includes('slow')],
     oddsStun: ['tile', (id) => [TILES[id].effect, TILES[id].alt].includes('stun')],
+    oddsFork: ['tile', (id) => opensLane(TILES[id])],
     oddsBest: ['turret', (id) => id === bestTurret()],
     oddsMortal: ['turret', (id) => TURRETS[id].affinity === 'mortal'],
     oddsShadow: ['turret', (id) => TURRETS[id].affinity === 'shadow'],
@@ -898,8 +900,10 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
 
   /** fixed: las que salen siempre (Signature). El resto se sortea de pool. */
   function drawRules(kind) {
-    const best = kind === 'turret' && fx('signature') ? bestTurret() : null;
-    const pool = loadAccount()[`${kind}s`].filter((id) => id !== best);
+    const all = loadAccount()[`${kind}s`];
+    const best = kind === 'turret' && fx('signature') ? bestTurret()
+      : kind === 'tile' && fx('alwaysFork') ? sample(all.filter((id) => opensLane(TILES[id])), 1)[0] ?? null : null;
+    const pool = all.filter((id) => id !== best);
     return { fixed: best ? [best] : [], pool, count: optionCount(kind) - (best ? 1 : 0) };
   }
 

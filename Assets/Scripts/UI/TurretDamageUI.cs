@@ -44,6 +44,7 @@ public class TurretDamageUI : MonoBehaviour
             ShowPanel(!panel.gameObject.activeSelf);
             GameHud.Unfocus();
         });
+        UiMotion.Add(panelButton, 1.1f, false);
         ShowPanel(false);
         TurretInfoPanel.OnShown += HandleTurretShown;
     }
@@ -161,6 +162,7 @@ public class TurretDamageUI : MonoBehaviour
         item.button.transition = Selectable.Transition.None;
         item.button.onClick.AddListener(() => SelectType(data));
 
+        UiMotion.Add(item.button, 1.1f, false);
         item.mark = UiKit.Box(Place(cell, "Mark", 4f, 22f, 68f, 13.5f), UiKit.Gold);
         item.icon = UiKit.Image(Place(cell, "Icon", 0f, 27f, 76.5f, 76.5f), Color.white);
         item.icon.sprite = data.icon;
@@ -205,25 +207,58 @@ public class TurretDamageUI : MonoBehaviour
         {
             Color tone = r == 0 ? UiKit.NormalColor : UiKit.OtherColor;
             columnBacks[r].color = r == now ? Color.Lerp(UiKit.Well, tone, 0.24f) : UiKit.Well;
-            for (int i = columns[r].childCount - 1; i >= 0; i--) Destroy(columns[r].GetChild(i).gameObject);
-            if (rows[r].Count == 0) UiKit.Text(columns[r], "Empty", "No damage yet", 19f, TextAlignmentOptions.Left, UiKit.Ink2);
-            for (int i = 0; i < rows[r].Count; i++) BuildRow(columns[r], rows[r][i], i, RunStats.ZoneDamage(rows[r][i], r), max, r == 0 ? "CubeMortal" : "CubeShadow");
+            if (empty[r] == null) empty[r] = UiKit.Text(columns[r], "Empty", "No damage yet", 19f, TextAlignmentOptions.Left, UiKit.Ink2).gameObject;
+            empty[r].SetActive(rows[r].Count == 0);
+            // The rows stay and only change what they say: building them again every time made the bars blink
+            while (lines[r].Count < rows[r].Count) lines[r].Add(new Row(columns[r], lines[r].Count, r == 0 ? "CubeMortal" : "CubeShadow"));
+            for (int i = 0; i < lines[r].Count; i++)
+            {
+                bool used = i < rows[r].Count;
+                lines[r][i].Show(used);
+                if (used) lines[r][i].Set(rows[r][i], RunStats.ZoneDamage(rows[r][i], r), max);
+            }
         }
     }
 
-    private static void BuildRow(RectTransform column, TurretDataSO data, int place, float damage, float max, string cubes)
+    private readonly GameObject[] empty = new GameObject[2];
+    private readonly List<Row>[] lines = { new(), new() };
+
+    private class Row
     {
-        var line = UiKit.Fill(column, "Row");
-        UiKit.Row(line, 8f);
-        if (place == 0) UiKit.Glyph(line, "Crown", UiKit.Gold, 22f);
-        else UiKit.Size(UiKit.Text(line, "Place", (place + 1).ToString(), 19f, TextAlignmentOptions.Center, UiKit.Ink2), 22f, -1f);
-        var name = UiKit.Text(line, "Name", TurretOptionButton.GetDisplayName(data), 19f, TextAlignmentOptions.Left, UiKit.Ink);
-        name.textWrappingMode = TextWrappingModes.NoWrap;
-        name.overflowMode = TextOverflowModes.Ellipsis;
-        UiKit.Size(name, 0f, -1f, 1f);
-        UiKit.Text(line, "Damage", damage.ToString("0"), 19f, TextAlignmentOptions.Right, UiKit.Ink, true).textWrappingMode = TextWrappingModes.NoWrap;
-        var holder = UiKit.Fill(column, "Bar");
-        UiKit.Size(holder, -1f, 18f);
-        UiKit.Bar(holder, cubes).Set(damage / max);
+        private readonly GameObject line, holder;
+        private readonly TMP_Text name, damage;
+        private readonly UiCubes bar;
+
+        public Row(RectTransform column, int place, string cubes)
+        {
+            var rt = UiKit.Fill(column, "Row");
+            line = rt.gameObject;
+            UiKit.Row(rt, 8f);
+            if (place == 0) UiKit.Glyph(rt, "Crown", UiKit.Gold, 22f);
+            else UiKit.Size(UiKit.Text(rt, "Place", (place + 1).ToString(), 19f, TextAlignmentOptions.Center, UiKit.Ink2), 22f, -1f);
+            name = UiKit.Text(rt, "Name", "", 19f, TextAlignmentOptions.Left, UiKit.Ink);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            UiKit.Size(name, 0f, -1f, 1f);
+            damage = UiKit.Text(rt, "Damage", "", 19f, TextAlignmentOptions.Right, UiKit.Ink, true);
+            damage.textWrappingMode = TextWrappingModes.NoWrap;
+            var back = UiKit.Fill(column, "Bar");
+            holder = back.gameObject;
+            UiKit.Size(back, -1f, 18f);
+            bar = UiKit.Bar(back, cubes);
+        }
+
+        public void Show(bool on)
+        {
+            line.SetActive(on);
+            holder.SetActive(on);
+        }
+
+        public void Set(TurretDataSO data, float dealt, float max)
+        {
+            name.text = TurretOptionButton.GetDisplayName(data);
+            damage.text = dealt.ToString("0");
+            bar.Set(dealt / max);
+        }
     }
 }

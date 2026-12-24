@@ -63,7 +63,7 @@ export const EFFECTS = {
   antiHeal: { label: 'Blocks healing', color: '#7bc043' },
 };
 
-// cells: TileLayout de 5x5, de arriba hacia abajo; '#' es camino. alt = segundo efecto de los híbridos
+// cells: TileLayout de 5x5, de arriba hacia abajo; '#' es camino. alt = segundo efecto de los híbridos (celdas 'o'); 'x' = camino sin efecto
 const I = '..#../..#../..#../..#../..#..';
 const L = '...../...../###../..#../..#..';
 const T = '..#../..#../###../..#../..#..';
@@ -76,24 +76,33 @@ export const TILES = {
   UpLeft: { name: 'T-Junction', effect: 'basic', cells: T, unlock: 2 },
   LeftDPS: { name: 'Curve Damage', effect: 'dps', cells: L, unlock: 3 },
   UpStun: { name: 'Straight Stun', effect: 'stun', cells: I, unlock: 3 },
-  Serpent: { name: 'Serpent', effect: 'basic', cells: '.#.../.###./...#./.###./.#...', unlock: 4 },
+  Serpent: { name: 'Serpent', effect: 'basic', cells: '..#../..###/....#/..###/..#..', unlock: 4 },
   LeftSlow: { name: 'Curve Slow', effect: 'slow', cells: L, unlock: 4 },
-  Plaza: { name: 'Plaza', effect: 'basic', cells: '#..../#..../#..../#..../#....', unlock: 5 },
+  ForkY: { name: 'Fork Y', effect: 'basic', cells: '...../...../##.##/.###./..#..', unlock: 5 },
   LeftStun: { name: 'Curve Stun', effect: 'stun', cells: L, unlock: 5 },
   DeadEnd: { name: 'Dead End', effect: 'basic', cells: '...../...../..#../..#../..#..', unlock: 6 },
   ForkT: { name: 'Fork', effect: 'basic', cells: '...../...../#####/..#../..#..', unlock: 6 },
+  // Se coloca sobre un tile ya puesto: solo agrega la rama de la derecha
+  Graft: { name: 'Graft', effect: 'basic', graft: true, cells: '..#../..#../..###/..#../..#..', unlock: 6 },
   HybridSlowDps: { name: 'Slow + Damage', effect: 'dps', alt: 'slow', cells: '..#../..#../..#../..o../..o..', unlock: 7 },
   UpLeftDPS: { name: 'T Damage', effect: 'dps', cells: T, unlock: 7 },
   UpLeftSlow: { name: 'T Slow', effect: 'slow', cells: T, unlock: 7 },
   HybridStunDps: { name: 'Stun + Damage', effect: 'dps', alt: 'stun', cells: '...../...../###../..#../..o..', unlock: 8 },
   UpLeftStun: { name: 'T Stun', effect: 'stun', cells: T, unlock: 8 },
   LeftAntiHeal: { name: 'Curve Anti-heal', effect: 'antiHeal', cells: L, unlock: 8 },
+  Ring: { name: 'Ring', effect: 'basic', cells: '...../.###./##.##/.###./..#..', unlock: 9 },
   Cross: { name: 'Cross', effect: 'basic', cells: X, unlock: 9 },
   CrossDPS: { name: 'Cross Damage', effect: 'dps', cells: X, unlock: 9 },
+  ForkFireIce: { name: 'Fork Fire Ice', effect: 'dps', alt: 'slow', cells: '...../...../##xoo/..x../..x..', unlock: 10 },
   CrossSlow: { name: 'Cross Slow', effect: 'slow', cells: X, unlock: 10 },
   CrossStun: { name: 'Cross Stun', effect: 'stun', cells: X, unlock: 10 },
 };
-export const tileCellCount = (t) => (t.cells.match(/[#o]/g) || []).length;
+/** Suma un carril: tiene más de una salida, o es un injerto. */
+export const opensLane = (t) => {
+  const r = t.cells.split('/');
+  return Boolean(t.graft) || [r[0][2], r[2][0], r[2][4]].filter((c) => c !== '.').length > 1;
+};
+export const tileCellCount = (t) => (t.cells.match(/[#ox]/g) || []).length;
 
 // realm: mundo al que pertenece. unlock 0 = disponible desde el comienzo.
 // fx: lo que la simulación aplica de verdad (los que no lo tienen se muestran, pero no se ofrecen).
@@ -129,12 +138,14 @@ export const MODIFIERS = {
   N16: { name: 'Scorched Path', text: 'Damage tiles are 3 times as likely to be offered.', realm: 'mortal', unlock: 3, fx: { oddsDps: 2 } },
   N17: { name: 'Frozen Path', text: 'Slow tiles are 3 times as likely to be offered.', realm: 'mortal', unlock: 4, fx: { oddsSlow: 2 } },
   N18: { name: 'Shocking Path', text: 'Stun tiles are 3 times as likely to be offered.', realm: 'mortal', unlock: 5, fx: { oddsStun: 2 } },
+  N19: { name: 'Crossroads', text: 'Tiles that open a new lane are 3 times as likely to be offered.', realm: 'mortal', unlock: 6, fx: { oddsFork: 2 } },
   O16: { name: 'Specialist', text: 'Your highest level turret is 3 times as likely to be offered.', realm: 'shadow', unlock: 3, fx: { oddsBest: 2 } },
   O17: { name: 'Mortal Arms', text: 'Turrets of the Mortal Realm are 3 times as likely to be offered.', realm: 'shadow', unlock: 4, fx: { oddsMortal: 2 } },
   O18: { name: 'Shadow Arms', text: 'Turrets of the Shadow Realm are 3 times as likely to be offered.', realm: 'shadow', unlock: 5, fx: { oddsShadow: 2 } },
   LN1: { name: 'Unified Ground', text: 'Tiles with the same effect count as duplicates of each other.', realm: 'mortal', unlock: 7, legendary: true },
   LN2: { name: 'Cartographer', text: 'Fog is revealed 2 tiles around the whole path. Reward zones are always visible and Free copy rewards give 1 extra copy.', realm: 'mortal', unlock: 9, legendary: true },
   LN3: { name: 'Primal Ground', text: 'Tiles apply their normal and their flipped effect in both worlds.', realm: 'mortal', unlock: 10, legendary: true },
+  LN4: { name: 'Endless Roads', text: 'One tile option always opens a new lane.', realm: 'mortal', unlock: 8, legendary: true, fx: { alwaysFork: 1 } },
   LO1: { name: 'Worldless', text: 'Turrets always get their affinity bonus and never their off-world penalty.', realm: 'shadow', unlock: 7, legendary: true, fx: { worldless: 1 } },
   LO2: { name: 'Rift Walker', text: 'The world switch cooldown is 80% shorter.', realm: 'shadow', unlock: 9, legendary: true, fx: { cooldown: -0.8 } },
   LO3: { name: 'Arsenal', text: 'Every turret you place adds 1 copy to every placed turret type.', realm: 'shadow', unlock: 10, legendary: true },
@@ -174,12 +185,14 @@ export const MODIFIER_HERO = {
   N16: { hero: ['x3', 'Chance of damage tiles'], on: 'dps' },
   N17: { hero: ['x3', 'Chance of slow tiles'], on: 'slow' },
   N18: { hero: ['x3', 'Chance of stun tiles'], on: 'stun' },
+  N19: { hero: ['x3', 'Chance of fork tiles'], on: 'fork' },
   O16: { hero: ['x3', 'Chance of your highest level turret'], on: 'best' },
   O17: { hero: ['x3', 'Chance of Mortal turrets'], on: 'mortal' },
   O18: { hero: ['x3', 'Chance of Shadow turrets'], on: 'shadow' },
   LN1: { hero: ['', 'Tiles with the same effect level up together'] },
   LN2: { hero: ['2', 'Tiles of fog cleared around the path'], more: 'Zones always visible, +1 free copy' },
   LN3: { hero: ['', 'Tiles use both effects in both realms'] },
+  LN4: { hero: ['1', 'Tile option always opens a new lane'], on: 'fork' },
   LO1: { hero: ['+30%', 'Affinity bonus in both realms'], more: 'No off-world penalty', on: 'turrets' },
   LO2: { hero: ['-80%', 'Realm switch cooldown'] },
   LO3: { hero: ['+1', 'Copy of every placed turret type'], more: 'Each time you place a turret', on: 'turrets' },

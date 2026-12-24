@@ -112,7 +112,8 @@ public class ProgressionPanelUI : MonoBehaviour
             {
                 var items = new List<UnlockedItem>();
                 ProgressionStore.AppendUnlocks(items, unlock, normal);
-                foreach (var item in items) BuildItem(half, item, level, realm.Tone, open || isNext);
+                float width = Mathf.Min(117f, 610f / Mathf.Max(1, items.Count)); // up to 5 at full size
+                foreach (var item in items) BuildItem(half, item, level, realm.Tone, open || isNext, width);
             }
 
             float x = normal ? -67.5f : 31.5f;
@@ -128,10 +129,10 @@ public class ProgressionPanelUI : MonoBehaviour
         UiKit.Title(stone, "Text", level.ToString(), 42f, TextAlignmentOptions.Center, next ? UiKit.DarkInk : locked ? LockedInk : UiKit.Ink);
     }
 
-    private static void BuildItem(RectTransform parent, UnlockedItem item, int level, Color tone, bool visible)
+    private static void BuildItem(RectTransform parent, UnlockedItem item, int level, Color tone, bool visible, float width)
     {
         var cell = UiKit.Fill(parent, "Item");
-        UiKit.Size(cell, 117f, 145f);
+        UiKit.Size(cell, width, 145f);
         UiKit.Image(cell, Color.clear, true);
 
         var art = UiKit.Rect(cell, "Art", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-45f, -90f), new Vector2(45f, -4f));

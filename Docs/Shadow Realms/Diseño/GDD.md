@@ -72,7 +72,7 @@ Hardcore gamers between 16 and 35 years old who appreciate challenging games wit
 - **Waves** — Description: Maximum waves the player can reach; Beta: 30 waves (3 zones of 10), runs of 25–35 minutes; Desired: Infinite waves
 - **Enemies** — Description: Goblins, skeletons and vampires with variations; Beta: 15 enemies, 5 per zone; Desired: 2 more enemy variants
 - **Turrets** — Description: Turret types; Beta: 11 in the release: Basic, Fire, Tesla, Sniper, Energy, Mortar, Ballista, Rift Cannon, War Banner, Purifier, Guillotine (Reaper and Warden are out of the release); Desired: Turret fusion
-- **Tiles** — Description: Path tiles with shape and effect; Beta: Effects: Basic, DPS, Slow, Stun, Hybrid, Anti-heal. Shapes: straight, curve, T, cross, Fork, Dead End, Serpent, Plaza (World-locked and Exposure tiles are out of the release); Desired: More effects
+- **Tiles** — Description: Path tiles with shape and effect; Beta: Effects: Basic, DPS, Slow, Stun, Hybrid, Anti-heal. Shapes: straight, curve, T, cross, Fork, Dead End, Serpent, Fork Y, Ring, Graft (World-locked and Exposure tiles are out of the release); Desired: More effects
 - **Modifiers** — Description: Picked every 5 waves; Beta: 15 per mode (30) + 3 legendary per mode (6)
 - **Meta-progression** — Description: One XP bar per realm; Beta: 10 levels per bar, plus 10 Collapse difficulty levels after the first victory; Desired: More unlocks
 
@@ -246,6 +246,18 @@ A turret placed on a grass cell next to a path cell with a specific effect gains
 - [[Purifier]] — Neighbor effect: Anti-heal; Bonus: +50% damage
 - [[Guillotine]] — Neighbor effect: Stun; Bonus: x1.5 health percentage
 
+**Zone size.** Path cells with the same effect that touch by a side form a zone, and the bonus grows with it: x1 below 10 cells, x1.5 from 10, x2 from 20 (a straight tile has 5 cells, so two and four of them). Energy, War Banner and Rift Cannon accept any effect, so they get x1, x1.25 and x1.5. If a turret touches several zones, only the biggest one counts.
+
+**Element clashes.** Where two different effects touch, the border reacts in both realms (starting values, to be balanced):
+
+- Steam (DPS + Slow): enemies take +25% damage for 2 s
+- Chain (Stun + Slow): the closest other enemy within 2.5 cells is stunned for 0.5 s; an enemy takes part once every 3 s
+- Burst (DPS + Anti-heal): an enemy that dies on it, or up to 1 s after leaving, explodes for 20% of its max health within 1.5 cells
+- Cut (Stun + Anti-heal): enemies within 2.5 cells cannot be healed for 4 s
+- DPS + Stun and Slow + Anti-heal do not react
+
+**Preview.** Before placing a tile, the ghost shows the zone it would form, the turrets whose bonus changes and the new clashes.
+
 ### 2.4.1 Turret levels (duplicates)
 
 - Placing a copy of a turret type that is already placed increases that turret's level.
@@ -270,7 +282,8 @@ When the tile bar (Normal Mode) is full, the player is presented with 3 choices 
 - **Fork, T, Cross**: Two or more exits. Every open exit is an enemy spawn lane, and each lane beyond the first makes both build bars fill 10% faster (shown in the HUD as `Lanes: N (+X% build speed)`). Enemies of a wave are split between the lanes, not multiplied
 - **Dead End**: No exits: closes a lane and gives 15 essences. It cannot close the last open exit
 - **Serpent**: Long winding path with little grass
-- **Plaza**: Short path along the edge, lots of grass for turrets
+- **Fork Y, Ring, Fork Fire-Ice**: Forks with other shapes. In Fork Fire-Ice each exit has its own effect (DPS and Slow)
+- **Graft**: Placed on top of a tile that is already on the map: opens a new exit on one of its sides. Needs free grass without a turret and room behind
 
 Tile sheets (one per shape and effect, mirrors included): [[Contenido.base#Tiles]].
 
@@ -330,12 +343,12 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 - **Mortal level 2**: [[Tile Straight Slow|Straight Slow]], [[Tile T Basic|T Basic]], [[N05 Frozen Ground|N05]]
 - **Mortal level 3**: [[Tile Curve DPS|Curve DPS]], [[Tile Straight Stun|Straight Stun]], [[N06 Shock Stones|N06]], [[N16 Scorched Path|N16]]
 - **Mortal level 4**: [[Tile Serpent|Serpent]], [[Tile Curve Slow|Curve Slow]], [[N03 Reroll|N03]], [[N17 Frozen Path|N17]]
-- **Mortal level 5**: [[Tile Plaza|Plaza]], [[Tile Curve Stun|Curve Stun]], [[N10 Heavy Soil|N10]], [[N18 Shocking Path|N18]]
-- **Mortal level 6**: [[Tile Dead End|Dead End]], [[Tile Fork T|Fork T]], [[N14 Narrow Path|N14]]
+- **Mortal level 5**: [[Tile Fork Y|Fork Y]], [[Tile Curve Stun|Curve Stun]], [[N10 Heavy Soil|N10]], [[N18 Shocking Path|N18]]
+- **Mortal level 6**: [[Tile Dead End|Dead End]], [[Tile Fork T|Fork T]], [[Tile Graft|Graft]], [[N14 Narrow Path|N14]], [[N19 Crossroads|N19]]
 - **Mortal level 7**: [[Tile Hybrid Slow-DPS|Hybrid Slow+DPS]], [[Tile T DPS|T DPS]], [[Tile T Slow|T Slow]], [[N07 Toxic Trail|N07]], Legendary [[LN1 Unified Ground|LN1]]
-- **Mortal level 8**: [[Tile Hybrid Stun-DPS|Hybrid Stun+DPS]], [[Tile T Stun|T Stun]], [[Tile Curve Anti-heal|Curve Anti-heal]], [[N08 Lingering Curse|N08]], [[N11 Fog Harvest|N11]]
-- **Mortal level 9**: [[Tile Cross Basic|Cross Basic]], [[Tile Cross DPS|Cross DPS]], [[N12 Pathfinder|N12]], Legendary [[LN2 Cartographer|LN2]]
-- **Mortal level 10**: [[Tile Cross Slow|Cross Slow]], [[Tile Cross Stun|Cross Stun]], [[N15 Shift Charge|N15]], Legendary [[LN3 Primal Ground|LN3]]
+- **Mortal level 8**: [[Tile Hybrid Stun-DPS|Hybrid Stun+DPS]], [[Tile T Stun|T Stun]], [[Tile Curve Anti-heal|Curve Anti-heal]], [[N08 Lingering Curse|N08]], [[N11 Fog Harvest|N11]], Legendary [[LN4 Endless Roads|LN4]]
+- **Mortal level 9**: [[Tile Ring|Ring]], [[Tile Cross Basic|Cross Basic]], [[Tile Cross DPS|Cross DPS]], [[N12 Pathfinder|N12]], Legendary [[LN2 Cartographer|LN2]]
+- **Mortal level 10**: [[Tile Fork Fire-Ice|Fork Fire-Ice]], [[Tile Cross Slow|Cross Slow]], [[Tile Cross Stun|Cross Stun]], [[N15 Shift Charge|N15]], Legendary [[LN3 Primal Ground|LN3]]
 
 - **Shadow level 2**: [[Sniper Turret|Sniper]], [[O05 Eagle Eye|O05]]
 - **Shadow level 3**: [[Mortar]], [[O11 Executioner|O11]], [[O16 Specialist|O16]]
@@ -386,6 +399,7 @@ The player can switch modes during waves. Switching has a cooldown. Each mode ha
 - [[N16 Scorched Path|N16]] — Name: Scorched Path; Effect: Damage tiles are 3 times as likely to be offered; Type: Odds
 - [[N17 Frozen Path|N17]] — Name: Frozen Path; Effect: Slow tiles are 3 times as likely to be offered; Type: Odds
 - [[N18 Shocking Path|N18]] — Name: Shocking Path; Effect: Stun tiles are 3 times as likely to be offered; Type: Odds
+- [[N19 Crossroads|N19]] — Name: Crossroads; Effect: Tiles that open a new lane are 3 times as likely to be offered; Type: Odds
 
 **Other World Mode modifiers (turrets)**
 
@@ -415,6 +429,7 @@ After beating the boss of zone 1 (wave 10) and zone 2 (wave 20), the player pick
 - [[LN1 Unified Ground|LN1]] — Name: Unified Ground; Effect: Tiles with the same effect count as duplicates of each other
 - [[LN2 Cartographer|LN2]] — Name: Cartographer; Effect: Reveals fog 2 tiles around the whole path; all reward zones visible; Free copy rewards give +1 copy
 - [[LN3 Primal Ground|LN3]] — Name: Primal Ground; Effect: Tiles apply their normal and their flipped effect in both worlds
+- [[LN4 Endless Roads|LN4]] — Name: Endless Roads; Effect: One tile option always opens a new lane
 - [[LO1 Worldless|LO1]] — Name: Worldless; Effect: Turrets always get their affinity bonus and never their off-world penalty
 - [[LO2 Rift Walker|LO2]] — Name: Rift Walker; Effect: World switch cooldown −80%
 - [[LO3 Arsenal|LO3]] — Name: Arsenal; Effect: Each placed turret adds 1 copy to every placed turret type
@@ -581,3 +596,5 @@ Takeaways (testing was done late in development):
 - **2026-11-16 (MD 15 E)**: Collapse difficulty levels 0–10 after the first victory. Replaces starting from a zone and the numeric score.
 - **2026-11-16 (MD 15 F)**: Realms are called Mortal Realm and Shadow Realm; essences Mortal Essence and Shadow Essence. Fixed effect palette. Wave preview marks the realm where each enemy is vulnerable. Screen ripple on realm switch.
 - **2026-12-23**: The loadout becomes the Collection: everything unlocked can appear and pieces can be turned off. 7 modifiers that change the odds of the choices (N16–N18, O16–O18, LO4). Turret modifiers need that turret on the board.
+- **2026-12-24**: Plaza removed. New tiles Fork Y, Ring, Fork Fire-Ice and Graft; new modifiers N19 and LN4. Enemies that cannot be damaged show a ghost and a sign.
+- **2026-12-24**: Synergy bonus grows with the size of the effect zone. Element clashes (Steam, Chain, Burst, Cut). Preview of synergies before placing a tile. Joined effect tiles and turrets dressed by their synergy.

@@ -19,6 +19,7 @@ public class EnemyStatusVisuals : MonoBehaviour
 
     private EnemyEffects effects;
     private BountyMarker bounty;
+    private HitFlash hitFlash;
     private Renderer[] renderers;
     private Color[] baseColors;
     private MaterialPropertyBlock block;
@@ -52,6 +53,7 @@ public class EnemyStatusVisuals : MonoBehaviour
         otherWorldColor.a = exposedAlpha;
         effects = GetComponent<EnemyEffects>();
         bounty = GetComponent<BountyMarker>();
+        hitFlash = GetComponent<HitFlash>();
         visualAnimator = GetComponent<EnemyVisualAnimator>();
         animator = GetComponentInChildren<Animator>(true);
         block = new MaterialPropertyBlock();
@@ -156,10 +158,16 @@ public class EnemyStatusVisuals : MonoBehaviour
         bool bountyActive = bounty != null && bounty.IsActive;
         appliedTint = tint;
         appliedBounty = bountyActive;
+        bool plain = tint <= 0f && !bountyActive && (hitFlash == null || !hitFlash.Flashing);
         for (int i = 0; i < renderers.Length; i++)
         {
             var r = renderers[i];
             if (r == null) continue;
+            if (plain)
+            {
+                r.SetPropertyBlock(null);
+                continue;
+            }
             r.GetPropertyBlock(block);
             Color baseColor = bountyActive ? bounty.GoldColor : baseColors[i];
             block.SetColor(BaseColorId, Color.Lerp(baseColor, slowColor, tint));

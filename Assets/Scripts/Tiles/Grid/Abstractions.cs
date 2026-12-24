@@ -36,6 +36,10 @@ public interface IChainRepository
     PlacedTile Get(int index);
     int Count { get; }
     IReadOnlyList<PlacedTile> GetAll();
+    /// <summary>Changes a tile that is already placed.</summary>
+    void Replace(int index, PlacedTile tile);
+    /// <summary>Goes up with every Replace, so that the routes are calculated again.</summary>
+    int Version { get; }
     void Clear();
 }
 

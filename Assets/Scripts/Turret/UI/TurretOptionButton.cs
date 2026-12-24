@@ -77,7 +77,7 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
         ComputeStats(so, level, out float damage, out float range, out float fireRate);
         if (damageLabel != null) damageLabel.text = $"{damage:0.#}";
         if (rangeLabel != null) rangeLabel.text = $"{range:0.#}";
-        if (fireRateLabel != null) fireRateLabel.text = fireRate > 0f ? $"{fireRate:0.##}/s" : "Aura";
+        if (fireRateLabel != null) fireRateLabel.text = fireRate > 0f ? $"{fireRate:0.##}" : "Aura";
         OfferDraw.ShowFavored(favoredLabel, so);
         if (copies != null) copies.Show(level != null ? level.currentDupes : 0, level != null ? level.dupesRequiredForNextLevel : 0, level != null ? level.currentLevel : 1, true);
     }

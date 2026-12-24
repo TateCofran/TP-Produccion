@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Knows where every effect cell and every turret slot is, and gives each turret its bonus.</summary>
 [DisallowMultipleComponent]
 public class SynergyService : MonoBehaviour
 {
@@ -10,16 +11,20 @@ public class SynergyService : MonoBehaviour
     [SerializeField] private SynergyTableSO table;
     [SerializeField] private GridGenerator grid;
 
-    [Header("Neighbour Search")]
-    [Tooltip("Size of the box around the turret cell, in cells.")]
-    [SerializeField, Min(0.5f)] private float searchSizeInCells = 1.5f;
+    [Header("Board")]
     [SerializeField, Min(0.1f)] private float cellSize = 1f;
-    [SerializeField] private LayerMask pathLayers = ~0;
 
-    private static readonly Collider[] Buffer = new Collider[64];
-    private readonly HashSet<PathCellEffect> cellScratch = new();
+    private readonly Dictionary<Vector2Int, TileEffectKind> kinds = new();
+    private readonly Dictionary<Vector2Int, PathCellEffect> paths = new();
+    private readonly Dictionary<Vector2Int, CellSlot> slots = new();
+    private Vector3 origin;
+    private bool hasOrigin;
 
     public SynergyTableSO Table => table;
+    public EffectZones Zones { get; private set; } = new(new Dictionary<Vector2Int, TileEffectKind>());
+    public IReadOnlyDictionary<Vector2Int, TileEffectKind> Kinds => kinds;
+    public IReadOnlyDictionary<Vector2Int, PathCellEffect> Paths => paths;
+    public IReadOnlyDictionary<Vector2Int, CellSlot> Slots => slots;
 
     private void Awake()
     {
@@ -29,7 +34,14 @@ public class SynergyService : MonoBehaviour
             return;
         }
         Instance = this;
+        if (table != null)
+        {
+            EffectZones.MidCells = table.midZoneCells;
+            EffectZones.BigCells = table.bigZoneCells;
+        }
         if (grid == null) grid = FindFirstObjectByType<GridGenerator>();
+        gameObject.AddComponent<SynergyTerrain>();
+        gameObject.AddComponent<ClashEffects>();
     }
 
     private void OnEnable()
@@ -37,6 +49,9 @@ public class SynergyService : MonoBehaviour
         CellSlot.OnTurretPlaced += HandleTurretPlaced;
         if (grid != null) grid.OnTilePlaced += HandleTilePlaced;
     }
+
+    // The first tile may have been placed before this object woke up
+    private void Start() => ReadBoard();
 
     private void OnDisable()
     {
@@ -52,23 +67,61 @@ public class SynergyService : MonoBehaviour
     private void HandleTurretPlaced(CellSlot slot, GameObject turret)
     {
         Refresh(slot, turret);
+        RefreshLook();
     }
 
-    private void HandleTilePlaced(PlacedTile tile)
+    private void HandleTilePlaced(PlacedTile tile) => ReadBoard();
+
+    public Vector2Int CellOf(Vector3 world)
     {
+        Vector3 d = (world - origin) / cellSize;
+        return new Vector2Int(Mathf.RoundToInt(d.x), Mathf.RoundToInt(d.z));
+    }
+
+    private void ReadBoard()
+    {
+        if (grid == null) return;
+        kinds.Clear();
+        paths.Clear();
+        slots.Clear();
+        for (int i = 0; i < grid.PlacedTileCount; i++)
+        {
+            var parent = grid.GetPlacedTile(i).parent;
+            if (parent == null) continue;
+            foreach (Transform child in parent)
+            {
+                // A graft turns off the grass it replaces
+                if (!child.gameObject.activeSelf) continue;
+                if (!hasOrigin)
+                {
+                    origin = child.position;
+                    hasOrigin = true;
+                }
+                if (child.TryGetComponent<PathCellEffect>(out var path))
+                {
+                    var cell = CellOf(child.position);
+                    paths[cell] = path;
+                    if (path.TryGetKind(out var kind)) kinds[cell] = kind;
+                }
+                else if (child.TryGetComponent<CellSlot>(out var slot)) slots[CellOf(child.position)] = slot;
+            }
+        }
+
+        Zones = new EffectZones(kinds);
+        foreach (var pair in paths) pair.Value.Clashes = Zones.ClashesAt(pair.Key);
         RefreshAll();
     }
 
     public void RefreshAll()
     {
-        var manager = TurretManager.Instance;
-        if (manager == null) return;
-        var all = manager.GetAllTurrets();
-        for (int i = 0; i < all.Count; i++)
-        {
-            var t = all[i];
-            if (t != null && t.Slot != null && t.Slot.IsOccupied) Refresh(t.Slot, t.gameObject);
-        }
+        foreach (var slot in slots.Values)
+            if (slot != null && slot.IsOccupied) Refresh(slot, slot.GetCurrentTurret());
+        RefreshLook();
+    }
+
+    private void RefreshLook()
+    {
+        if (TryGetComponent<SynergyTerrain>(out var terrain)) terrain.Refresh(this);
     }
 
     public void Refresh(CellSlot slot, GameObject turret)
@@ -77,65 +130,40 @@ public class SynergyService : MonoBehaviour
         var holder = turret.GetComponent<TurretDataHolder>();
         if (holder == null || holder.turretDataSO == null) return;
 
-        var rules = GetActiveSynergies(slot, holder.turretDataSO, out var cells);
-        var synergy = turret.GetComponent<TurretSynergy>();
-        if (synergy == null)
+        var found = Evaluate(CellOf(slot.transform.position), holder.turretDataSO, Zones);
+        if (!turret.TryGetComponent<TurretSynergy>(out var synergy))
         {
-            if (rules.Count == 0) return;
+            if (found.Count == 0) return;
             synergy = turret.AddComponent<TurretSynergy>();
         }
-        synergy.SetActive(rules, cells);
+        synergy.SetActive(found);
     }
 
-    public List<SynergyRule> GetActiveSynergies(CellSlot slot, TurretType type)
+    /// <summary>
+    /// Bonuses of a turret on a cell: the eight cells around count. When it touches several zones the biggest one wins.
+    /// </summary>
+    public List<ActiveSynergy> Evaluate(Vector2Int cell, TurretDataSO turret, EffectZones zones)
     {
-        var fake = ScriptableObject.CreateInstance<TurretDataSO>();
-        fake.turretType = type;
-        var result = GetActiveSynergies(slot, fake, out _);
-        Destroy(fake);
-        return result;
-    }
-
-    public List<SynergyRule> GetActiveSynergies(CellSlot slot, TurretDataSO turret, out List<Vector3> sourceCells)
-    {
-        var result = new List<SynergyRule>();
-        sourceCells = new List<Vector3>();
-        if (slot == null || turret == null || table == null) return result;
-
-        cellScratch.Clear();
-        Vector3 center = slot.transform.position;
-        Vector3 half = new Vector3(searchSizeInCells * cellSize * 0.5f, 1.5f, searchSizeInCells * cellSize * 0.5f);
-        int count = Physics.OverlapBoxNonAlloc(center, half, Buffer, Quaternion.identity, pathLayers, QueryTriggerInteraction.Collide);
-        for (int i = 0; i < count; i++)
-        {
-            var cell = Buffer[i].GetComponentInParent<PathCellEffect>();
-            if (cell != null) cellScratch.Add(cell);
-        }
+        var result = new List<ActiveSynergy>();
+        if (turret == null || table == null) return result;
 
         foreach (var rule in table.RulesFor(turret.turretType))
         {
-            foreach (var cell in cellScratch)
+            EffectZones.Zone best = null;
+            foreach (var dir in EffectZones.Around)
             {
-                if (!CellMatches(cell, rule, turret)) continue;
-                if (!result.Contains(rule)) result.Add(rule);
-                sourceCells.Add(cell.transform.position);
+                var zone = zones.At(cell + dir);
+                if (zone == null || !Matches(cell + dir, zone, rule, turret)) continue;
+                if (best == null || zone.cells.Count > best.cells.Count) best = zone;
             }
+            if (best != null) result.Add(new ActiveSynergy(rule, best, table.BonusMultiplier(rule, best.Tier)));
         }
         return result;
     }
 
-    private static bool CellMatches(PathCellEffect cell, SynergyRule rule, TurretDataSO turret)
+    private bool Matches(Vector2Int cell, EffectZones.Zone zone, SynergyRule rule, TurretDataSO turret)
     {
-        foreach (var kind in cell.Kinds)
-        {
-            if (kind == TileEffectKind.WorldLockedSameWorld)
-            {
-                if (rule.requiredEffect == TileEffectKind.WorldLockedSameWorld && turret.affinity != WorldAffinity.Neutral && cell.activeIn == turret.affinity)
-                    return true;
-                continue;
-            }
-            if (rule.Accepts(kind)) return true;
-        }
-        return false;
+        if (rule.requiredEffect != TileEffectKind.WorldLockedSameWorld) return rule.Accepts(zone.kind);
+        return turret.affinity != WorldAffinity.Neutral && paths.TryGetValue(cell, out var path) && path != null && path.ActiveIn == turret.affinity;
     }
 }

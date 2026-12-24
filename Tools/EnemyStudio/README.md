@@ -8,7 +8,7 @@ Se abre en `http://localhost:5173/` y recarga automáticamente al guardar cambio
 
 > Si tenías `Abrir_EnemyStudio.bat` abierto desde antes de actualizar `start.ps1` (soporte de exportación para Tiles), cerralo una sola vez y volvelo a abrir.
 
-## 2. Cinco vistas incluidas
+## 2. Seis vistas incluidas
 - **⊞ Grilla Completa (96):** muestra enemigos (Zona 1, Zona 2, Zona 3), torretas, tiles y efectos juntos, con filtros por grupo, animaciones en vivo, **clic sobre cualquier modelo** para inspeccionarlo en detalle y botón **Exportar visibles a Unity**.
 - **◎ Vista Individual:** selector agrupado + flechas `←` / `→`, presets de cámara (*Vista Juego* 3/4, Frente, Perfil, Arriba), referencia humana de `1.8m`, Wireframe, Bounding Box, animaciones, sliders de pose manual, **Probar GLB** lado a lado y **Guardar en Unity**.
 - **🎮 Simulación + UI:** el HUD del juego sobre un tablero voxel 7×5 con las 10 oleadas de la Zona 1. Se cambia de mundo con `Shift` y se pausa con `Espacio`. `Esc` abre la pausa, los números eligen carta o, sin cartas abiertas, una torreta de la grilla, y `H` deja solo lo que vería el jugador. El panel *Pruebas* fuerza elecciones, jefe, daño al núcleo, victoria, derrota, carriles y niebla.
@@ -17,6 +17,7 @@ Se abre en `http://localhost:5173/` y recarga automáticamente al guardar cambio
   - *Depósito (derecha):* cinta → pila de tiles o estantería → pozo.
   - Cada pieza existe una sola vez y pasa de mano en mano. Los recorridos están en `src/models/hubWorkers.js` y el motor (caminar, esquivar muebles, tomar y dejar) en `src/models/hubCrew.js`.
 - **✨ Editor VFX:** arma efectos por capas y los exporta a `.glb`.
+- **🔗 Sinergias:** tablero para pintar tiles y poner torretas. *Propuesta* une los tiles del mismo efecto y transforma las torretas con sinergia. El bono crece con el tamaño de la zona, los bordes entre dos efectos reaccionan y al pasar el mouse se ve qué cambiaría; *Como está hoy* muestra los modelos actuales. Ya está en Unity, pero no se exporta: los cambios se pasan a mano a `Assets/Scripts/Synergy/Look/SynergyModels.cs`. El código está en `src/synergyRules.js`, `src/models/tileSynergy.js` y `src/synergyLab.js`.
 
 Los datos de la UI (torretas, tiles, oleadas, modificadores, niveles) están copiados de los ScriptableObjects en `src/gameData.js`. Si cambia el balance en Unity, hay que actualizar ese archivo.
 

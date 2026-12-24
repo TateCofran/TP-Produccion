@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9442ca1d3fd22274cbd3ae28cb2fcdab, type: 3}
-  m_Name: Tile-Plaza
+  m_Name: Tile-Graft
   m_EditorClassIdentifier: Assembly-CSharp::TileLayout
   gridWidth: 5
   gridHeight: 5
@@ -20,22 +20,63 @@ MonoBehaviour:
   coreCell: {x: -1, y: -1}
   tiles:
   - grid: {x: 0, y: 0}
+    type: 0
+  - grid: {x: 1, y: 0}
+    type: 0
+  - grid: {x: 2, y: 0}
     type: 1
+  - grid: {x: 3, y: 0}
+    type: 0
+  - grid: {x: 4, y: 0}
+    type: 0
   - grid: {x: 0, y: 1}
+    type: 0
+  - grid: {x: 1, y: 1}
+    type: 0
+  - grid: {x: 2, y: 1}
     type: 1
+  - grid: {x: 3, y: 1}
+    type: 0
+  - grid: {x: 4, y: 1}
+    type: 0
   - grid: {x: 0, y: 2}
+    type: 0
+  - grid: {x: 1, y: 2}
+    type: 0
+  - grid: {x: 2, y: 2}
+    type: 1
+  - grid: {x: 3, y: 2}
+    type: 1
+  - grid: {x: 4, y: 2}
     type: 1
   - grid: {x: 0, y: 3}
+    type: 0
+  - grid: {x: 1, y: 3}
+    type: 0
+  - grid: {x: 2, y: 3}
     type: 1
+  - grid: {x: 3, y: 3}
+    type: 0
+  - grid: {x: 4, y: 3}
+    type: 0
   - grid: {x: 0, y: 4}
+    type: 0
+  - grid: {x: 1, y: 4}
+    type: 0
+  - grid: {x: 2, y: 4}
     type: 1
-  entry: {x: 0, y: 0}
+  - grid: {x: 3, y: 4}
+    type: 0
+  - grid: {x: 4, y: 4}
+    type: 0
+  entry: {x: 2, y: 2}
   exits:
-  - {x: 0, y: 4}
+  - {x: 4, y: 2}
   mirrorOf: {fileID: 0}
   onPlaceEssenceReward: 0
   activeIn: 0
   lockedStrengthMultiplier: 2
+  isGraft: 1
   defaultPathMods:
     dps: 0
     slow: 0

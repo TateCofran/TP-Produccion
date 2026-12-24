@@ -59,13 +59,13 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
                 fitter.aspectRatio = (float)preview.texture.width / preview.texture.height;
         }
 
-        if (nameLabel != null) nameLabel.text = layout != null ? layout.name.Replace("Tile-", string.Empty) : string.Empty;
+        if (nameLabel != null) nameLabel.text = layout != null ? layout.DisplayName : string.Empty;
         if (dupeBar != null && layout != null) dupeBar.SetLayout(layout);
         bool levelable = TileDupeSystem.IsLevelable(layout);
         if (levelLabel != null) levelLabel.text = !levelable ? string.Empty : level != null ? $"Lv {level.currentLevel}" : "Lv 1";
         if (levelLabel != null && levelLabel.transform.parent.name == "Badge") levelLabel.transform.parent.gameObject.SetActive(levelable);
         if (levelUpBadge != null) levelUpBadge.SetActive(levelable && WillLevelUp(level));
-        if (pathLengthLabel != null) pathLengthLabel.text = layout != null ? $"{CountPathCells(layout)} path cells{(layout.IsDeadEnd ? ", closes the lane" : layout.ExtraLanes > 0 ? $", +{layout.ExtraLanes} lane" : string.Empty)}" : string.Empty;
+        if (pathLengthLabel != null) pathLengthLabel.text = layout != null && layout.isGraft ? "Opens a placed tile, +1 lane" : layout != null ? $"{CountPathCells(layout)} path cells{(layout.IsDeadEnd ? ", closes the lane" : layout.ExtraLanes > 0 ? $", +{layout.ExtraLanes} lane" : string.Empty)}" : string.Empty;
         if (effectLabel != null && layout != null)
         {
             effectLabel.text = EffectName(layout, out var color);
@@ -153,6 +153,7 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
             }
 
         color = EffectPaletteSO.Current.For(found, UiKit.Ink2);
+        if (layout.isGraft) return "Graft a fork";
         var names = new System.Collections.Generic.List<string>();
         if (found.dps > 0f) names.Add("Damage");
         if (found.slow > 0f) names.Add("Slow");
@@ -201,7 +202,8 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (stun > 0f) sb.Append($"Stun {stun * stunMult:0.##}s\n");
         if (exposure) sb.Append("Exposure: enemies can be hit in any world\n");
         if (antiHeal) sb.Append("Anti-heal: blocks healing for 4s\n");
-        if (sb.Length == 0) sb.Append("Basic path\n");
+        if (layout.isGraft) sb.Append("Opens a new exit on a tile that is already placed\nThe branch has the effect of that tile\n");
+        else if (sb.Length == 0) sb.Append("Basic path\n");
         if (layout.activeIn != WorldAffinity.Neutral)
             sb.Append($"Only in {WorldNames.For(layout.activeIn)} (x{layout.lockedStrengthMultiplier:0.#})\n");
         if (layout.ExtraLanes > 0) sb.Append($"+{layout.ExtraLanes} enemy lane{(layout.ExtraLanes > 1 ? "s" : "")}, +{layout.ExtraLanes * ShiftingWorldMechanic.LaneBonusPerLane * 100f:0}% build speed\n");

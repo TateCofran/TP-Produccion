@@ -21,6 +21,7 @@ public sealed class RunnerService : IRunnerService
 
     private int _cachedChainCount = -1;
     private int _cachedLinkCount = -1;
+    private int _cachedVersion = -1;
     private Vector3 _cachedCorePosition;
     private float _cellSize = 1f;
 
@@ -153,11 +154,12 @@ public sealed class RunnerService : IRunnerService
         Vector3 corePos = _core.Position;
         int linkCount = _links != null ? _links.Count : 0;
 
-        if (_chain.Count == _cachedChainCount && linkCount == _cachedLinkCount && corePos == _cachedCorePosition)
+        if (_chain.Count == _cachedChainCount && linkCount == _cachedLinkCount && _chain.Version == _cachedVersion && corePos == _cachedCorePosition)
             return;
 
         _cachedChainCount = _chain.Count;
         _cachedLinkCount = linkCount;
+        _cachedVersion = _chain.Version;
         _cachedCorePosition = corePos;
 
         _routeCache.Clear();

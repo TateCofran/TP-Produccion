@@ -45,5 +45,8 @@ public enum ModifierStat
     BestTurretOdds,
     MortalTurretOdds,
     ShadowTurretOdds,
-    SignatureTurret
+    SignatureTurret,
+    ForkTileOdds,
+    // One of the tile choices is always a fork
+    ForkGuaranteed
 }

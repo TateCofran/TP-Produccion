@@ -33,6 +33,8 @@ public class PathCellEffect : MonoBehaviour
 
     private TileEffectKind[] kinds = new TileEffectKind[0];
     public TileEffectKind[] Kinds => kinds;
+    /// <summary>Clashes with the cells at its sides. Set by SynergyService.</summary>
+    public TileClash Clashes { get; set; }
     public WorldAffinity ActiveIn => activeIn;
 
     public bool IsWorldLocked => activeIn != WorldAffinity.Neutral;
@@ -118,8 +120,13 @@ public class PathCellEffect : MonoBehaviour
         _stunMultiplier = 1f;
         RecalculateEffective();
         RebuildKinds();
+        Clashes = TileClash.None;
         RefreshWorldVisual();
     }
+
+    /// <summary>The effect it shows. False for the plain road.</summary>
+    public bool TryGetKind(out TileEffectKind kind)
+        => EffectZones.TryKind(new TileLayout.PathModifiers { dps = _baseDamage, slow = _baseSlow, stun = _baseStun, exposure = exposure, antiHeal = antiHeal }, out kind);
 
     private void RebuildKinds()
     {
@@ -166,6 +173,15 @@ public class PathCellEffect : MonoBehaviour
         RefreshWorldVisual();
     }
 
+    /// <summary>The cell has other renderers now: a tile locked to a realm has to turn them off too.</summary>
+    public void VisualChanged()
+    {
+        if (!IsWorldLocked) return;
+        cellRenderers = null;
+        shownInactive = true;
+        RefreshWorldVisual();
+    }
+
     private void RefreshWorldVisual()
     {
         bool inactive = IsWorldLocked && !WorldState.Matches(activeIn);
@@ -187,16 +203,16 @@ public class PathCellEffect : MonoBehaviour
         {
             var r = cellRenderers[i];
             if (r == null) continue;
+            if (!inactive)
+            {
+                r.SetPropertyBlock(null);
+                continue;
+            }
             r.GetPropertyBlock(visualBlock);
-            if (inactive)
             {
                 Color c = baseColors[i];
                 float g = c.grayscale * 0.7f;
                 visualBlock.SetColor(BaseColorId, Color.Lerp(c, new Color(g, g, g, c.a), inactiveDesaturation));
-            }
-            else
-            {
-                visualBlock.SetColor(BaseColorId, baseColors[i]);
             }
             r.SetPropertyBlock(visualBlock);
         }
@@ -280,6 +296,8 @@ public class PathCellEffect : MonoBehaviour
             _nextAnyReady[t.id] = now + interval;
             return;
         }
+
+        if (Clashes != TileClash.None && t.enemy != null) ClashEffects.Touch(t.enemy, t.effects, Clashes);
 
         var man = Manager;
         float strength = WorldStrength;

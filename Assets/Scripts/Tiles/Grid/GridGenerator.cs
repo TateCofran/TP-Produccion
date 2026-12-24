@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class GridGenerator : MonoBehaviour, ITileGenerator
+public partial class GridGenerator : MonoBehaviour, ITileGenerator
 {
     [Header("Dependencies")][SerializeField] private TilePoolManager tilePoolManager;
     [SerializeField] private SpatialPartitioner spatialPartitioner;
@@ -63,7 +63,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
     private IOrientationService orient;
 
     private IPrefabSelector prefabs;
-    private ILayoutInstantiator instantiator;
+    private LayoutInstantiator instantiator;
     private IPlacementCalculator placement;
     private ICandidateProvider candidates;
 
@@ -346,7 +346,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
         int attempts = 0;
         foreach (var (candidate, r, f) in options)
         {
-            if (WouldCloseLastLane(candidate)) continue;
+            if (candidate.isGraft || WouldCloseLastLane(candidate)) continue;
             var o = orient.GetOrientedData(candidate, r, f);
             var newOrigin = placement.ComputeNewOrigin(candidate, r, o.entryOriented, dirOut, prevTile.aabbMin, prevTile.aabbMax, exitWorld);
             placement.ComputeAABB(newOrigin, o.w, o.h, candidate.cellSize, out var mn, out var mx);
@@ -715,7 +715,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
         }
 
         // A layout and its mirror are the same piece: together they have the chances of one
-        var picked = OfferDraw.Pick(pool.Select(l => l.DupeKey).Distinct(), count, rng.NextDouble);
+        var picked = OfferDraw.PickTiles(pool.Select(l => l.DupeKey).Distinct().ToList(), count, rng.NextDouble);
         return picked.ConvertAll(piece =>
         {
             var variants = pool.FindAll(l => l.DupeKey == piece);
@@ -752,6 +752,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
     {
         if (layout == null || exits == null) return false;
         if (WouldCloseLastLane(layout)) return false;
+        if (layout.isGraft) return FindGraftSpots().Count > 0;
 
         var single = new[] { layout };
         foreach (int i in exits.AvailableIndices())
@@ -767,6 +768,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
         var result = new List<(string label, Vector3 worldPos)>();
         if (layout == null || exits == null) return result;
         if (WouldCloseLastLane(layout)) return result;
+        if (layout.isGraft) return FindGraftSpots().ConvertAll(s => (s.label, s.exitWorld));
 
         var single = new[] { layout };
         foreach (int i in exits.AvailableIndices())
@@ -948,6 +950,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
     {
         resultingCells = -1;
         if (!TryGetShortestRoute(out currentCells)) return false;
+        if (info.layout != null && info.layout.GraftedCells != null) return TryPreviewGraftRoute(info, currentCells, out resultingCells);
         if (info.layout == null || !TryGetRouteLength(info.exitWorld, out int exitDistance) || exitDistance < 0) return false;
 
         int best = int.MaxValue;
@@ -1021,6 +1024,7 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
     {
         info = default;
         if (layout == null || exits == null || string.IsNullOrEmpty(exitLabel)) return false;
+        if (layout.isGraft) return TryGetGraftPlacement(exitLabel, out info);
 
         int available = exits.AvailableIndexByLabel(exitLabel);
         if (available < 0) return false;

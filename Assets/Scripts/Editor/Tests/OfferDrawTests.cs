@@ -39,6 +39,7 @@ public class OfferDrawTests
     [TestCase("N16")]
     [TestCase("N17")]
     [TestCase("N18")]
+    [TestCase("N19")]
     [TestCase("O17")]
     [TestCase("O18")]
     public void Odds_AreTheOnesOfTheDraw(string id)

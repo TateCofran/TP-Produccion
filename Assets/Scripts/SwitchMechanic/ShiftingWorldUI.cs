@@ -90,6 +90,9 @@ public partial class ShiftingWorldUI : MonoBehaviour
     void Awake()
     {
         if (tileIconPalette != null) TileIconGenerator.SetPalette(tileIconPalette);
+        foreach (var b in tileButtons) UiMotion.Add(b, 1.06f, true, true);
+        foreach (var b in turretButtons) UiMotion.Add(b, 1.06f, true, true);
+        UiMotion.Add(tileRerollButton);
         HideAll();
     }
 
@@ -131,8 +134,49 @@ public partial class ShiftingWorldUI : MonoBehaviour
         return true;
     }
 
+    private void OnDestroy()
+    {
+        if (GameModifiersManager.Instance != null) GameModifiersManager.Instance.OnModifierApplied -= HandleModifierApplied;
+    }
+
+    /// <summary>A rune that adds options also counts for the choice that is already open.</summary>
+    private void HandleModifierApplied(ModifierSO modifier)
+    {
+        if (picking) return;
+        if (IsTileChoiceActive && !tilePlacingMode && currentTileOptions.Count > 0 && OptionsCount(true) > currentTileOptions.Count) BuildNormalOptions();
+        if (turretPanelRoot && turretPanelRoot.activeSelf && currentTurretOptions.Count > 0 && OptionsCount(false) > currentTurretOptions.Count) BuildOtherOptions();
+    }
+
+    private bool picking;
+
+    /// <summary>Shows which card was picked before the panel leaves.</summary>
+    private IEnumerator PickRoutine(Button[] cards, int index, Action then)
+    {
+        picking = true;
+        OptionTooltip.HideTooltip();
+        yield return UiMotion.Pick(cards, index);
+        picking = false;
+        then();
+    }
+
+    /// <summary>Says how many cards there are and which ones come from a rune.</summary>
+    private void MarkOptions(GameObject root, Button[] cards)
+    {
+        int shown = 0;
+        for (int i = 0; i < cards.Length; i++)
+        {
+            if (cards[i] == null) continue;
+            if (cards[i].gameObject.activeSelf) shown++;
+            if (cards[i].TryGetComponent<UiMotion>(out var motion)) motion.SetTag(i >= baseOptionsCount ? "Extra option" : null);
+        }
+        if (root == null) return;
+        foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+            if (text.name == "Keys") text.text = $"Keys 1 to {shown}";
+    }
+
     private void Start()
     {
+        if (GameModifiersManager.Instance != null) GameModifiersManager.Instance.OnModifierApplied += HandleModifierApplied;
         dupeSystem = FindFirstObjectByType<TurretDupeSystem>() as ITurretDupeSystem;
         if (TurretDupeUI.Instance != null)
         {
@@ -191,6 +235,7 @@ public partial class ShiftingWorldUI : MonoBehaviour
     {
         var open = tilePanelRoot && tilePanelRoot.activeSelf ? tileButtons : turretPanelRoot && turretPanelRoot.activeSelf ? turretButtons : null;
         if (open == null) return false;
+        if (picking) return true;
         if (index < open.Length && open[index] && open[index].gameObject.activeSelf) open[index].onClick.Invoke();
         return true;
     }

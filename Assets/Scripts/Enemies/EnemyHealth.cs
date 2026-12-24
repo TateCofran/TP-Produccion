@@ -134,8 +134,12 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     }
 
     public static event System.Action<EnemyHealth, float, Component> OnAnyDamageTaken;
+    /// <summary>Before it goes back to the pool, so its place and its effects are still there.</summary>
+    public static event System.Action<EnemyHealth> OnAnyDying;
     /// <summary>A hit that an invulnerable enemy ignored.</summary>
     public static event System.Action<EnemyHealth> OnAnyBlocked;
+    /// <summary>Something hit it, but it belongs to the other realm.</summary>
+    public static event System.Action<Enemy> OnAnyOutOfRealm;
 
     public void TakeDamage(float amount)
     {
@@ -164,9 +168,14 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             return;
         }
 
-        if (enemyReference != null && !enemyReference.IsTargetable()) return;
+        if (enemyReference != null && !enemyReference.IsTargetable())
+        {
+            OnAnyOutOfRealm?.Invoke(enemyReference);
+            return;
+        }
 
-        float modAmount = amount * damageTakenMultiplier;
+        if (statusEffects == null) statusEffects = GetComponent<EnemyEffects>();
+        float modAmount = amount * damageTakenMultiplier * (statusEffects != null ? statusEffects.DamageTakenMultiplier : 1f);
         if (GameModifiersManager.Instance != null)
             modAmount *= GameModifiersManager.Instance.enemyDamageTakenMultiplier;
 
@@ -252,6 +261,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         if (isDead) return;
         isDead = true;
+        OnAnyDying?.Invoke(this);
 
         healthBarDisplay?.DestroyBar();
         deathHandler?.OnEnemyDeath(enemyReference);

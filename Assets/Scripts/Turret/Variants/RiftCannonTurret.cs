@@ -43,16 +43,7 @@ public class RiftCannonTurret : MonoBehaviour, IDamageMultiplierProvider, ITurre
     {
         renderers = GetComponentsInChildren<Renderer>(true);
         block = new MaterialPropertyBlock();
-        foreach (var r in renderers)
-        {
-            if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || r is SpriteRenderer) continue;
-            foreach (var m in r.materials)
-            {
-                if (m == null || !m.HasProperty(EmissionColorId)) continue;
-                m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            }
-        }
+        foreach (var r in renderers) EmissiveMaterials.Prepare(r);
     }
 
     private void OnEnable()
