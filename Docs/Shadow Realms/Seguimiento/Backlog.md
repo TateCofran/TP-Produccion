@@ -50,3 +50,6 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[Carga más lenta y elección manual]] — Estado: Implementado en Unity y Enemy Studio; Probado: Parcial; Fecha: 2026-12-23
 - [[Colección y modificadores de probabilidad]] — Estado: Implementado en Unity; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
 - [[Niebla infinita, radio, barras y números de daño]] — Estado: Implementado en Unity; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
+- [[Variaciones de la celda de pasto]] — Estado: Implementado en Unity y Enemy Studio; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
+- [[Terreno de los reinos]] — Estado: Implementado en Unity; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
+- [[Núcleo con tile propio]] — Estado: Implementado en Unity y Enemy Studio; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
