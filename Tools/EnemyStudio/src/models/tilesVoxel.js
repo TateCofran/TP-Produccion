@@ -1,3 +1,4 @@
+import { patchRealmGround } from './realmGround.js';
 import * as THREE from 'three';
 import { enableShadows, makeGlowMaterial, positionTrack, rotationTrack, scaleTrack } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
@@ -48,21 +49,24 @@ const C = {
   BLADE: 22, DIRT_L: 23, CURB_L: 24,
 };
 
-let sharedTileMat = null;
-function getTileMat() {
-  if (!sharedTileMat) {
-    sharedTileMat = createVoxelPaletteMaterial('Mat_ShadowRealmsTileVoxel', TILE_PALETTE, {
-      kinds: `- - - leather leather - - leather metal glow glow - - - glow metal - glow glow metal leather leather
-        - leather leather`,
-      relief: TILE_RELIEF,
-      names: C,
-      roughness: 0.86,
-      metalness: 0.08,
-    });
-    sharedTileMat.material.userData.shared = true;
-  }
-  return sharedTileMat;
+/** Las celdas de pasto llevan su propia copia, igual que en Unity: solo ahí las flores cambian con el reino. */
+function tileMaterial(grassCell) {
+  const mat = createVoxelPaletteMaterial('Mat_ShadowRealmsTileVoxel', TILE_PALETTE, {
+    kinds: `- - - leather leather - - leather metal glow glow - - - glow metal - glow glow metal leather leather
+      - leather leather`,
+    relief: TILE_RELIEF,
+    names: C,
+    roughness: 0.86,
+    metalness: 0.08,
+  });
+  mat.material.userData.shared = true;
+  patchRealmGround(mat.material, grassCell);
+  return mat;
 }
+let sharedTileMat = null;
+const getTileMat = () => (sharedTileMat ||= tileMaterial(false));
+let sharedGrassMat = null;
+const getGrassMat = () => (sharedGrassMat ||= tileMaterial(true));
 
 const SOIL = [C.DIRT, C.DIRT_L, C.ROCK];
 const GRASS = [C.GRASS, C.GRASS_L, C.GRASS_D];
@@ -93,7 +97,7 @@ function buildRoadTile(connections, theme, props, plants = { colors: MEADOW }) {
 export function buildTileGrass() {
   const root = new THREE.Group();
   root.name = 'TileGrass_Root';
-  const { material, colorCount } = getTileMat();
+  const { material, colorCount } = getGrassMat();
 
   const g = buildTerrain({
     theme: THEMES.basic,
@@ -725,54 +729,8 @@ export function buildTileHybridSlowDps() {
   return { group: root, animations: [idle], joints: [] };
 }
 
-// ============================================================================
-// 11. TILE CORE (Santuario del Núcleo del Jugador con Cristal Dual giratorio!)
-// ============================================================================
-export function buildTileCore() {
-  const root = new THREE.Group();
-  root.name = 'TileCore_Root';
-  const { material, colorCount } = getTileMat();
-  const coreGlow = makeGlowMaterial('Mat_CoreCrystal', 0x55e4ff, 0x00a2ff, 2.2);
-
-  const g = buildTerrain({
-    road: () => true,
-    theme: { main: C.MARBLE, alt: C.ROAD_L, joint: C.CURB_L },
-    soil: [C.ROCK, C.CURB, C.ROCK],
-    props: (grid) => {
-      grid.fillBox(-6, 3, -6, 5, 3, 5, C.CURB);
-      grid.fillBox(-4, 4, -4, 3, 4, 3, C.GOLD);
-      // 4 obeliscos protectores del Core
-      for (const sx of [-6, 5]) {
-        for (const sz of [-6, 5]) {
-          grid.fillBox(sx, 3, sz, sx, 9, sz, C.MARBLE);
-          grid.set(sx, 10, sz, C.GOLD);
-        }
-      }
-    },
-  });
-  root.add(g.buildMesh('CoreBaseMesh', material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
-
-  // Gran Cristal del Núcleo levitando en el centro!
-  const crystal = new THREE.Group();
-  crystal.name = 'CoreCrystal';
-  crystal.position.set(0, 11 * TV, 0);
-  const cg = new VoxelGrid();
-  cg.set(0, 4, 0, 0);
-  cg.fillBox(-1, 2, -1, 1, 3, 1, 0);
-  cg.fillBox(-2, -1, -2, 2, 1, 2, 0);
-  cg.fillBox(-1, -3, -1, 1, -2, 1, 0);
-  cg.set(0, -4, 0, 0);
-  crystal.add(cg.buildMesh('CoreCrystalMesh', coreGlow, TV * 0.9, [0.5, 0.5, 0.5], 1));
-  root.add(crystal);
-
-  enableShadows(root);
-  const idle = new THREE.AnimationClip('Idle', 2.6, [
-    positionTrack('CoreCrystal', [0, 1.3, 2.6], [[0, 11 * TV, 0], [0, 12.8 * TV, 0], [0, 11 * TV, 0]]),
-    rotationTrack('CoreCrystal', [0, 1.3, 2.6], [[0, 0, 0], [0, 180, 0], [0, 360, 0]]),
-  ]);
-
-  return { group: root, animations: [idle], joints: ['CoreCrystal'] };
-}
+// 11. TILE NÚCLEO: ver coreVoxel.js
+export { buildTileCore } from './coreVoxel.js';
 
 // ============================================================================
 // 12. TILE PORTAL (Portal de Spawn — Runas Laterales, Camino Conectado y Energía Saliendo!)
@@ -983,7 +941,7 @@ function buildFullCell(theme, { paint, props } = {}) {
 export function buildCellGrassFull() {
   const root = new THREE.Group();
   root.name = 'CellGrass_Full';
-  const { material, colorCount } = getTileMat();
+  const { material, colorCount } = getGrassMat();
 
   // Solo briznas, sin flores ni piedras: esta celda se repite mucho y formarían un patrón
   const g = buildTerrain({
@@ -996,6 +954,146 @@ export function buildCellGrassFull() {
   enableShadows(root);
   return { group: root, animations: [], joints: [] };
 }
+
+// --- Variaciones del pasto ---------------------------------------------------
+// Las cuatro filas de afuera son iguales en todas (color, altura y briznas): cualquier celda
+// empalma con cualquier otra, y con los caminos, igual que la original. Solo cambia el centro.
+const INNER = 12;
+const inside = (x, z, r = INNER) => x >= -r && x < r && z >= -r && z < r;
+
+/** Distancia a (cx, cz) con el borde irregular, para manchas que no parezcan círculos. */
+const blob = (x, z, cx, cz, seed) => Math.hypot(x - cx, z - cz) + (hash(x >> 1, seed, z >> 1) - 0.5) * 3.5;
+
+/**
+ * @param paint (x, z) => color del centro, o undefined para pasto
+ * @param blades proporción de celdas con brizna en el centro
+ * @param detail (g) => adornos en resolución fina, desde y = 6 (la superficie es y = 5)
+ */
+function buildGrassCell(name, seed, { paint, blades = 0.022, detail } = {}) {
+  const root = new THREE.Group();
+  root.name = name;
+  const { material, colorCount } = getGrassMat();
+  const g = buildTerrain({
+    theme: THEMES.basic,
+    soil: SOIL,
+    plants: { colors: { blade: C.BLADE, leaf: C.GRASS_L, dark: C.GRASS_D }, density: 0.3, allowed: (x, z) => !inside(x, z) },
+    paint: (x, z) => {
+      if (!inside(x, z)) return undefined;
+      const n = hash(x >> 2, seed, z >> 2) * 0.6 + hash(x >> 1, seed + 1, z >> 1) * 0.4;
+      return paint?.(x, z) ?? GRASS[n < 0.22 ? 2 : n > 0.74 ? 1 : 0];
+    },
+  });
+  detail?.(g);
+  for (let x = -INNER + 1; x < INNER - 1; x++) {
+    for (let z = -INNER + 1; z < INNER - 1; z++) {
+      const h = hash(x, seed + 2, z);
+      if (h > blades || g.has(x, 6, z) || !g.has(x, 5, z) || paint?.(x, z) === C.DIRT || paint?.(x, z) === C.DIRT_L) continue;
+      g.set(x, 6, z, C.BLADE);
+      if (h < blades * 0.5) {
+        g.set(x, 7, z, C.BLADE);
+        for (const [i, k] of [[x + 1, z], [x, z - 1]]) if (!g.has(i, 6, k)) g.set(i, 6, k, C.GRASS_L);
+      }
+    }
+  }
+  root.add(g.buildMesh(`${name}Mesh`, material, TV, [0, 0, 0], colorCount, ROAD_OPTS));
+  enableShadows(root);
+  return { group: root, animations: [], joints: [] };
+}
+
+/** Piedra redondeada con musgo arriba. (x, z) es la esquina mínima. */
+function stone(g, x, z, w, d, h, moss = false) {
+  for (let y = 0; y < h; y++) {
+    for (let i = 0; i < w; i++) {
+      for (let k = 0; k < d; k++) {
+        const corner = (i === 0 || i === w - 1) && (k === 0 || k === d - 1);
+        const rim = i === 0 || i === w - 1 || k === 0 || k === d - 1;
+        if ((corner && w > 2 && d > 2) || (y === h - 1 && h > 1 && rim)) continue;
+        g.set(x + i, 6 + y, z + k, moss && y === h - 1 && hash(x + i, 31, z + k) < 0.6 ? C.GRASS_L : hash(x + i, y, z + k) < 0.25 ? C.CURB : C.CURB_L);
+      }
+    }
+  }
+}
+
+export const buildCellGrassFlowers = () => buildGrassCell('CellGrass_Flowers', 101, {
+  blades: 0.05,
+  detail: (g) => {
+    for (const [x, z, c] of [[-8, -6, C.MARBLE], [-5, -8, C.GOLD], [-6, -3, C.MARBLE], [-9, -1, C.GOLD], [5, 4, C.MARBLE], [8, 6, C.MARBLE], [4, 8, C.GOLD], [7, 1, C.GOLD], [-3, 7, C.MARBLE], [6, -8, C.MARBLE]]) {
+      const big = hash(x, 41, z) < 0.55;
+      g.set(x, 6, z, C.GRASS_D);
+      if (!big) { g.set(x, 7, z, c); continue; }
+      g.set(x, 7, z, c === C.GOLD ? C.MARBLE : C.GOLD);
+      for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(x + i, 7, z + k, c);
+    }
+  },
+});
+
+export const buildCellGrassRocks = () => buildGrassCell('CellGrass_Rocks', 211, {
+  paint: (x, z) => (blob(x, z, -5, -4, 212) < 5.2 || blob(x, z, 6, 6, 213) < 3.4 ? C.GRASS_D : undefined),
+  detail: (g) => {
+    stone(g, -9, -7, 7, 6, 3, true);
+    stone(g, -3, -3, 4, 3, 2);
+    stone(g, 5, 5, 4, 4, 2, true);
+    stone(g, 3, 8, 2, 2, 1);
+    stone(g, 6, -8, 3, 3, 1);
+  },
+});
+
+export const buildCellGrassDirt = () => {
+  const worn = (x, z) => Math.min(blob(x, z, -1, 0, 311), blob(x, z, 4, -4, 311) + 2.5);
+  return buildGrassCell('CellGrass_Dirt', 307, {
+    paint: (x, z) => (worn(x, z) < 7 ? (hash(x >> 1, 312, z >> 1) < 0.4 ? C.DIRT_L : C.DIRT) : undefined),
+    detail: (g) => {
+      // El centro pelado queda un escalón más abajo que el pasto
+      for (let x = -INNER; x < INNER; x++) for (let z = -INNER; z < INNER; z++) if (worn(x, z) < 5.8) g.clear(x, 5, z);
+      for (const [x, z] of [[-4, 2], [2, -3], [1, 4]]) g.fillBox(x, 5, z, x + 1, 5, z + 1, C.CURB_L);
+    },
+  });
+};
+
+export const buildCellGrassTall = () => buildGrassCell('CellGrass_Tall', 401, {
+  blades: 0.04,
+  paint: (x, z) => (blob(x, z, -4, 4, 402) < 5 || blob(x, z, 6, -5, 403) < 4.2 ? C.GRASS_D : undefined),
+  detail: (g) => {
+    for (const [cx, cz, r] of [[-4, 4, 4.4], [6, -5, 3.6]]) {
+      for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        for (let z = Math.floor(cz - r); z <= cz + r; z++) {
+          const d = Math.hypot(x - cx, z - cz);
+          if (d > r || (x + z) % 2 !== 0 || hash(x, 404, z) < 0.25) continue;
+          const h = Math.max(1, Math.round((1 - d / (r + 1)) * 4 + hash(x, 405, z)));
+          g.fillBox(x, 6, z, x, 5 + h, z, C.GRASS_L).set(x, 5 + h, z, C.BLADE);
+        }
+      }
+    }
+  },
+});
+
+export const buildCellGrassMushrooms = () => buildGrassCell('CellGrass_Mushrooms', 503, {
+  paint: (x, z) => (blob(x, z, -4, -3, 504) < 6 || blob(x, z, 6, 6, 505) < 3.6 ? C.GRASS_D : undefined),
+  detail: (g) => {
+    for (const [x, z, big] of [[-6, -5, true], [-1, -3, false], [-5, 1, false], [6, 6, true], [3, 8, false]]) {
+      if (!big) { g.set(x, 6, z, C.MARBLE).set(x, 7, z, C.LAVA); continue; }
+      g.fillBox(x, 6, z, x + 1, 7, z + 1, C.MARBLE);
+      g.fillBox(x - 1, 8, z, x + 2, 8, z + 1, C.LAVA).fillBox(x, 8, z - 1, x + 1, 8, z + 2, C.LAVA);
+      g.fillBox(x, 9, z, x + 1, 9, z + 1, C.LAVA);
+      g.set(x - 1, 8, z, C.MARBLE).set(x + 1, 9, z, C.MARBLE).set(x + 1, 8, z + 2, C.MARBLE);
+    }
+  },
+});
+
+export const buildCellGrassClover = () => buildGrassCell('CellGrass_Clover', 601, {
+  paint: (x, z) => (blob(x, z, 2, 2, 602) < 8 ? (hash(x >> 1, 603, z >> 1) < 0.5 ? C.GRASS_L : C.GRASS) : undefined),
+  detail: (g) => {
+    for (let x = -INNER + 2; x < INNER - 2; x += 3) {
+      for (let z = -INNER + 2; z < INNER - 2; z += 3) {
+        const i = x + Math.floor(hash(x, 604, z) * 2);
+        const k = z + Math.floor(hash(x, 605, z) * 2);
+        if (blob(i, k, 2, 2, 602) > 7.5 || hash(x, 606, z) < 0.2) continue;
+        g.set(i, 6, k, C.BLADE).set(i + 1, 6, k, C.BLADE).set(i, 6, k + 1, C.BLADE);
+        if (hash(x, 607, z) < 0.14) g.set(i, 7, k, C.MARBLE);
+      }
+    }
+  },
+});
 
 // 14. CELL PATH BASIC FULL (100% adoquines voxel de borde a borde — conecta en N, S, E y W!)
 export function buildCellPathBasicFull() {

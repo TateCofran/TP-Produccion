@@ -33,23 +33,6 @@ export const TILE_RELIEF = {
     }
     for (const x of [-12, 10]) for (const z of [-12, 10]) g.fillBox(x - 1, 10, z - 1, x + 2, 10, z + 2, C.CURB_L).fillBox(x, 11, z, x + 1, 11, z + 1, C.GOLD);
   },
-  CoreBaseMesh(g, C) {
-    // Obeliscos con zócalo, capitel y banda dorada; sello en la tarima
-    for (const x of [-12, 10]) {
-      for (const z of [-12, 10]) {
-        g.fillBox(x - 1, 8, z - 1, x + 2, 9, z + 2, C.CURB_L);
-        g.fillBox(x - 1, 18, z - 1, x + 2, 18, z + 2, C.GOLD);
-        g.fillBox(x - 1, 14, z - 1, x + 2, 14, z + 2, C.GOLD);
-      }
-    }
-    for (let x = -8; x <= 7; x++) {
-      for (let z = -8; z <= 7; z++) {
-        const d = Math.hypot(x + 0.5, z + 0.5);
-        if (d > 4 && d < 5.4) g.set(x, 9, z, C.MARBLE);
-      }
-    }
-    for (let i = -11; i <= 10; i += 3) for (const e of [-12, 11]) g.set(i, 7, e, C.GOLD).set(e, 7, i, C.GOLD);
-  },
   PortalArchMesh(g, C) {
     // Sillares salientes en los pilares, colmillos bajo el dintel y escalones gastados
     for (const y of [12, 19, 25]) {

@@ -1,6 +1,6 @@
 # Voxel Studio — Shadow Realms (Three.js → Unity)
 
-Visor local sin dependencias (no requiere Node.js ni Python) con los **90 modelos Voxel** del proyecto (**15 enemigos** de Zonas 1–3, **13 torretas**, **19 tiles**, **23 impactos** y **20 habilidades**), una **recreación interactiva de la UI del juego sobre tablero 3D en vivo**, y exportación directa a `.glb` para Unity URP.
+Visor local sin dependencias (no requiere Node.js ni Python) con los **96 modelos Voxel** del proyecto (**15 enemigos** de Zonas 1–3, **13 torretas**, **25 tiles**, **23 impactos** y **20 habilidades**), una **recreación interactiva de la UI del juego sobre tablero 3D en vivo**, y exportación directa a `.glb` para Unity URP.
 
 ## 1. Cómo abrirlo
 Hacé doble clic en `Abrir_EnemyStudio.bat` (o ejecutá `.\start.ps1` desde PowerShell).
@@ -9,7 +9,7 @@ Se abre en `http://localhost:5173/` y recarga automáticamente al guardar cambio
 > Si tenías `Abrir_EnemyStudio.bat` abierto desde antes de actualizar `start.ps1` (soporte de exportación para Tiles), cerralo una sola vez y volvelo a abrir.
 
 ## 2. Cinco vistas incluidas
-- **⊞ Grilla Completa (90):** muestra enemigos (Zona 1, Zona 2, Zona 3), torretas, tiles y efectos juntos, con filtros por grupo, animaciones en vivo, **clic sobre cualquier modelo** para inspeccionarlo en detalle y botón **Exportar visibles a Unity**.
+- **⊞ Grilla Completa (96):** muestra enemigos (Zona 1, Zona 2, Zona 3), torretas, tiles y efectos juntos, con filtros por grupo, animaciones en vivo, **clic sobre cualquier modelo** para inspeccionarlo en detalle y botón **Exportar visibles a Unity**.
 - **◎ Vista Individual:** selector agrupado + flechas `←` / `→`, presets de cámara (*Vista Juego* 3/4, Frente, Perfil, Arriba), referencia humana de `1.8m`, Wireframe, Bounding Box, animaciones, sliders de pose manual, **Probar GLB** lado a lado y **Guardar en Unity**.
 - **🎮 Simulación + UI:** el HUD del juego sobre un tablero voxel 7×5 con las 10 oleadas de la Zona 1. Se cambia de mundo con `Shift` y se pausa con `Espacio`. `Esc` abre la pausa, los números eligen carta o, sin cartas abiertas, una torreta de la grilla, y `H` deja solo lo que vería el jugador. El panel *Pruebas* fuerza elecciones, jefe, daño al núcleo, victoria, derrota, carriles y niebla.
 - **🏰 Entrada + Hub:** título, puertas y las tres salas, con los paneles *Progression* y *Collection*. *Nivel de cuenta* muestra los desbloqueos de cada nivel, y la Simulación ofrece todo lo desbloqueado salvo lo apagado. *Exportar a Unity* guarda las salas en `Assets/Models/Hub/Hub.glb`; los recorridos de los constructores están copiados en `Assets/Scripts/MainMenu/Hub/`.
@@ -38,6 +38,9 @@ com.unity.cloud.gltfast
 - Cada modelo se sigue dibujando en voxels normales. `voxelBuilder.js` lo pasa al doble de resolución, le bisela las esquinas y le hornea sombras, filos y grano en la textura de paleta. Unity no necesita ningún shader extra.
 - `kinds`, en cada paleta, dice de qué está hecho cada color (`stone`, `wood`, `metal`, `cloth`, `skin`…) y define su grano.
 - El relieve fino está en `src/models/relief/`, por material y nombre de malla. No cambia nodos ni animaciones.
+- *Variaciones de pasto* (`CellGrass_*`): las cuatro filas del borde son siempre las de `CellGrass_Full`, así todas empalman entre sí y con los caminos, giradas o no. Solo se dibuja el centro (`buildGrassCell`). Después de exportarlas: `Shadow Realms > Voxel > Instalar variaciones de pasto`.
+- *Núcleo* (`TileCore`, en `coreVoxel.js`): ocupa un tile entero de 5x5 celdas. `setCoreState` maneja la rotura y los tanques, y `CoreVisual.cs` hace lo mismo en Unity. El clip *Damage* muestra la rotura completa. Después de exportarlo: `Shadow Realms > Voxel > Instalar núcleo`.
+- *Reino:* con un tile a la vista, el botón *Reino: Mortal / Shadow* de la barra inferior lo muestra en cada reino, en Grilla y en Individual. Es solo del visor: el `.glb` no cambia. Las reglas están en `realmGround.js` y en `VoxelTerrain.hlsl` de Unity; si se cambia una, hay que cambiar la otra.
 - Los tiles comparten `src/models/tileTerrain.js`; las formas de los impactos están en `src/models/impactShapes.js`.
 - `http://localhost:5174/prueba-detalle.html` compara el GLB que hoy está en Unity con el del Studio, lado a lado. Usá el puerto con el que abriste el Studio.
 - Después de guardar en Unity, usá el menú `Shadow Realms > Voxel > Actualizar clips e impactos (sin rearmar prefabs)`.
@@ -51,7 +54,7 @@ com.unity.cloud.gltfast
   - *Cartas:* llegan sobre una cinta.
   - *Progression:* dos tubos que suben, un piso por nivel. *Collection:* todo lo desbloqueado entra activado; se apaga tocándolo en los estantes (mínimo 3 por lado).
 - *Daño por torreta:* se cuenta por zona y por reino (`sim.zoneDealt`). Lo muestran el medidor de la cinta, la corona sobre la líder y el panel de daño. El daño de los tiles no se cuenta.
-- *Daño al núcleo:* se rompe un cristal, el santuario se hunde, sale una onda roja con el número y se enrojece el borde un instante. Con 3 de vida o menos los cristales titilan en rojo. La opción *Reduce flashes* baja el destello y quita el temblor.
+- *Daño al núcleo:* se rompe un cristal de la UI y un trozo del núcleo, el santuario se hunde, sale una onda roja con el número y se enrojece el borde un instante. Con 3 de vida o menos los cristales titilan en rojo. La opción *Reduce flashes* baja el destello y quita el temblor.
 - Los marcos, barras, íconos, tiles isométricos, logo y portal se dibujan con bloques en `src/voxelUi.js`. Un bloque de UI mide 3 px a 1280x720 y todo crece con la pantalla.
 - Los marcos son PNG de 9 cortes (15 px de borde): en Unity pueden ir como Sprites *Sliced*.
 - `game-ui.css`: estilos de la partida, el hub y los menús. `styles.css` queda solo para el estudio.

@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import GUI from 'lil-gui';
+import { realmGround } from './models/realmGround.js';
 import { MODELS } from './models/registry.js';
 import { installMaterials } from './voxelUi.js';
 import { createGameUISimulator } from './uiPreview.js';
@@ -54,6 +55,8 @@ const btnDownloadGlb = document.getElementById('btn-download-glb');
 const gridAnimSelect = document.getElementById('grid-anim-select');
 const btnGridAnim = document.getElementById('btn-grid-anim');
 const btnExportAll = document.getElementById('btn-export-all');
+const realmGroup = document.getElementById('realm-group');
+const btnRealm = document.getElementById('btn-realm');
 const toastEl = document.getElementById('toast');
 
 totalCountEl.textContent = String(MODELS.length);
@@ -221,6 +224,8 @@ let viewMode = localStorage.getItem('voxelStudio.viewMode') || 'grid';
 let activeGridFilter = localStorage.getItem('voxelStudio.gridFilter') || 'all';
 let gridAnimMode = 'idle';
 let gridAnimate = true;
+
+let shadowRealm = false; // reino con el que se ven los tiles en Grilla e Individual
 
 // Estado Vista Individual
 let currentEntry = null;
@@ -1070,6 +1075,7 @@ function loadSingleModel(modelId, frameCam = true) {
   if (frameCam && viewMode === 'single') {
     setSingleCameraPreset('frame');
   }
+  refreshRealm();
 }
 
 function setSingleCameraPreset(preset) {
@@ -1115,6 +1121,20 @@ function setSingleCameraPreset(preset) {
 // ============================================================================
 // CAMBIO DE MODO (GRILLA <-> INDIVIDUAL <-> SIMULACIÓN + UI <-> ENTRADA + HUB)
 // ============================================================================
+/** El botón de reino solo aparece si hay tiles a la vista. La simulación maneja el suyo. */
+function refreshRealm() {
+  const single = viewMode === 'single';
+  const has = single ? currentEntry?.category === 'Tiles' : viewMode === 'grid' && gridItems.some((i) => i.entry.category === 'Tiles');
+  realmGroup.classList.toggle('hidden', !has);
+  btnRealm.textContent = `Reino: ${shadowRealm ? 'Shadow' : 'Mortal'}`;
+  btnRealm.classList.toggle('active', shadowRealm);
+  btnRealm.setAttribute('aria-pressed', shadowRealm);
+  if (viewMode === 'game') return;
+  realmGround.uShadow.value = has && shadowRealm ? 1 : 0;
+  // Una celda sola queda sobre un tramo del mapa que tiene grietas
+  realmGround.uOrigin.value.set(single ? -5 : 0, single ? 4 : 0);
+}
+
 function setViewMode(mode, focusModelId = null) {
   if (!['grid', 'single', 'game', 'hub', 'vfx'].includes(mode)) mode = 'grid';
   if (viewMode === 'game' && mode !== 'game') {
@@ -1177,6 +1197,7 @@ function setViewMode(mode, focusModelId = null) {
       setSingleCameraPreset('frame');
     }
   }
+  refreshRealm();
 }
 
 // ============================================================================
@@ -1307,6 +1328,7 @@ document.querySelectorAll('#grid-filters .pill').forEach((pill) => {
     document.querySelectorAll('#grid-filters .pill').forEach((p) => p.classList.remove('active'));
     pill.classList.add('active');
     buildGridShowcase(pill.dataset.filter);
+    refreshRealm();
   });
 });
 
@@ -1321,6 +1343,10 @@ btnTestGlb.addEventListener('click', toggleGlbPreview);
 btnExportUnity.addEventListener('click', exportCurrentToUnity);
 btnDownloadGlb.addEventListener('click', downloadGlb);
 btnExportAll.addEventListener('click', exportVisibleGridToUnity);
+btnRealm.addEventListener('click', () => {
+  shadowRealm = !shadowRealm;
+  refreshRealm();
+});
 
 gridAnimSelect.addEventListener('change', () => {
   gridAnimMode = gridAnimSelect.value;
@@ -1381,6 +1407,7 @@ function animate() {
     }
   }
 
+  if (viewMode !== 'game') realmGround.uTime.value += dt;
   controls.update();
   renderer.render(scene, camera);
 }

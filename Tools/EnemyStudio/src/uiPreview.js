@@ -13,6 +13,8 @@ import {
   buildTileSlow,
   buildTileStun,
 } from './models/tilesVoxel.js';
+import { setCoreState } from './models/coreVoxel.js';
+import { realmGround } from './models/realmGround.js';
 import { MODELS } from './models/registry.js';
 import {
   AFFINITY_BONUS, BAR_PASSIVE, BAR_SPEED, CHOICES, CHARGE_PER_ESSENCE, CORE_MAX_HP, EFFECTS, ENEMIES, LANE_BONUS,
@@ -45,8 +47,11 @@ const PATH_SPEC = [
   { gx: 1, gz: 1, rotY: 0, build: buildTileBasicCorner, id: 'Left' },
   { gx: 2, gz: 1, rotY: Math.PI / 2, build: buildTileDps, id: 'UpDPS' },
   { gx: 3, gz: 1, rotY: Math.PI / 2, build: buildTileBasicCorner, id: 'Left' },
-  { gx: 3, gz: 0, rotY: 0, build: buildTileCore },
+  { gx: 3, gz: 0, rotY: 0, build: buildTileBasicStraight, id: 'Up' },
 ];
+// El núcleo ocupa 3x3 lugares, detrás del final del camino
+const CORE = { gx: 3, gz: -2, half: 1, scale: 0.6 };
+const inCore = (gx, gz) => Math.abs(gx - CORE.gx) <= CORE.half && Math.abs(gz - CORE.gz) <= CORE.half;
 
 const TURRET_SPECS = [
   { id: 'BasicTurret', gx: -2, gz: 0 },
@@ -54,13 +59,13 @@ const TURRET_SPECS = [
   { id: 'SniperTurret', gx: 0, gz: 0 },
   { id: 'MortarTurret', gx: 0, gz: 1 },
   { id: 'TeslaTurret', gx: 2, gz: 0 },
-  { id: 'BasicTurret', gx: 2, gz: -1 },
+  { id: 'BasicTurret', gx: 1, gz: -2 },
 ];
 
 // Niebla: rodea el tablero 7x5. Los tiles nuevos se pueden poner hasta FOG_REACH, así siempre queda niebla detrás
 const FOG_HALF = { x: 10, z: 9 };
 const FOG_REACH = { x: 7, z: 6 };
-const FIRST_ZONES = [{ gx: 4, gz: -1, type: 'freeCopy' }, { gx: -1, gz: -4, type: 'barSurge' }, { gx: -5, gz: 0, type: 'modifier', cursed: true }];
+const FIRST_ZONES = [{ gx: 5, gz: 0, type: 'freeCopy' }, { gx: -1, gz: -4, type: 'barSurge' }, { gx: -5, gz: 0, type: 'modifier', cursed: true }];
 const ZONE_WEIGHTS = { freeCopy: 50, barSurge: 30, modifier: 20 }; // RewardTable.asset
 const MAX_ZONES = 3;
 const ZONE_WAVES = 5; // cada cuántas oleadas aparece otra zona
@@ -89,7 +94,8 @@ const yawTo = (dx, dz) => Math.atan2(dx, dz);
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
 function computePathWaypoints() {
-  return PATH_SPEC.map((p) => new THREE.Vector3(p.gx * TILE_SIZE, SURFACE_Y, p.gz * TILE_SIZE));
+  const end = new THREE.Vector3(CORE.gx * TILE_SIZE, SURFACE_Y, (CORE.gz + CORE.half + 0.5) * TILE_SIZE - 1); // al pie de los escalones
+  return [...PATH_SPEC.map((p) => new THREE.Vector3(p.gx * TILE_SIZE, SURFACE_Y, p.gz * TILE_SIZE)), end];
 }
 
 export function createGameUISimulator({ scene, camera, controls, lights, showToast, onExitToMenu }) {
@@ -216,10 +222,11 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     gameStage.add(rim);
 
     const pathSet = new Set(PATH_SPEC.map((p) => `${p.gx},${p.gz}`));
-    for (const p of PATH_SPEC) {
+    for (const p of [...PATH_SPEC, { ...CORE, rotY: 0, build: buildTileCore }]) {
       const built = p.build();
       built.group.position.set(p.gx * TILE_SIZE, 0, p.gz * TILE_SIZE);
       built.group.rotation.y = p.rotY;
+      built.group.scale.setScalar(p.scale || 1);
       gameStage.add(built.group);
       if (p.build === buildTileCore) coreTile = built.group;
       if (built.animations?.length) {
@@ -230,7 +237,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     }
     for (let gx = -3; gx <= 3; gx++) {
       for (let gz = -2; gz <= 2; gz++) {
-        if (pathSet.has(`${gx},${gz}`)) continue;
+        if (pathSet.has(`${gx},${gz}`) || inCore(gx, gz)) continue;
         const g = buildTileGrass().group;
         g.position.set(gx * TILE_SIZE, 0, gz * TILE_SIZE);
         gameStage.add(g);
@@ -290,7 +297,10 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
       cellSize: TILE_SIZE,
       halfX: FOG_HALF.x,
       halfZ: FOG_HALF.z,
-      cleared: Array.from({ length: 35 }, (_, i) => [(i % 7) - 3, Math.floor(i / 7) - 2]),
+      cleared: [
+        ...Array.from({ length: 35 }, (_, i) => [(i % 7) - 3, Math.floor(i / 7) - 2]),
+        ...Array.from({ length: 9 }, (_, i) => [CORE.gx - 1 + (i % 3), CORE.gz - 1 + Math.floor(i / 3)]).filter(([x, z]) => x > 3 || z < -2),
+      ],
     });
     firstZones();
 
@@ -606,10 +616,10 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     const k = options.calm ? 0 : coreShake * 0.13;
     const step = Math.floor(performance.now() / 40);
     gameStage.position.set(Math.sin(step * 2.4) * k, 0, Math.cos(step * 3.1) * k);
-    coreTile.scale.set(1 + coreShake * 0.12, 1 - coreShake * 0.3, 1 + coreShake * 0.12);
+    coreTile.scale.set(1 + coreShake * 0.12, 1 - coreShake * 0.3, 1 + coreShake * 0.12).multiplyScalar(CORE.scale);
     if (coreShake > 0) return;
     gameStage.position.set(0, 0, 0);
-    coreTile.scale.set(1, 1, 1);
+    coreTile.scale.setScalar(CORE.scale);
   }
 
   function resetZoneDamage() {
@@ -994,6 +1004,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     const key = `${sim.coreHp}/${max}`;
     if (pips.dataset.v === key) return;
     pips.dataset.v = key;
+    if (coreTile) setCoreState(coreTile, { damage: max > 1 ? Math.min(1, (max - sim.coreHp) / (max - 1)) : 0 });
     pips.innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < sim.coreHp ? 'on' : i < before ? 'lost' : ''}" style="--a:${max > 1 ? -66 + (132 * i) / (max - 1) : 0}deg"></i>`).join('');
     $('gu-core').classList.toggle('low', sim.coreHp <= CORE_LOW);
   }
@@ -1006,6 +1017,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
     setText($('gu-next-title'), sim.breakTime > 0 ? `Next wave in ${Math.ceil(sim.breakTime)}s` : 'Next wave');
 
     renderCore();
+    if (coreTile) setCoreState(coreTile, { mortal: sim.bars.tile / 100, shadow: sim.bars.turret / 100 });
     setText($('gu-ess-mortal'), String(Math.floor(sim.essence.mortal)));
     setText($('gu-ess-shadow'), String(Math.floor(sim.essence.shadow)));
 
@@ -1395,6 +1407,7 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
   function exit() {
     if (!sim.active) return;
     sim.active = false;
+    realmGround.uShadow.value = 0;
     gameStage.visible = false;
     overlay.classList.add('hidden');
     stopPlacing();
@@ -1476,6 +1489,9 @@ export function createGameUISimulator({ scene, camera, controls, lights, showToa
       for (let left = dt * sim.speed; left > 0.0001; left -= 0.05) tick(Math.min(left, 0.05));
     }
     updateFog(dt);
+    realmGround.uShadow.value = sim.world === 'shadow' ? 1 : 0;
+    realmGround.uTime.value += dt;
+    realmGround.uOrigin.value.set(0, 0);
     const other = sim.world === 'mortal' ? 'shadow' : 'mortal';
     const previewing = peek && sim.cooldown <= 0.05;
     edge.update(sim.world, dt);

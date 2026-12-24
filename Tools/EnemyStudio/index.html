@@ -24,7 +24,7 @@
   <!-- Selector superior central: Vista Grilla vs Vista Individual vs Simulación + UI -->
   <header id="mode-bar">
     <div class="mode-switch">
-      <button id="btn-mode-grid" class="mode-btn" data-mode="grid">⊞ Grilla Completa (<span id="total-count">90</span>)</button>
+      <button id="btn-mode-grid" class="mode-btn" data-mode="grid">⊞ Grilla Completa (<span id="total-count">96</span>)</button>
       <button id="btn-mode-single" class="mode-btn" data-mode="single">◎ Vista Individual</button>
       <button id="btn-mode-game" class="mode-btn" data-mode="game">🎮 Simulación + UI</button>
       <button id="btn-mode-hub" class="mode-btn" data-mode="hub">🏰 Entrada + Hub</button>
@@ -38,7 +38,7 @@
       <button class="pill" data-filter="Zona 2">Zona 2</button>
       <button class="pill" data-filter="Zona 3">Zona 3</button>
       <button class="pill" data-filter="Torretas">Torretas (13)</button>
-      <button class="pill" data-filter="Tiles">Tiles (19)</button>
+      <button class="pill" data-filter="Tiles">Tiles (25)</button>
       <button class="pill" data-filter="Impactos">Impactos (23)</button>
       <button class="pill" data-filter="Habilidades">Habilidades (20)</button>
     </div>
@@ -151,6 +151,11 @@
       <button data-cam="top">Arriba</button>
       <button data-cam="game">Vista Juego</button>
       <button data-cam="frame">Encuadrar</button>
+    </div>
+
+    <!-- Tiles y celdas: mismo modelo, visto en cada reino -->
+    <div class="tool-group hidden" id="realm-group">
+      <button id="btn-realm" class="btn-secondary" aria-pressed="false" title="Cambia los tiles entre Mortal y Shadow, con los mismos colores y grietas que en el juego">Reino: Mortal</button>
     </div>
 
     <div class="divider"></div>

@@ -38,6 +38,12 @@ import {
 } from './turretsSpecial.js';
 import {
   buildCellGrassFull,
+  buildCellGrassFlowers,
+  buildCellGrassRocks,
+  buildCellGrassDirt,
+  buildCellGrassTall,
+  buildCellGrassMushrooms,
+  buildCellGrassClover,
   buildCellPathAntiHealFull,
   buildCellPathBasicFull,
   buildCellPathDpsFull,
@@ -106,7 +112,7 @@ import {
 } from './abilitiesVoxel.js';
 
 /**
- * Catálogo completo de los 90 modelos Voxel del proyecto Shadow Realms:
+ * Catálogo completo de los 96 modelos Voxel del proyecto Shadow Realms:
  *  - 15 Enemigos (Zona 1, Zona 2, Zona 3)
  *  - 13 Torretas (Database.asset)
  *  - 19 Tiles (12 modulares 2m×2m + 7 celdas 1×1 continuas)
@@ -161,11 +167,17 @@ export const MODELS = [
   { id: 'TilePath_Stun',          label: 'Tile Stun (Rayo)',   category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#e8f0ff', build: buildTileStun },
   { id: 'TilePath_AntiHeal',      label: 'Tile Anti-Heal',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#7bc043', build: buildTileAntiHeal },
   { id: 'TilePath_HybridSlowDps', label: 'Tile Híbrido (Ice+DPS)', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#ff7b4a', build: buildTileHybridSlowDps },
-  { id: 'TileCore',               label: 'Tile Núcleo (Core)', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#55e4ff', build: buildTileCore },
+  { id: 'TileCore',               label: 'Núcleo (tile propio)', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#55e4ff', gridScale: 0.21, build: buildTileCore },
   { id: 'TilePortal',             label: 'Tile Portal (Spawn)',category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d83bff', build: buildTilePortal },
 
-  // --- CELDAS 1x1 CONTINUAS PARA GRILLA DE UNITY (7) ---
+  // --- CELDAS 1x1 CONTINUAS PARA GRILLA DE UNITY (13) ---
   { id: 'CellGrass_Full',         label: 'Celda Pasto 1x1',    category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#4c6644', build: buildCellGrassFull },
+  { id: 'CellGrass_Flowers', label: 'Celda Pasto · Flores', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#f0eee8', build: buildCellGrassFlowers },
+  { id: 'CellGrass_Rocks', label: 'Celda Pasto · Piedras', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#8b8172', build: buildCellGrassRocks },
+  { id: 'CellGrass_Dirt', label: 'Celda Pasto · Tierra', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#5f4a37', build: buildCellGrassDirt },
+  { id: 'CellGrass_Tall', label: 'Celda Pasto · Pasto alto', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#6d9150', build: buildCellGrassTall },
+  { id: 'CellGrass_Mushrooms', label: 'Celda Pasto · Hongos', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d93333', build: buildCellGrassMushrooms },
+  { id: 'CellGrass_Clover', label: 'Celda Pasto · Trébol', category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#4c6644', build: buildCellGrassClover },
   { id: 'CellPathBasic_Full',     label: 'Celda Camino 1x1',   category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#c7bfb0', build: buildCellPathBasicFull },
   { id: 'CellPathDps_Full',       label: 'Celda DPS 1x1',      category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#d93333', build: buildCellPathDpsFull },
   { id: 'CellPathSlow_Full',      label: 'Celda Slow 1x1',     category: 'Tiles', group: 'Tiles', defaultZone: '', accent: '#73ccff', build: buildCellPathSlowFull },
