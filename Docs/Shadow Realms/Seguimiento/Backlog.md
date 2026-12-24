@@ -53,3 +53,5 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[Variaciones de la celda de pasto]] — Estado: Implementado en Unity y Enemy Studio; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
 - [[Terreno de los reinos]] — Estado: Implementado en Unity; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
 - [[Núcleo con tile propio]] — Estado: Implementado en Unity y Enemy Studio; Probado: Sí, falta una partida completa; Fecha: 2026-12-23
+- [[Bifurcaciones, injerto, transiciones y rendimiento]] — Estado: Implementado en Unity; Probado: Sí, falta una partida completa; Fecha: 2026-12-24
+- [[Sinergias y tiles unidos]] — Estado: Implementado en Unity; Probado: Sí; Fecha: 2026-12-24
