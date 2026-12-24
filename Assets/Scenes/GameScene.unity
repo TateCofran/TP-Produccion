@@ -7698,7 +7698,7 @@ Transform:
   m_GameObject: {fileID: 335920910}
   serializedVersion: 2
   m_LocalRotation: {x: 0.38268274, y: 0, z: 0, w: 0.9238798}
-  m_LocalPosition: {x: 2, y: 10, z: -6}
+  m_LocalPosition: {x: 2, y: 10, z: -10.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -65477,7 +65477,7 @@ Transform:
   m_GameObject: {fileID: 4130776482748138689}
   serializedVersion: 2
   m_LocalRotation: {x: 0.38268274, y: -0, z: -0, w: 0.9238798}
-  m_LocalPosition: {x: 2, y: 10, z: -6}
+  m_LocalPosition: {x: 2, y: 10, z: -10.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -68333,6 +68333,77 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1 &1180018099
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1180018102}
+  - component: {fileID: 1180018101}
+  - component: {fileID: 1180018100}
+  m_Layer: 0
+  m_Name: RealmTerrain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1180018100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1180018099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93f72106675e1cc4093af6dba2a38f02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BattleRemains
+  material: {fileID: 2100000, guid: e43d00359b9ed9340aa74efb0f032f5c, type: 2}
+  zoneColors:
+  - {r: 0.37254903, g: 0.43137255, b: 0.22745098, a: 1}
+  - {r: 0.7882353, g: 0.7607843, b: 0.6745098, a: 1}
+  - {r: 0.3529412, g: 0.23137255, b: 0.32156864, a: 1}
+  blocksPerEnemy: 3
+  maxBlocks: 240
+  wavesToStay: 2
+  size: {x: 0.045, y: 0.09}
+  pathHeight: 0.5
+--- !u!114 &1180018101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1180018099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 489fc0b64a3f4bc40a52b37fee7abbb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RealmTerrain
+  fog: {fileID: 2048374535}
+  frontGlow: 1
+  combatFocus: 1
+  focusSeconds: 1.2
+--- !u!4 &1180018102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1180018099}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -68352,3 +68423,4 @@ SceneRoots:
   - {fileID: 2048374534}
   - {fileID: 41648271}
   - {fileID: 908732469}
+  - {fileID: 1180018102}

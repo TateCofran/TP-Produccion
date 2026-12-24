@@ -122,6 +122,7 @@ public sealed class CellSlot : MonoBehaviour
         currentTurret = turret;
         occupied = true;
         instance = turret;
+        if (TryGetComponent<GrassCellVariant>(out var grass)) grass.SetCovered(true);
         OnTurretPlaced?.Invoke(this, turret);
 
         return true;
@@ -134,6 +135,7 @@ public sealed class CellSlot : MonoBehaviour
         Destroy(currentTurret);
         currentTurret = null;
         occupied = false;
+        if (TryGetComponent<GrassCellVariant>(out var grass)) grass.SetCovered(false);
         return true;
     }
 

@@ -122,6 +122,13 @@ public class FogVoxelRenderer : MonoBehaviour
 
     private static Color Hex(uint c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, 255);
 
+    /// <summary>Radius of the wave that changes the realm. Faster and faster, to reach what is far in time.</summary>
+    public static float NextSweep(float radius, float dt, float unit = 1.5f) => radius + dt * (SweepSpeed * unit + radius * 1.5f);
+
+    /// <summary>Where the wave starts: the ground uses the same point.</summary>
+    public Vector3 Origin => origin;
+    public float Unit => unit;
+
     // ---- Used by FogOfWarSystem ----
 
     public void Configure(Vector3 gridOrigin, float cellStep)
@@ -219,7 +226,7 @@ public class FogVoxelRenderer : MonoBehaviour
         // Always in real time: picking a modifier or pausing does not freeze the fog halfway
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
         time += dt;
-        sweep += dt * (SweepSpeed * unit + sweep * 1.5f); // faster and faster, to reach what is far in time
+        sweep = NextSweep(sweep, dt, unit);
         for (int i = 0; i < pulses.Length; i++) pulses[i].z += dt;
 
         if (windowDirty) RebuildWindow();

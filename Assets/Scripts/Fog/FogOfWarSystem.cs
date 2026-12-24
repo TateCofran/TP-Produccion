@@ -93,6 +93,7 @@ public class FogOfWarSystem : MonoBehaviour
         Vector3 center = (first.aabbMin + first.aabbMax) * 0.5f;
         gridOrigin = new Vector3(center.x, first.aabbMin.y + heightOffset, center.z);
         initialized = true;
+        if (grid.TryGetCoreBounds(out var coreMin, out var coreMax)) placedBounds.Add((coreMin, coreMax));
 
         if (voxels != null)
         {

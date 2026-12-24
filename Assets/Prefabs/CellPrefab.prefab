@@ -157,6 +157,7 @@ GameObject:
   - component: {fileID: 7131398656710602944}
   - component: {fileID: 9162310907196018283}
   - component: {fileID: 839992608608934263}
+  - component: {fileID: 2136613692662459944}
   m_Layer: 3
   m_Name: CellPrefab
   m_TagString: Cell
@@ -329,6 +330,29 @@ MonoBehaviour:
   dropHeight: 1.2
   fallPortion: 0.65
   bounceHeight: 0.12
+--- !u!114 &2136613692662459944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2388724251714943427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d13d0c54adf5e479130123e7e43e86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrassCellVariant
+  filter: {fileID: 7275608322712584307}
+  visual: {fileID: 8350373101722531680}
+  plain: {fileID: 1050908021570271116, guid: cd8ebfb4b12c24c4dbc720447b6809c8, type: 3}
+  variants:
+  - {fileID: 1050908021570271116, guid: bec1e14aaae85634bbfbd3586fe7ef42, type: 3}
+  - {fileID: 1050908021570271116, guid: d0b5eea3dabbf77479cc3fd9c7787f0a, type: 3}
+  - {fileID: 1050908021570271116, guid: 11436b96d399af446947779f234e2ec9, type: 3}
+  - {fileID: 1050908021570271116, guid: fa7ace51a6da8254993273767eef0188, type: 3}
+  - {fileID: 1050908021570271116, guid: 9b84e2e5e8a1ec74e8082290dfcaa46e, type: 3}
+  - {fileID: 1050908021570271116, guid: 3968156cbe2ad6b43bf718ec38c67647, type: 3}
+  plainShare: 0.6
 --- !u!1 &7726540021278838572
 GameObject:
   m_ObjectHideFlags: 0
@@ -427,6 +451,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3357317822210177302}
     m_Modifications:
+    - target: {fileID: -6529293855215397004, guid: cd8ebfb4b12c24c4dbc720447b6809c8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e460cc33656632a489b577126c193976, type: 2}
     - target: {fileID: -3557284419152631775, guid: cd8ebfb4b12c24c4dbc720447b6809c8, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
@@ -488,6 +516,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: -8037938140082288066, guid: cd8ebfb4b12c24c4dbc720447b6809c8, type: 3}
+--- !u!33 &7275608322712584307 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: -2757426128146849998, guid: cd8ebfb4b12c24c4dbc720447b6809c8, type: 3}
+  m_PrefabInstance: {fileID: 4414513566062075713}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8350373101722531680 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3557284419152631775, guid: cd8ebfb4b12c24c4dbc720447b6809c8, type: 3}

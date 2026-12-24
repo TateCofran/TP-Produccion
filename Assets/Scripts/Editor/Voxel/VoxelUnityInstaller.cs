@@ -57,6 +57,16 @@ namespace ShadowRealms.Editor.Voxel
             Debug.Log("[VoxelInstaller] ¡Instalación Voxel completa en Unity!");
         }
 
+        /// <summary>Solo el núcleo: modelo, piezas que se rompen, tanques y material del suelo.</summary>
+        [MenuItem("Shadow Realms/Voxel/Instalar núcleo")]
+        public static void RunCore()
+        {
+            foreach (var spec in GetTileSpecs())
+                if (spec.IsCore) WireTilePrefab(spec, GetOrCreateSubBlockMaterial());
+            TerrainInstaller.ApplyToPrefabs();
+            AssetDatabase.SaveAssets();
+        }
+
         public static void RunBatch()
         {
             try
@@ -99,6 +109,8 @@ namespace ShadowRealms.Editor.Voxel
                 if (WireTilePrefab(spec, baseRockMat)) tilesOk++;
             }
 
+            GrassVariantInstaller.Run();
+            TerrainInstaller.ApplyToPrefabs();
             ConfigureVoxelFogMaterial();
             CleanRemovedHudFromGameScene();
 
@@ -678,6 +690,8 @@ namespace ShadowRealms.Editor.Voxel
                 if (spec.IsCore)
                 {
                     DestroyChildIfExists(root.transform, "CoreCrystal_Toon");
+                    DestroyChildIfExists(root.transform, "coreTubeBlue");
+                    DestroyChildIfExists(root.transform, "coreTubeRed");
                 }
                 else if (spec.IsPortal)
                 {
@@ -699,8 +713,14 @@ namespace ShadowRealms.Editor.Voxel
                 }
                 else if (spec.IsCore)
                 {
-                    visualGo.transform.localPosition = new Vector3(0f, 0.3125f, 0f);
-                    visualGo.transform.localScale = Vector3.one * 0.55f;
+                    // Tile propio de 5x5 celdas, detrás de la última celda del camino (que es donde está el prefab)
+                    visualGo.transform.localPosition = new Vector3(0f, 0.3125f, -3f);
+                    visualGo.transform.localScale = Vector3.one * 0.5f;
+                    EnsureComponent<CoreVisual>(root).EditorSetup(visualGo.transform);
+                    // Los enemigos golpean al tocar esta caja: va en los escalones, no sobre el camino
+                    var hitbox = EnsureComponent<BoxCollider>(root);
+                    hitbox.center = new Vector3(0f, 0.5f, -2.6f);
+                    hitbox.size = new Vector3(1.5f, 2f, 1.5f);
                 }
                 else
                 {
@@ -725,8 +745,9 @@ namespace ShadowRealms.Editor.Voxel
                     var subCol = sub.GetComponent<Collider>();
                     if (subCol != null) UnityEngine.Object.DestroyImmediate(subCol);
                     sub.transform.SetParent(root.transform, false);
-                    sub.transform.localPosition = new Vector3(0f, -0.09375f, 0f);
-                    sub.transform.localScale = new Vector3(0.985f, 0.8125f, 0.985f);
+                    float side = spec.IsCore ? 5f : 1f;
+                    sub.transform.localPosition = new Vector3(0f, -0.09375f, spec.IsCore ? -3f : 0f);
+                    sub.transform.localScale = new Vector3(side - 0.015f, 0.8125f, side - 0.015f);
                     var subMr = sub.GetComponent<MeshRenderer>();
                     if (subMr != null && subBlockMat != null) subMr.sharedMaterial = subBlockMat;
                 }

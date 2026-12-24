@@ -284,6 +284,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Visual_Voxel
       objectReference: {fileID: 0}
+    - target: {fileID: -8005216928890075090, guid: aac2e29d3c2ae1c4fb55f1fbc2fc2551, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e30d2d6987c1f2b498e435e5a9e91a97, type: 2}
     - target: {fileID: -3784008690063164017, guid: aac2e29d3c2ae1c4fb55f1fbc2fc2551, type: 3}
       propertyPath: m_Controller
       value: 

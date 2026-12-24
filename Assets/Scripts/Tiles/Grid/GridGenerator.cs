@@ -51,6 +51,9 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
     [SerializeField] private Transform permanentSpawnRoot;
     private int _rrIndex = 0;
 
+    private const int CoreTileIndex = -1; // it is not part of the chain
+    private Vector3 coreMin, coreMax;
+
     private readonly List<Vector3> _permanentSpawnPoints = new();
     private readonly List<GameObject> _spawnPrefabsInScene = new();
 
@@ -184,18 +187,25 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
             float startDelay = placementSequencer.GetNextTileStartDelay(chain.Count);
             placementSequencer.PlayForGroup(group, startDelay);
         }
+        var od = orient.GetOrientedData(initialLayout, rot, flip);
+        placement.ComputeAABB(origin, od.w, od.h, initialLayout.cellSize, out var aMin, out var aMax);
+
         if (corePrefab != null)
         {
             Vector2Int coreCell = initialLayout.hasCore ? initialLayout.GetCoreCell() : initialLayout.entry;
             if (initialLayout.IsInside(coreCell) && initialLayout.IsPath(coreCell))
             {
                 Vector3 corePos = origin + orient.CellToWorldLocal(coreCell, initialLayout, rot, flip) + coreOffset;
-                core.SpawnCore(corePos);
+                // The core has its own tile, behind the last cell of the path
+                Vector3 side = corePos - (aMin + aMax) * 0.5f;
+                Vector3 outward = Mathf.Abs(side.x) > Mathf.Abs(side.z) ? new Vector3(Mathf.Sign(side.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(side.z));
+                Vector3 shift = outward * ((outward.x != 0f ? aMax.x - aMin.x : aMax.z - aMin.z) + tileGap);
+                coreMin = aMin + shift;
+                coreMax = aMax + shift;
+                overlap.Add(new PlacedTile { aabbMin = coreMin, aabbMax = coreMax }, CoreTileIndex);
+                core.SpawnCore(corePos, Quaternion.LookRotation(-outward, Vector3.up));
             }
         }
-
-        var od = orient.GetOrientedData(initialLayout, rot, flip);
-        placement.ComputeAABB(origin, od.w, od.h, initialLayout.cellSize, out var aMin, out var aMax);
 
         var placed = new PlacedTile
         {
@@ -447,6 +457,9 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
 
         float tolerance = cs * joinTolerance;
         float bestD2 = tolerance * tolerance;
+
+        // The tile of the core blocks the way, but its only entrance is the first tile
+        if (TryGetCoreBounds(out var cMin, out var cMax) && PointInAABB(nextCell, cMin, cMax)) blocked = true;
 
         for (int i = 0; i < chain.Count; i++)
         {
@@ -979,6 +992,14 @@ public class GridGenerator : MonoBehaviour, ITileGenerator
         foreach (var exit in layout.exits)
             if (dist.TryGetValue(exit, out int d)) result.Add(d);
         return result;
+    }
+
+    /// <summary>Tile that belongs to the core: nothing else can be placed there.</summary>
+    public bool TryGetCoreBounds(out Vector3 min, out Vector3 max)
+    {
+        min = coreMin;
+        max = coreMax;
+        return HasCore();
     }
 
     public bool HasCore()

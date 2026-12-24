@@ -29,13 +29,6 @@ public sealed class LayoutInstantiator : ILayoutInstantiator
             map[t.grid] = t.type;
         }
 
-        Vector2Int? coreSkip = null;
-        if (layout.hasCore)
-        {
-            var coreCell = layout.GetCoreCell();
-            coreSkip = _orientation.ApplyToCell(coreCell, layout, rotSteps, flip);
-        }
-
         int count = 0;
 
         for (int y = 0; y < layout.gridHeight; y++)
@@ -43,9 +36,6 @@ public sealed class LayoutInstantiator : ILayoutInstantiator
             {
                 var cell = new Vector2Int(x, y);
                 if (!map.TryGetValue(cell, out var type)) type = TileLayout.TileType.Grass;
-
-                var orientedCell = _orientation.ApplyToCell(cell, layout, rotSteps, flip);
-                if (layout.hasCore && coreSkip.HasValue && orientedCell == coreSkip.Value) continue;
 
                 GameObject prefab = (type == TileLayout.TileType.Path)
                     ? _prefabs.ChooseForMods(layout.GetPathModifiers(cell))
@@ -78,6 +68,7 @@ public sealed class LayoutInstantiator : ILayoutInstantiator
         col.center = new Vector3(0f, 0.05f, 0f);
         if (!go.TryGetComponent<CellSlot>(out _)) go.AddComponent<CellSlot>();
         go.layer = LayerMask.NameToLayer("Cell");
+        if (go.TryGetComponent<GrassCellVariant>(out var look)) look.Pick(go.transform.position, layout.cellSize);
     }
 
     private static void SetupPathCell(GameObject go, TileLayout layout, Vector2Int cell)

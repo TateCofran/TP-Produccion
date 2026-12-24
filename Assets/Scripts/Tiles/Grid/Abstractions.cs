@@ -58,7 +58,9 @@ public interface ICoreService
 {
     bool HasCore { get; }
     Vector3 Position { get; }
-    void SpawnCore(Vector3 pos);
+    /// <summary>Where the enemies leave the map. It is past the last cell of the path.</summary>
+    Vector3 Entrance { get; }
+    void SpawnCore(Vector3 pos, Quaternion rot);
     void ClearCore();
 }
 

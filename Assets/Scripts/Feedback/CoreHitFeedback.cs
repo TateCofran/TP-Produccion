@@ -80,13 +80,15 @@ public class CoreHitFeedback : MonoBehaviour
 
         var core = Core.Active;
         if (core == null) return;
-        if (DamageNumbers.Instance != null) DamageNumbers.Instance.ShowCoreHit(core.transform.position, lost);
+        // Only the model sinks: the core itself stays on the path
+        var body = core.TryGetComponent<CoreVisual>(out var visual) ? visual.Body : core.transform;
+        if (DamageNumbers.Instance != null) DamageNumbers.Instance.ShowCoreHit(body.position + Vector3.up, lost);
         if (sink != null)
         {
             StopCoroutine(sink);
             sinking.localScale = sinkRest;
         }
-        sinking = core.transform;
+        sinking = body;
         sinkRest = sinking.localScale;
         sink = StartCoroutine(Sink());
     }

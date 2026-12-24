@@ -74,6 +74,9 @@ public sealed class RunnerService : IRunnerService
 
             if (current == _goal)
             {
+                var door = _core.Entrance;
+                door.y = y;
+                if ((door - w).sqrMagnitude > 0.01f) route.Add(door);
                 _routeCache[start] = route;
                 return true;
             }
