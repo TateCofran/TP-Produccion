@@ -278,10 +278,6 @@ namespace ShadowRealms.Editor.Voxel
             SetRewardIcons();
             StyleOtherPanels(ui, canvas.transform);
 
-            // It only fed the materials of the old bars
-            var filler = Find<WorldProgressMaterialFiller>();
-            if (filler != null) filler.enabled = false;
-
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();

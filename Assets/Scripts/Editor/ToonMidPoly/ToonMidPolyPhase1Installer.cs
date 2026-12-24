@@ -18,7 +18,7 @@ namespace ShadowRealms.Editor.ToonMidPoly
         private const string CrystalShaderName = "Shadow Realms/Toon Crystal Glass";
         private const string VortexShaderName = "Shadow Realms/Toon Vortex";
 
-        // Existing dynamic WorldProgressMaterialFiller materials (keep so Core tubes animate!)
+        // Fill materials of the old Core tubes. The Energy turret still uses the blue one
         private const string CoreBlueFillGuid = "0106843ffc6bdc6448333075a3a200b4"; // M_FillRed 1.mat (Blue)
         private const string CoreRedFillGuid  = "0ad5eb029c0276b41980b76a23ef9cb2"; // M_FillRed.mat (Red)
 

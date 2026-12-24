@@ -2,7 +2,7 @@
 title: GDD — Game Design Document
 tags: [shadow-realms, gdd, diseño]
 estado: oficial
-actualizado: 2026-11-07
+actualizado: 2026-12-24
 ---
 
 > [!important] Official GDD
@@ -12,7 +12,7 @@ actualizado: 2026-11-07
 
 ## 1.1 Game Concept
 
-Shadow Realms is a dark fantasy tower defense where the player alternates between two modes: the **Normal Mode**, focused on building the path (tiles), and the **Other World Mode**, focused on building turrets. Managing when to switch modes is essential to surviving 45 progressively more challenging waves.
+Shadow Realms is a dark fantasy tower defense where the player alternates between two modes: the **Normal Mode**, focused on building the path (tiles), and the **Other World Mode**, focused on building turrets. The game calls them **Mortal Realm** and **Shadow Realm**. Managing when to switch modes is essential to surviving 30 progressively more challenging waves.
 
 ## 1.2 Genre
 
@@ -23,10 +23,10 @@ Shadow Realms is a tower defense with roguelite elements and a unique mechanic: 
 - **Change between Modes** — Description: Each mode has pros and cons that emphasize the player's playstyle; Features: Shift mechanic to switch between building paths and building turrets
 - **Path construction & exploration** — Description: The player builds a unique path and explores a map hidden by fog; Features: Tile choices when the tile bar is full; fog is revealed as the path grows; reward zones
 - **Duplicate-based upgrades** — Description: Turrets and tiles level up by placing copies, with no level cap; Features: Same duplicate system for turrets and tiles
-- **Run modifiers** — Description: Every 3 waves the player picks a modifier that changes the run; Features: 15 modifiers per mode, all combinable, plus legendary modifiers after each zone boss
+- **Run modifiers** — Description: Every 5 waves the player picks a modifier that changes the run; Features: 19 Mortal and 18 Shadow modifiers, all combinable, plus 8 legendary ones offered after the bosses of zones 1 and 2
 - **Collection** — Description: Every unlocked turret and tile can appear in the run; the player can turn off the ones they don't want (at least 3 of each stay on); Features: Unlocked through two XP bars, one per mode
-- **Turret–tile synergies** — Description: Turrets next to path cells with certain effects gain bonuses; Features: Where the path goes matters for where turrets go
-- **Dark Fantasy Aesthetic** — Description: Artwork and environments that capture the dark fantasy genre; Features: Low poly enhanced with dark graphical effects
+- **Turret–tile synergies** — Description: Turrets next to path cells with certain effects gain bonuses that grow with the size of the zone, and different effects react where they touch; Features: Where the path goes matters for where turrets go
+- **Dark Fantasy Aesthetic** — Description: Artwork and environments that capture the dark fantasy genre; Features: Voxel models with dark graphical effects
 
 ## 1.4 Language
 
@@ -54,16 +54,16 @@ Hardcore gamers between 16 and 35 years old who appreciate challenging games wit
   - Yellow-bordered zones hidden in the fog that give a reward when the path reaches them.
 - Duplicate upgrades without level cap
   - Placing a copy of a turret or tile levels it up.
-- Modifiers every 3 waves
-  - 15 per mode, combinable.
+- Modifiers every 5 waves
+  - 19 Mortal and 18 Shadow, combinable, plus 8 legendary ones.
 - Essences per kill
   - The only resource of the game. Earned by killing enemies; they are the XP of each mode.
-- Loadout
-  - Choose 3–5 turrets and 3–5 tiles before each run.
+- Collection
+  - Everything unlocked can appear; turn off the pieces you don't want (at least 3 turrets and 3 tiles stay on).
 - Meta-progression with one XP bar per mode
   - Each level unlocks new tiles, turrets and modifiers.
 - Turret–tile synergies, elite enemies and bounty enemies
-- Performance and efficiency scoring system
+- Run summary with the best turret and the best tile
 - Medieval dark fantasy visual style
 - Ambient music per mode
 
@@ -73,7 +73,7 @@ Hardcore gamers between 16 and 35 years old who appreciate challenging games wit
 - **Enemies** — Description: Goblins, skeletons and vampires with variations; Beta: 15 enemies, 5 per zone; Desired: 2 more enemy variants
 - **Turrets** — Description: Turret types; Beta: 11 in the release: Basic, Fire, Tesla, Sniper, Energy, Mortar, Ballista, Rift Cannon, War Banner, Purifier, Guillotine (Reaper and Warden are out of the release); Desired: Turret fusion
 - **Tiles** — Description: Path tiles with shape and effect; Beta: Effects: Basic, DPS, Slow, Stun, Hybrid, Anti-heal. Shapes: straight, curve, T, cross, Fork, Dead End, Serpent, Fork Y, Ring, Graft (World-locked and Exposure tiles are out of the release); Desired: More effects
-- **Modifiers** — Description: Picked every 5 waves; Beta: 15 per mode (30) + 3 legendary per mode (6)
+- **Modifiers** — Description: Picked every 5 waves; Beta: 19 Mortal and 18 Shadow (37) + 4 legendary per mode (8)
 - **Meta-progression** — Description: One XP bar per realm; Beta: 10 levels per bar, plus 10 Collapse difficulty levels after the first victory; Desired: More unlocks
 
 ## 1.10 Story / Background Story
@@ -99,32 +99,32 @@ There is no gold. Essences are the only resource.
 ### 2.1.1 Core Loop
 
 - **Collection** — Description: Everything unlocked is on and can be offered. The player can turn pieces off, keeping at least 3 turrets and 3 tiles.; Gameplay features: Deck building
-- **Prepare** — Description: The run starts with the bar of the active mode full. Placing the first tile or turret starts the first wave.; Gameplay features: Strategic planning
+- **Prepare** — Description: Both build bars start empty and fill with time. The first wave starts with the Start wave button or when the first tile or turret is placed.; Gameplay features: Strategic planning
 - **Defend** — Description: Enemies walk the path. Turrets attack them and tile effects (DPS, Slow, Stun) apply. Each kill gives essences of the active realm, which also charge the build bar of that realm.; Gameplay features: Essences per kill
-- **Build** — Description: The bar of the active mode fills during the wave. It fills with time, with essences and faster with more open enemy lanes. When full, a panel shows options: tiles in the Mortal Realm, turrets in the Shadow Realm. Placing a copy of something already placed levels it up.; Gameplay features: Duplicate upgrades
+- **Build** — Description: The bar of the active mode fills with time (about 10 s at base speed), with essences and faster with more open enemy lanes; the bar of the other mode fills at a quarter of the speed. When a bar is full, the player presses it to choose between options: tiles in the Mortal Realm, turrets in the Shadow Realm. Placing a copy of something already placed levels it up.; Gameplay features: Duplicate upgrades
 - **Explore** — Description: Each tile placed over fog reveals that area. Zooming out shows yellow-bordered reward zones and red-bordered cursed zones. Reaching one with the path gives its reward.; Gameplay features: Fog of war, reward zones
 - **Adapt** — Description: Every 5 waves the player chooses 1 of 3 modifiers.; Gameplay features: Modifiers
-- **Progress and restart** — Description: At the end of the run, Mortal Essence fills the Mortal Realm XP bar and Shadow Essence fills the Shadow Realm XP bar. Each level unlocks new tiles, turrets or modifiers for the next loadout.; Gameplay features: Meta-progression
+- **Progress and restart** — Description: At the end of the run, Mortal Essence fills the Mortal Realm XP bar and Shadow Essence fills the Shadow Realm XP bar. Each level unlocks new tiles, turrets or modifiers for the next runs.; Gameplay features: Meta-progression
 
 ### 2.1.2 Mechanics Overview
 
-- **Mode Switching**: Swap modes to fit your playstyle: build more path to keep enemies far from the core and have more time, or place more turrets and defend close to the core. Has a cooldown.
+- **Mode Switching**: Swap modes to fit your playstyle: build more path to keep enemies far from the core and have more time, or place more turrets and defend close to the core. Has a cooldown of 10 s.
 - **Duplicate upgrades**: Placing a copy of an already placed turret or tile increases its level. There is no level cap for turrets or tiles.
 - **Fog of war**: The map outside the path is covered by fog tiles. A placed path tile replaces the fog it covers.
 - **Camera zoom**: The mouse wheel zooms in and out. Zooming out lets the player see reward zones through the fog.
 - **Reward zones**: Areas with a yellow border that give a reward when the path reaches them.
-- **Modifiers**: Every 3 waves, pick 1 of 3 modifiers. They stack with each other.
+- **Modifiers**: Every 5 waves, pick 1 of 3 modifiers. They stack with each other.
 - **Essences**: Earned per kill, by mode. The only resource of the game.
 
 ### 2.1.3 Player Progression
 
 **2.1.3.1 Starting Conditions and Early Game**
 
-The player starts with the core at full health, the active mode's bar full and no turrets or tiles placed beyond the starting path. The objective is to survive wave after wave while deciding which turrets and tiles to place and how to expand the path. Placing copies of the same turret or tile levels it up.
+The player starts with the core at full health, both build bars empty and no turrets or tiles placed beyond the starting path. The objective is to survive wave after wave while deciding which turrets and tiles to place and how to expand the path. Placing copies of the same turret or tile levels it up.
 
 **2.1.3.2 In-run progression**
 
-Progression inside a run comes from four sources: duplicate levels on turrets and tiles, modifiers chosen every 3 waves, rewards from reward zones, and the path length the player has built.
+Progression inside a run comes from four sources: duplicate levels on turrets and tiles, modifiers chosen every 5 waves, rewards from reward zones, and the path length the player has built.
 
 **2.1.3.3 Path Choices**
 
@@ -136,7 +136,7 @@ Each run provides experience that shapes future games. Players can experiment wi
 
 **2.1.3.5 Metagame Experience**
 
-There are no permanent stat upgrades. Essences earned during a run are XP: blue essences fill the Normal Mode bar and red essences fill the Other World Mode bar. Each level unlocks content (see [[#2.6.1 Meta-progression and loadout]]). Progression widens the player's options instead of making them stronger.
+There are no permanent stat upgrades. Essences earned during a run are XP: Mortal Essence (blue) fills the Mortal Realm bar and Shadow Essence (red) fills the Shadow Realm bar. Each level unlocks content (see [[#2.6.1 Meta-progression and Collection]]). Progression widens the player's options instead of making them stronger.
 
 ## 2.2 Resources
 
@@ -166,7 +166,7 @@ Rules:
 - Enemies spawned by other enemies (Progenitor on death, Boss Goblin minions) give 0.
 - Essence modifiers, Collapse levels and elite enemies (x3) multiply the base value.
 
-Essences are not spent: at the end of the run they become XP of their mode ([[#2.6.1 Meta-progression and loadout]]).
+Essences are not spent: at the end of the run they become XP of their mode ([[#2.6.1 Meta-progression and Collection]]).
 
 ## 2.3 Enemies
 
@@ -204,7 +204,7 @@ From zone 2, common enemies (not MiniBosses or Bosses) can spawn as elites: 6% c
 
 ### 2.3.2 Bounty enemy
 
-From wave 4 (except boss waves), there is a 15% chance per wave that a golden bounty enemy appears. It is faster, has double health and does not damage the core: if it reaches the core, it escapes. Killing it gives 30 essences of the active mode or a free copy of something placed from the loadout.
+From wave 4 (except boss waves), there is a 15% chance per wave that a golden bounty enemy appears. It is faster, has double health and does not damage the core: if it reaches the core, it escapes. Killing it gives 30 essences of the active mode or a free copy of something already placed.
 
 ## 2.4 Turrets
 
@@ -229,6 +229,13 @@ Design rule: **tiles control, turrets deal damage.** No turret applies slow or s
 Turret sheets with the stats from the assets: [[Contenido.base#Torretas]].
 
 Damage per second at level 1, measured from the code (no affinity, no synergy): Basic 7, Fire 2 (burn of 4 per enemy), Tesla 4 per target (up to 3 targets), Sniper 6.8, Energy 2 plus 2 energy/s, Mortar 4.9 in area, Ballista 5 piercing, Rift Cannon 6 to 18, Purifier 8 (x3 against shields), Guillotine 2% of max health per second against common enemies, War Banner 0.
+
+### 2.4.1 Turret levels (duplicates)
+
+- Placing a copy of a turret type that is already placed increases that turret's level.
+- Each level requires a number of copies defined by the duplicate table (the same table is used by tiles, see [[#2.5.2 Tile levels (duplicates)]]).
+- There is **no level cap**. Each level multiplies damage, range and fire rate by `1 + 0.35 × log2(level)`: level 2 = x1.35, level 4 = x1.70, level 8 = x2.05, level 16 = x2.40. See [[Curva de bonus por nivel]].
+- There is no gold cost and no upgrade button: the only way to upgrade is with duplicates.
 
 ### 2.4.2 Turret–tile synergies
 
@@ -258,19 +265,12 @@ A turret placed on a grass cell next to a path cell with a specific effect gains
 
 **Preview.** Before placing a tile, the ghost shows the zone it would form, the turrets whose bonus changes and the new clashes.
 
-### 2.4.1 Turret levels (duplicates)
-
-- Placing a copy of a turret type that is already placed increases that turret's level.
-- Each level requires a number of copies defined by the duplicate table (the same table is used by tiles, see [[#2.5.2 Tile levels (duplicates)]]).
-- There is **no level cap**. Each level multiplies damage, range and fire rate by `1 + 0.35 × log2(level)`: level 2 = x1.35, level 4 = x1.70, level 8 = x2.05, level 16 = x2.40. See [[Curva de bonus por nivel]].
-- There is no gold cost and no upgrade button: the only way to upgrade is with duplicates.
-
 ## 2.5 Path Building
 
-When the tile bar (Normal Mode) is full, the player is presented with 3 choices of pre-created tiles from their collection. Each tile has a fixed shape (size and layout of cells) and an effect. Mirrored shapes count as the same tile.
+When the tile bar (Normal Mode) is full, the player presses it to see 3 choices of pre-created tiles from their collection. Each tile has a fixed shape (size and layout of cells) and an effect. Mirrored shapes count as the same tile.
 
 - **Basic**: No effect
-- **DPS**: Damage over time while on the tile
+- **DPS**: Damage per second while on the tile. The game applies 85% of the value of the tile (`tileDpsScale`): crossing a Straight DPS deals 25.5
 - **Slow**: Reduces speed
 - **Stun**: Stuns for a short time
 - **Hybrid**: Two effects on different cells of the same tile (Slow + DPS, Stun + DPS)
@@ -326,7 +326,7 @@ This allows the player to:
 
 ## 2.6 Game Systems
 
-### 2.6.1 Meta-progression and loadout
+### 2.6.1 Meta-progression and Collection
 
 There are no permanent stat upgrades. There is one XP bar per realm, filled with the essences of that realm at the end of each run (won or lost).
 
@@ -366,14 +366,14 @@ Unlocks by level, generated from `UnlockTable.asset`: [[Contenido.base#Desbloque
 
 ### 2.6.2 Mode Switching
 
-The player can switch modes during waves. Switching has a cooldown. Each mode has its own progress bar that fills while the player is in that mode. Switching modes does not give essences.
+The player can switch modes during waves. Switching has a cooldown of 10 s. Each mode has its own progress bar: the one of the active mode fills at full speed and the other one at a quarter. Switching modes does not give essences.
 
 ### 2.6.3 Modifiers
 
 - Every 5 waves (after waves 5, 10, 15, 20 and 25) the game pauses and shows **3 modifiers** of the **realm the player is currently in**. The player picks one. That makes 5 picks per run.
 - If the active realm has fewer than 3 available modifiers, the panel is filled with random ones from the other realm. If there are none at all, the panel does not open.
 - Modifiers that need a turret are only offered when it is on the board, and the ones that need a tile when it is on in the collection: O06 (Fire), O07 (Tesla), O08 (Sniper), O09 (Energy), N04 (a DPS tile), N05 (a Slow tile), N06 (a Stun tile), N08 (a Slow or Stun tile), N07 (a tile without effect).
-- Each mode has **15 different modifiers**.
+- There are **19 Mortal modifiers** and **18 Shadow modifiers**, plus 4 legendary ones per mode.
 - All modifiers **stack with each other**: bonuses to the same stat are added; bonuses to different stats apply independently. There are no exclusive modifiers.
 - Each modifier can be picked once per run. Already picked modifiers are not offered again.
 - Some modifiers have a trade-off, which must be clearly shown in the card.
@@ -445,7 +445,7 @@ Difficulty increases through 30 waves by scaling:
 - Combination of enemies
 - Density of enemy spawns
 
-Waves are designed to punish over-reliance on one strategy and to offer peaks of tension. After the first victory, Collapse levels add difficulty on top (see [[#2.6.1 Meta-progression and loadout]]).
+Waves are designed to punish over-reliance on one strategy and to offer peaks of tension. After the first victory, Collapse levels add difficulty on top (see [[#2.6.1 Meta-progression and Collection]]).
 
 ### 2.6.5 Rounds System
 
@@ -475,10 +475,10 @@ The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves.
 
 ### 2.6.6 Replayability Systems
 
-- The player is expected to lose at least once per zone, on boss waves. Every run gives XP, so losing still unlocks content and pushes the player to try new loadouts.
-- The loadout changes which tiles and turrets can appear, and synergies reward building path and turrets together.
+- The player is expected to lose at least once per zone, on boss waves. Every run gives XP, so losing still unlocks content and pushes the player to try new combinations.
+- The Collection changes which tiles and turrets can appear, and synergies reward building path and turrets together.
 - Elite and bounty enemies add variation inside each wave.
-- Modifiers make every run different: 5 picks out of 30 possible modifiers, plus 2 legendary picks.
+- Modifiers make every run different: 5 picks out of 37 possible modifiers, plus 2 legendary picks out of 8.
 - Cursed reward zones and Collapse levels add optional risk.
 - Path building and fog make the map different on every run.
 - Reward zones reward exploration and risk.
@@ -495,11 +495,11 @@ Survive the next wave: place turrets and tiles wisely, decide the right moment t
 
 ### 2.7.3 Medium-Term Goals: Completing the Run
 
-Survive all 45 waves and defeat the final boss. This demands planning: building efficient routes, leveling key turrets and tiles with duplicates, managing mode switches and choosing modifiers that combine well with the current build.
+Survive all 30 waves and defeat the final boss. This demands planning: building efficient routes, leveling key turrets and tiles with duplicates, managing mode switches and choosing modifiers that combine well with the current build.
 
 ### 2.7.4 Long-Term Goals: Progression and Mastery
 
-Level up both XP bars to unlock every tile, turret and modifier, and master loadouts and synergies that can beat all 45 waves.
+Level up both XP bars to unlock every tile, turret and modifier, and master the combinations and synergies that can beat all 30 waves, first on the base difficulty and then on the 10 Collapse levels.
 
 ### 2.7.5 Rewards Adaptation
 
@@ -509,19 +509,20 @@ Every decision, every mode switch, every tile and turret placement is part of a 
 
 ## 3.1 HUD
 
-- **Events** — Position: Top-right; Description: Current wave, enemies, core health, essences earned in each mode
+- **Wave** — Position: Top-right; Description: Current wave, enemies and amounts of the next one, open lanes and the Start wave button
+- **Time** — Position: Top-left; Description: Menu, pause, speed (x1, x2, x3), run clock and the button that opens the damage of each turret type in the zone
 - **Selected turret / tile** — Position: Bottom-left; Description: Stats, level, copies toward next level, targeting (turrets) and "Remove" button. No upgrade button: upgrades are done with duplicates
-- **Switch Modes** — Position: Bottom-middle; Description: Cooldown circle; tile bar on the left, turret bar on the right. When a bar is full, its selection panel opens
-- **Modifier panel** — Position: Center (pause); Description: Every 3 waves, 3 modifier cards of the active mode
+- **Switch Modes** — Position: Bottom-middle; Description: Realm switch with its cooldown, with the core health around it; tile bar and Mortal Essence on the left, turret bar and Shadow Essence on the right. A full bar says Choose and opens its options when pressed
+- **Modifier panel** — Position: Center (pause); Description: Every 5 waves, 3 modifier cards of the active mode. V hides it for a moment to look at the board
+- **Boss** — Position: Top; Description: Name and health bar of the Boss
 - **Active modifiers** — Position: Side; Description: Icons of the modifiers picked this run
 
 ## 3.2 Scenes
 
-- **Splash Screen**: Game logo
-- **Main Menu**: Play (opens the Collection), Progression (XP bars and upcoming unlocks), Options, Tutorial, Exit
+- **Main Menu**: A hub with three rooms: Progression (XP bars and upcoming unlocks), Play and Collection. Options and Exit in the corner
 - **Collection**: Turn unlocked turrets and tiles on or off (at least 3 of each on)
 - **Game Scene**: Main gameplay
-- **Result Screen**: Win or loss message, time, waves, kills, essences, score, XP bars filling and new unlocks
+- **Result Screen**: Win or loss message, time, waves, kills, essences, best turret and best tile, XP bars filling and new unlocks. There is no numeric score
 
 # 4. Art
 
@@ -598,3 +599,4 @@ Takeaways (testing was done late in development):
 - **2026-12-23**: The loadout becomes the Collection: everything unlocked can appear and pieces can be turned off. 7 modifiers that change the odds of the choices (N16–N18, O16–O18, LO4). Turret modifiers need that turret on the board.
 - **2026-12-24**: Plaza removed. New tiles Fork Y, Ring, Fork Fire-Ice and Graft; new modifiers N19 and LN4. Enemies that cannot be damaged show a ghost and a sign.
 - **2026-12-24**: Synergy bonus grows with the size of the effect zone. Element clashes (Steam, Chain, Burst, Cut). Preview of synergies before placing a tile. Joined effect tiles and turrets dressed by their synergy.
+- **2026-12-24**: This document reviewed against the project: 30 waves, modifiers every 5 waves (37 plus 8 legendary), Collection, build bars that start empty and are opened by hand, current HUD and result screen.
