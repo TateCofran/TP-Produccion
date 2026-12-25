@@ -2,11 +2,16 @@
 title: GDD — Game Design Document
 tags: [shadow-realms, gdd, diseño]
 estado: oficial
-actualizado: 2026-12-24
+actualizado: 2026-12-25
 ---
 
 > [!important] Official GDD
 > This note is the single source of truth for Shadow Realms and is the only version that will keep being updated. Changes are logged in the [[#6. Changelog|Changelog]] at the end of this note.
+
+> [!info] Related documents
+> - [[Features]]: one Feature Design Document per mechanic, with values, edge cases and acceptance criteria.
+> - [[Roadmap]]: production plan up to the Steam release.
+> - [[Store texts]]: short and long description for the store.
 
 # 1. Game Overview
 
@@ -23,7 +28,7 @@ Shadow Realms is a tower defense with roguelite elements and a unique mechanic: 
 - **Change between Modes** — Description: Each mode has pros and cons that emphasize the player's playstyle; Features: Shift mechanic to switch between building paths and building turrets
 - **Path construction & exploration** — Description: The player builds a unique path and explores a map hidden by fog; Features: Tile choices when the tile bar is full; fog is revealed as the path grows; reward zones
 - **Duplicate-based upgrades** — Description: Turrets and tiles level up by placing copies, with no level cap; Features: Same duplicate system for turrets and tiles
-- **Run modifiers** — Description: Every 5 waves the player picks a modifier that changes the run; Features: 19 Mortal and 18 Shadow modifiers, all combinable, plus 8 legendary ones offered after the bosses of zones 1 and 2
+- **Run modifiers** — Description: Every 5 waves the player picks a modifier that changes the run; Features: 19 Mortal and 18 Shadow modifiers, all combinable, plus 8 legendary ones offered after the bosses of zones 1 to 4
 - **Collection** — Description: Every unlocked turret and tile can appear in the run; the player can turn off the ones they don't want (at least 3 of each stay on); Features: Unlocked through two XP bars, one per mode
 - **Turret–tile synergies** — Description: Turrets next to path cells with certain effects gain bonuses that grow with the size of the zone, and different effects react where they touch; Features: Where the path goes matters for where turrets go
 - **Dark Fantasy Aesthetic** — Description: Artwork and environments that capture the dark fantasy genre; Features: Voxel models with dark graphical effects
@@ -69,8 +74,8 @@ Hardcore gamers between 16 and 35 years old who appreciate challenging games wit
 
 ## 1.9 Project Scope
 
-- **Waves** — Description: Maximum waves the player can reach; Beta: 30 waves (3 zones of 10), runs of 25–35 minutes; Desired: Infinite waves
-- **Enemies** — Description: Goblins, skeletons and vampires with variations; Beta: 15 enemies, 5 per zone; Desired: 2 more enemy variants
+- **Waves** — Description: Maximum waves the player can reach; Beta: 51 waves (5 zones of 10 and the final battle); runs of 45–60 minutes (estimate, not measured); Desired: Infinite waves
+- **Enemies** — Description: Goblins, skeletons and vampires with variations; Beta: 25 enemies, 5 per zone, plus the final boss; Desired: 2 more enemy variants
 - **Turrets** — Description: Turret types; Beta: 11 in the release: Basic, Fire, Tesla, Sniper, Energy, Mortar, Ballista, Rift Cannon, War Banner, Purifier, Guillotine (Reaper and Warden are out of the release); Desired: Turret fusion
 - **Tiles** — Description: Path tiles with shape and effect; Beta: Effects: Basic, DPS, Slow, Stun, Hybrid, Anti-heal. Shapes: straight, curve, T, cross, Fork, Dead End, Serpent, Fork Y, Ring, Graft (World-locked and Exposure tiles are out of the release); Desired: More effects
 - **Modifiers** — Description: Picked every 5 waves; Beta: 19 Mortal and 18 Shadow (37) + 4 legendary per mode (8)
@@ -324,6 +329,20 @@ This allows the player to:
 - Camera movement keeps working with WASD at any zoom level, faster the higher the camera is.
 - Switching realms plays a screen ripple from the core in the color of the destination realm (a short fade when camera shake is off).
 
+### 2.5.5 Shrines and the boss lair
+
+Places on the map worth building towards. They are visible from the start. Four shrines, one per quarter of the map, 3 to 4.6 tiles away from the core, and one lair, farther away. A tile that shares a side with one turns it on for the rest of the run. Each one helps what is within 4.5 m of its center.
+
+- **Forge**: turrets nearby deal 50% more damage
+- **Watchtower**: turrets nearby reach 30% further, and it opens the fog around it
+- **Obelisk**: turrets nearby keep their realm bonus in both realms
+- **Graveyard**: enemies that die nearby give double essence
+- **Boss Lair**: the next Boss comes out with 25% less health. It works once, and the next zone brings a new lair
+
+**Every change of zone** (when a Boss falls): the shrines and the lair that nobody used come down as the new land reaches them, the ground swallows the rubble and the fog closes over their place, which can be built on again. Then four new shrines appear 2 to 4.6 tiles away from the open ends of the road, and a new lair, except in the final zone. The ones that are lit stay for the rest of the run. A tile that touches one before the land reaches it still saves it.
+
+Each one falls in its own way: the furnace of the Forge blows up, the floors of the Watchtower collapse one over the other, the crypt of the Graveyard splits open and its souls and crow escape, the Obelisk bursts, hangs in the air and drops at once, and the roof of the Lair caves in. Its builders always leave in a beam of light before.
+
 ## 2.6 Game Systems
 
 ### 2.6.1 Meta-progression and Collection
@@ -424,7 +443,7 @@ The player can switch modes during waves. Switching has a cooldown of 10 s. Each
 
 **Legendary modifiers**
 
-After beating the boss of zone 1 (wave 10) and zone 2 (wave 20), the player picks 1 of up to 2 unlocked legendary modifiers of the active mode. They are shown before the regular modifier panel of that wave and break a rule of the game.
+After beating the bosses of zones 1 to 4 (waves 10, 20, 30 and 40), the player picks 1 of up to 2 unlocked legendary modifiers of the active mode. They are shown before the regular modifier panel of that wave and break a rule of the game.
 
 - [[LN1 Unified Ground|LN1]] — Name: Unified Ground; Effect: Tiles with the same effect count as duplicates of each other
 - [[LN2 Cartographer|LN2]] — Name: Cartographer; Effect: Reveals fog 2 tiles around the whole path; all reward zones visible; Free copy rewards give +1 copy
@@ -439,7 +458,7 @@ Modifier sheets: [[Contenido.base#Modificadores]].
 
 ### 2.6.4 Difficulty Scaling
 
-Difficulty increases through 30 waves by scaling:
+Difficulty increases through 51 waves by scaling:
 
 - Amount of enemies
 - Combination of enemies
@@ -449,11 +468,16 @@ Waves are designed to punish over-reliance on one strategy and to offer peaks of
 
 ### 2.6.5 Rounds System
 
-The waves are split into 3 zones of 10 waves (`WaveManager.WavesPerZone`), each one with its own enemy set, MiniBosses on waves 5 and 9 of the zone and a Boss on its last wave. A run takes 25–35 minutes.
+The waves are split into 5 zones of 10 waves (`WaveManager.WavesPerZone`), each one with its own enemy set, MiniBosses and a Boss on its last wave. Wave 51 is the final battle. When a Boss falls, the look of the next zone spreads over the map from there (`ZoneController`).
 
 - **Zone 1 (waves 1–10): Goblins.** Minion, Sprint and Big are introduced. MiniBoss on waves 5 and 9. Boss Goblin on wave 10.
 - **Zone 2 (waves 11–20): Skeletons.** Support enemies (Skeleton Mage) and the Black Knight appear. Wave 20: Necromancer with 4 MiniBosses.
 - **Zone 3 (waves 21–30): Vampires.** Healers (Evil Eye) and the Progenitor appear. Wave 30: Fallen Angel.
+- **Zone 4 (waves 31–40): The Cinder Forge.** Ember Imp, Ember Hound (can only be hurt in the Shadow Realm), Magma Brute and Iron Executioner. Wave 40: Forge Tyrant, who disables the turrets around him.
+- **Zone 5 (waves 41–50): The Rift.** Rift Stalker, Void Medusa (can only be hurt in the Mortal Realm), Crystal Sentinel and Rift Herald. Wave 50: The Devourer, who cuts the range of the turrets around it.
+- **Final battle (wave 51).** The Sundered King. At half health he splits in two, and each half can only be hurt in its own realm.
+
+Numbers of zones 4, 5 and the final battle are a first proposal and need balance.
 
 Detailed wave by wave breakdown (generated from `WaveList.asset`): [[Oleadas]].
 
@@ -478,10 +502,16 @@ The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves.
 - The player is expected to lose at least once per zone, on boss waves. Every run gives XP, so losing still unlocks content and pushes the player to try new combinations.
 - The Collection changes which tiles and turrets can appear, and synergies reward building path and turrets together.
 - Elite and bounty enemies add variation inside each wave.
-- Modifiers make every run different: 5 picks out of 37 possible modifiers, plus 2 legendary picks out of 8.
+- Modifiers make every run different: 10 picks out of 37 possible modifiers, plus 4 legendary picks out of 8.
 - Cursed reward zones and Collapse levels add optional risk.
 - Path building and fog make the map different on every run.
 - Reward zones reward exploration and risk.
+
+### 2.6.7 Core Health and End of the Run
+
+- The core has 10 health. Enemies take some when they arrive: Minion and Fast 1, Big 3, MiniBoss 5 and Boss 100.
+- At 0 health the run is lost. Surviving wave 51 wins it.
+- After each wave there is a 10 s countdown. The next wave does not start by itself: it waits for the Start wave button or for the next placement.
 
 ## 2.7 Goals
 
@@ -495,15 +525,19 @@ Survive the next wave: place turrets and tiles wisely, decide the right moment t
 
 ### 2.7.3 Medium-Term Goals: Completing the Run
 
-Survive all 30 waves and defeat the final boss. This demands planning: building efficient routes, leveling key turrets and tiles with duplicates, managing mode switches and choosing modifiers that combine well with the current build.
+Survive all 51 waves and defeat the final boss. This demands planning: building efficient routes, leveling key turrets and tiles with duplicates, managing mode switches and choosing modifiers that combine well with the current build.
 
 ### 2.7.4 Long-Term Goals: Progression and Mastery
 
-Level up both XP bars to unlock every tile, turret and modifier, and master the combinations and synergies that can beat all 30 waves, first on the base difficulty and then on the 10 Collapse levels.
+Level up both XP bars to unlock every tile, turret and modifier, and master the combinations and synergies that can beat all 51 waves, first on the base difficulty and then on the 10 Collapse levels.
 
 ### 2.7.5 Rewards Adaptation
 
 Every decision, every mode switch, every tile and turret placement is part of a system that rewards both survival and experimentation.
+
+### 2.7.6 Tutorial
+
+A practice run of 19 steps: the map (core, camera, fog, shrines, lair, reward zones), building (bars, tiles, realms, turrets, synergies, copies) and a wave with a first modifier. Most steps end when the player does the action, and the core cannot fall. It starts by itself the first time, and from its button in the menu. What only shows up later is explained once, the first time it happens in a normal run (`FirstTimeTips`), and the player can turn those tips off.
 
 # 3. UI/UX
 
@@ -517,6 +551,28 @@ Every decision, every mode switch, every tile and turret placement is part of a 
 - **Boss** — Position: Top; Description: Name and health bar of the Boss
 - **Active modifiers** — Position: Side; Description: Icons of the modifiers picked this run
 
+### 3.1.1 Controls
+
+- **WASD or arrows**: move the camera
+- **Mouse wheel**: zoom (Q and R do the same)
+- **J**: switch realm
+- **Left click**: choose, place, select
+- **Right click or Escape**: cancel a turret placement and keep the choice
+- **Shift + left click or middle click**: remove the turret under the cursor
+- **Tab and Shift + Tab**: move between the exits when placing a tile. **Enter** confirms
+- **1 to 9**: pick a card, or select a turret type when no card is open
+- **V**: hide the modifier panel to look at the board
+- **Escape**: close the open panel, or pause
+
+Keyboard and mouse only. Keys cannot be changed yet.
+
+### 3.1.2 Options and Accessibility
+
+- Music and effects volume, resolution and screen mode.
+- Reduce flashes: lowers the flash when the core is hit and removes the shake.
+- Effects are told apart by color and also by the shape of the tile (lava, ice, rails, poison).
+- Pending for the release: key rebinding and text size.
+
 ## 3.2 Scenes
 
 - **Main Menu**: A hub with three rooms: Progression (XP bars and upcoming unlocks), Play and Collection. Options and Exit in the corner
@@ -529,6 +585,15 @@ Every decision, every mode switch, every tile and turret placement is part of a 
 ## 4.1 Concept Art
 
 The concept art shapes the visual and thematic essence of the game: art style, character designs, environments and atmosphere, aligned with the dark fantasy aesthetic. Fog tiles and the yellow border of reward zones must read clearly at maximum zoom out.
+
+### 4.1.1 Visual Identity
+
+- Everything is made of voxels: enemies, turrets, tiles, core, fog and UI.
+- **Mortal Realm**: green grass, stone and blue light. **Shadow Realm**: dry black ground with glowing trenches and crimson light.
+- The logo and the key art use the same split: red for Shadow, blue for Realms.
+- Yellow is only for rewards and red only for threats.
+- Titles use Jersey 15 and the rest of the text uses Inter.
+- The models are built in Enemy Studio (`Tools/EnemyStudio`) and exported to Unity as GLB.
 
 ## 4.2 Audio
 
@@ -547,7 +612,7 @@ The concept art shapes the visual and thematic essence of the game: art style, c
 - **Art Assets Locked** — Description: All art assets finalized; Date: November 27; Dependencies: Art assets
 - **Sound Design Complete** — Description: All music and SFX finalized; Date: November 27; Dependencies: Sounds and effects
 - **Beta Release** — Description: Public release for broader testing; Date: November 27; Dependencies: All previous milestones
-- **Release** — Description: Final release; Date: Before December 31, 2026; Dependencies: Beta feedback, modifiers, fog, reward zones
+- **Release** — Description: Final release on Steam; Date: No date yet, see the [[Roadmap]]; Dependencies: Steamworks account, full runs, balance, store page and Steam reviews
 
 ## 5.2 Testing & QA
 
@@ -575,6 +640,26 @@ Takeaways (testing was done late in development):
 - The Big enemy was too slow: even when spawning first, it was the last to die. Its speed was increased and its armor slightly reduced.
 - We would like to add more turrets to the game.
 
+## 5.3 Technical Specifications
+
+- Engine: Unity 6000.3 with URP. Language: C#.
+- Main packages: Cinemachine, Input System, Visual Effect Graph, TextMeshPro and glTFast.
+- Platform: Windows 64-bit. Reference resolution: 1920x1080.
+- Scenes in the build: Menu, GameScene and ResultScene.
+- Reference performance: 90 FPS in the Editor at 1080p on wave 28, with 45 tiles and 50 turrets.
+- Save: `PlayerPrefs`. It has to move to a file before the Steam build so Steam Cloud can sync it.
+- System requirements: to be measured with a build.
+
+## 5.4 Release Requirements
+
+- Steamworks account, content survey (with the use of AI tools) and system requirements.
+- Store page public as Coming Soon for at least two weeks.
+- Trailer with gameplay, 5 or more gameplay screenshots and the capsule set.
+- Page and build approved by Valve.
+- Credits with the licenses of music, models and fonts.
+
+Dates, order and risks in the [[Roadmap]].
+
 # 6. Changelog
 
 - **2026-11-06**: This GDD becomes the official one; content ported from GDD Beta (2 modes: tiles / turrets).
@@ -600,3 +685,6 @@ Takeaways (testing was done late in development):
 - **2026-12-24**: Plaza removed. New tiles Fork Y, Ring, Fork Fire-Ice and Graft; new modifiers N19 and LN4. Enemies that cannot be damaged show a ghost and a sign.
 - **2026-12-24**: Synergy bonus grows with the size of the effect zone. Element clashes (Steam, Chain, Burst, Cut). Preview of synergies before placing a tile. Joined effect tiles and turrets dressed by their synergy.
 - **2026-12-24**: This document reviewed against the project: 30 waves, modifiers every 5 waves (37 plus 8 legendary), Collection, build bars that start empty and are opened by hand, current HUD and result screen.
+- **2026-12-25**: One Feature Design Document per mechanic ([[Features]]). Added controls, options and accessibility, core health and end of the run, visual identity, technical specifications and release requirements. The release no longer has a fixed date: it follows the [[Roadmap]].
+- **2026-12-25**: Zones 4 and 5, final battle on wave 51, shrines and boss lair, a look per zone, and a new tutorial with first time tips. The release ships with the 51 waves.
+- **2026-12-25**: Every change of zone brings down the unused shrines and lair, each with its own collapse, and new ones appear near the open ends of the road.
