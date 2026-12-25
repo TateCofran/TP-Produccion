@@ -287,7 +287,7 @@ namespace ShadowRealms.Editor.Voxel
 
             var optionsCanvas = GameObject.Find("Canvas");
             optionsCanvas.GetComponent<Canvas>().sortingOrder = 10; // sobre los paneles de las salas, que son otro canvas
-            GameUiInstaller.StyleOptionPanels(optionsCanvas.transform);
+            GameUiInstaller.InstallOptions(optionsCanvas.transform, null);
         }
 
         /// <summary>The camera key is the text argument of the click.</summary>

@@ -29,8 +29,11 @@ public class SoundManager : MonoBehaviour
         }
 
         SceneManager.activeSceneChanged += OnSceneChanged;
-        ApplyVolumes();
+        LoadVolumes();
     }
+
+    // The mixer ignores what it is told in Awake
+    private void Start() => ApplyVolumes();
 
     private void OnSceneChanged(Scene oldScene, Scene newScene)
     {
@@ -75,12 +78,14 @@ public class SoundManager : MonoBehaviour
     {
         currentMusic = value;
         ApplyVolumes();
+        SaveVolumes();
     }
 
     public void SetSFX(float value)
     {
         currentSFX = value;
         ApplyVolumes();
+        SaveVolumes();
     }
 
     public float GetMusic() => currentMusic;

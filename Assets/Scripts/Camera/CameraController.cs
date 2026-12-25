@@ -87,10 +87,24 @@ public class CameraController : MonoBehaviour
         HandleZoom();
     }
 
+    private Vector2 pan;
+
+    /// <summary>From -1 to 1, reached little by little. The arrows always work.</summary>
+    private static float Axis(float value, GameKey less, KeyCode lessArrow, GameKey more, KeyCode moreArrow)
+    {
+        float target = 0f;
+        if (GameKeys.Held(less) || Input.GetKey(lessArrow)) target -= 1f;
+        if (GameKeys.Held(more) || Input.GetKey(moreArrow)) target += 1f;
+        if (value * target < 0f) value = 0f;
+        return Mathf.MoveTowards(value, target, PanResponse * Time.unscaledDeltaTime);
+    }
+
+    private const float PanResponse = 3f;
+
     private void HandleMovement()
     {
-        float horizontal = Input.GetAxis("Horizontal");
-        float vertical = Input.GetAxis("Vertical");
+        float horizontal = pan.x = Axis(pan.x, GameKey.MoveLeft, KeyCode.LeftArrow, GameKey.MoveRight, KeyCode.RightArrow);
+        float vertical = pan.y = Axis(pan.y, GameKey.MoveDown, KeyCode.DownArrow, GameKey.MoveUp, KeyCode.UpArrow);
 
         float speed = moveSpeed;
         if (scalePanWithHeight && minHeight > 0.01f) speed *= Mathf.Max(1f, currentHeight / minHeight);
@@ -143,10 +157,10 @@ public class CameraController : MonoBehaviour
         if (Mathf.Abs(scroll) > 0.0001f && (ModifierPanelSelection.IsPeeking || !IsPointerOverUI()))
             targetHeight -= scroll * zoomSpeed * 10f;
 
-        if (Input.GetKey(KeyCode.Q))
+        if (GameKeys.Held(GameKey.ZoomIn))
             targetHeight -= zoomSpeed * dt;
 
-        if (Input.GetKey(KeyCode.R))
+        if (GameKeys.Held(GameKey.ZoomOut))
             targetHeight += zoomSpeed * dt;
 
         targetHeight = Mathf.Clamp(targetHeight, minHeight, maxHeight);

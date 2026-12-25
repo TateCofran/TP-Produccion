@@ -257,7 +257,7 @@ public class LoadoutPanelUI : MonoBehaviour
             bool isNew = level > 1 && (isTiles ? ProgressionStore.RequiredLevel(tile) : ProgressionStore.RequiredLevel(turret)) == level;
             if (!on || isNew)
             {
-                var tag = UiKit.Rect(cell, "Tag", Vector2.one, Vector2.one, new Vector2(-56f, -34f), new Vector2(-6f, -8f));
+                var tag = UiKit.Rect(cell, "Tag", Vector2.one, Vector2.one, new Vector2(-66f, -34f), new Vector2(-6f, -8f));
                 UiKit.Box(tag, on ? UiKit.Gold : UiKit.Well);
                 UiKit.Text(tag, "Text", on ? "New" : "Off", 17f, TextAlignmentOptions.Center, on ? UiKit.DarkInk : UiKit.Ink2, true);
             }

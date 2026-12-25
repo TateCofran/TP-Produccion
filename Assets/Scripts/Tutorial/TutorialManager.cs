@@ -104,14 +104,14 @@ public class TutorialManager : MonoBehaviour
             new TutorialStep
             {
                 title = "Look around",
-                text = "<b>WASD</b> or the arrow keys move the camera.",
+                text = "<b>{key:MoveUp} {key:MoveLeft} {key:MoveDown} {key:MoveRight}</b> or the arrow keys move the camera.",
                 goal = "Move the camera",
                 waitFor = TutorialEventType.CameraMoved
             },
             new TutorialStep
             {
                 title = "The fog",
-                text = "Fog covers everything you haven't built on. Each tile you place opens it.\n\nThe <b>mouse wheel</b>, or <b>R</b> and <b>Q</b>, zoom out and in.",
+                text = "Fog covers everything you haven't built on. Each tile you place opens it.\n\nThe <b>mouse wheel</b>, or <b>{key:ZoomOut}</b> and <b>{key:ZoomIn}</b>, zoom out and in.",
                 goal = "Zoom all the way out",
                 waitFor = TutorialEventType.ZoomedOut,
                 onEnter = () =>
@@ -166,7 +166,7 @@ public class TutorialManager : MonoBehaviour
             {
                 title = "Switch realms",
                 text = $"Tiles belong to the {mortal}, turrets to the {shadow}.\n\nThe bar of the realm you are in fills four times faster. After a switch you have to wait a moment to switch again.",
-                goal = "Press J or the round button",
+                goal = "Press {key:SwitchRealm} or the round button",
                 waitFor = TutorialEventType.WorldSwitched,
                 focus = TutorialFocus.ShiftButton,
                 allowWorld = true

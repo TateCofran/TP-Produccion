@@ -321,14 +321,14 @@ public partial class ShiftingWorldUI
     {
         if (exitBtnInfo.Count == 0) return;
 
-        if (Input.GetKeyDown(KeyCode.Tab))
+        if (GameKeys.Down(GameKey.NextPlace))
         {
             int step = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) ? -1 : 1;
             int next = keyboardExitIndex < 0 ? (step > 0 ? 0 : exitBtnInfo.Count - 1)
                 : (keyboardExitIndex + step + exitBtnInfo.Count) % exitBtnInfo.Count;
             SelectExit(next);
         }
-        else if ((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        else if ((GameKeys.Down(GameKey.PlaceTile) || Input.GetKeyDown(KeyCode.KeypadEnter))
                  && keyboardExitIndex >= 0 && keyboardExitIndex < exitBtnInfo.Count)
         {
             OnExitButtonClicked(exitBtnInfo[keyboardExitIndex].label);

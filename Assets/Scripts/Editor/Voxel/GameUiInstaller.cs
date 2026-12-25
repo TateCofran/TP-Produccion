@@ -493,8 +493,9 @@ namespace ShadowRealms.Editor.Voxel
             icon.rectTransform.anchoredPosition = new Vector2(0f, 50f);
             var realm = UiKit.Title(shift, "Realm", "Mortal\nRealm", 37f, TextAlignmentOptions.Center, UiKit.Ink);
             realm.lineSpacing = -25f;
-            var hint = UiKit.Text(shift, "Hint", "Shift (J)", 18f, TextAlignmentOptions.Center, UiKit.Ink);
+            var hint = UiKit.Text(shift, "Hint", "Shift ({key:SwitchRealm})", 18f, TextAlignmentOptions.Center, UiKit.Ink);
             hint.rectTransform.anchoredPosition = new Vector2(0f, -47f);
+            FitHint(hint);
 
             var crystals = heart.gameObject.AddComponent<CoreCrystalsUI>();
             Set(crystals, "center", core);
@@ -720,7 +721,7 @@ namespace ShadowRealms.Editor.Voxel
             preview.gameObject.AddComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             Head(card, 36f, out var name, out var level);
             IconLine(card, "Effect", out var effectIcon, out var effect);
-            var cells = Label(card, "Cells", "5 path cells", 18f, UiKit.Ink2);
+            var lanes = Label(card, "Lanes", "+1 lane", 18f, UiKit.Ink2);
             var copies = Copies(card);
             KeyBadge(card, i);
 
@@ -730,7 +731,7 @@ namespace ShadowRealms.Editor.Voxel
             Set(option, "preview", preview);
             Set(option, "nameLabel", name);
             Set(option, "levelLabel", level);
-            Set(option, "pathLengthLabel", cells);
+            Set(option, "lanesLabel", lanes);
             Set(option, "effectLabel", effect);
             Set(option, "effectIcon", effectIcon);
             Set(option, "copies", copies);
@@ -1068,7 +1069,7 @@ namespace ShadowRealms.Editor.Voxel
             var oldBox = pause.Find("Box");
             if (oldBox != null) UnityEngine.Object.DestroyImmediate(oldBox.gameObject);
             StylePanels(ui.Find("PausePanel"), ui.Find("EnemyInfoPanel"), ui.Find("TutorialPanel"));
-            StyleOptionPanels(canvas);
+            InstallOptions(canvas, pause.gameObject);
 
             var box = Anchored(pause, "Box", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 50f), new Vector2(630f, 570f));
             box.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -1078,35 +1079,32 @@ namespace ShadowRealms.Editor.Voxel
             foreach (var button in pause.GetComponentsInChildren<Button>(true)) ((RectTransform)button.transform).sizeDelta = new Vector2(540f, 84f);
         }
 
-        /// <summary>The menu scene has the same three panels.</summary>
-        internal static void StyleOptionPanels(Transform canvas)
+        /// <summary>La tecla la elige el jugador: un nombre largo se achica para no salirse del círculo.</summary>
+        internal static void FitHint(TMP_Text hint)
         {
-            AddReduceFlashes(canvas.Find("ScreenPanel/Btn_Panel"));
-            StylePanels(canvas.Find("OptionsMenu"), canvas.Find("AudioPanel"), canvas.Find("ScreenPanel"));
+            hint.margin = new Vector4(42f, 0f, 42f, 0f);
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 11f;
+            hint.fontSizeMax = 18f;
         }
 
-        /// <summary>Third row of the Screen panel, under the resolution.</summary>
-        private static void AddReduceFlashes(Transform rows)
+        /// <summary>Un solo panel de opciones por escena, que se arma solo (OptionsPanelUI). Al cerrarse vuelve a mostrar la pausa.</summary>
+        internal static void InstallOptions(Transform canvas, GameObject returnTo)
         {
-            const string labelName = "ReduceFlashesText", toggleName = "ReduceFlashes";
-            foreach (var name in new[] { labelName, toggleName })
-                if (rows.Find(name) != null) UnityEngine.Object.DestroyImmediate(rows.Find(name).gameObject);
+            foreach (string old in new[] { "AudioPanel", "ScreenPanel", "OptionsMenu" })
+                if (canvas.Find(old) != null) UnityEngine.Object.DestroyImmediate(canvas.Find(old).gameObject);
 
-            RectTransform mode = (RectTransform)rows.Find("Text (TMP)"), resolution = (RectTransform)rows.Find("Text (TMP) (1)"), dropdown = (RectTransform)rows.Find("resolution");
-            var label = UnityEngine.Object.Instantiate(resolution.gameObject, rows).GetComponent<TMP_Text>();
-            label.name = labelName;
-            label.text = "Reduce flashes";
-            label.rectTransform.anchoredPosition += resolution.anchoredPosition - mode.anchoredPosition;
+            var panel = UiKit.Fill(canvas, "OptionsMenu");
+            UiKit.Image(panel, Color.white, true);
+            Dim(panel);
+            var ui = panel.gameObject.AddComponent<OptionsPanelUI>();
+            Set(ui, "returnTo", returnTo);
+            panel.gameObject.SetActive(false);
 
-            var box = UiKit.Rect(rows, toggleName, dropdown.anchorMin, dropdown.anchorMax, Vector2.zero, Vector2.zero);
-            box.sizeDelta = new Vector2(49.5f, 49.5f);
-            box.anchoredPosition = dropdown.anchoredPosition + new Vector2(0f, resolution.anchoredPosition.y - mode.anchoredPosition.y);
-            var toggle = box.gameObject.AddComponent<Toggle>();
-            toggle.targetGraphic = UiKit.Box(box, UiKit.Well, true);
-            toggle.graphic = UiKit.Glyph(box, "Check", UiKit.Gold, 33f);
-            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
-            toggle.isOn = false;
-            box.gameObject.AddComponent<ReduceFlashesToggle>();
+            var menu = Find<OptionsMenu>();
+            Set(menu, "optionsPanel", panel.gameObject);
+            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(menu.gameObject);
         }
 
         /// <summary>What the tile preview shows over a reward zone.</summary>
@@ -1127,7 +1125,7 @@ namespace ShadowRealms.Editor.Voxel
             {
                 if (t == null)
                 {
-                    Debug.LogWarning("[GameUI] Falta uno de los paneles de pausa, opciones o tutorial");
+                    Debug.LogWarning("[GameUI] Falta uno de los paneles de pausa o tutorial");
                     continue;
                 }
                 foreach (var image in t.GetComponentsInChildren<Image>(true))

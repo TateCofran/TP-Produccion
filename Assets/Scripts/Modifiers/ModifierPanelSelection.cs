@@ -48,6 +48,8 @@ public class ModifierPanelSelection : MonoBehaviour
         cardsY = ((RectTransform)cardContainer).anchoredPosition.y;
         buttonY = ((RectTransform)peekButton.transform).anchoredPosition.y;
         peekButton.onClick.AddListener(() => SetPeek(!peeking));
+        var key = peekButton.transform.Find("Key/Text");
+        if (key != null) key.GetComponent<TMPro.TMP_Text>().text = "{key:SeeBoard}";
         if (panel) panel.SetActive(false);
     }
 
@@ -56,7 +58,7 @@ public class ModifierPanelSelection : MonoBehaviour
 
     private void Update()
     {
-        if (IsOpen && Input.GetKeyDown(KeyCode.V)) SetPeek(!peeking);
+        if (IsOpen && GameKeys.Down(GameKey.SeeBoard)) SetPeek(!peeking);
     }
 
     private bool HandleEscape()
@@ -166,6 +168,7 @@ public class ModifierPanelSelection : MonoBehaviour
             }
 
             GameObject go = Instantiate(prefabToUse, cardContainer);
+            Loc.Attach(go);
             spawnedCards.Add(go);
 
             int optionIndex = i;

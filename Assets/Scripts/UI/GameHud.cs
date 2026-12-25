@@ -343,7 +343,7 @@ public class GameHud : MonoBehaviour
         int tenths = Mathf.CeilToInt(mechanic.CooldownLeft * 10f);
         if (tenths == shownCooldown) return;
         shownCooldown = tenths;
-        shiftHint.text = tenths > 0 ? $"{tenths / 10}.{tenths % 10}s" : "Shift (J)";
+        shiftHint.text = tenths > 0 ? $"{tenths / 10}.{tenths % 10}s" : "Shift ({key:SwitchRealm})";
         shiftIcon.color = tenths > 0 ? new Color(1f, 1f, 1f, 0.4f) : UiKit.Ink;
     }
 

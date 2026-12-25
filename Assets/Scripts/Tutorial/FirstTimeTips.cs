@@ -59,7 +59,7 @@ public class FirstTimeTips : MonoBehaviour
         Tip.Clash => ("Effects clash", "Two different roads touch. Enemies that cross that border take the reaction, in both realms."),
         Tip.TileLevel => ("Tile level up", "Every tile of this kind on the board is stronger now, and the next ones too."),
         Tip.TurretLevel => ("Turret level up", "Every turret of this kind on the board is stronger now, and the next ones too."),
-        Tip.WrongRealm => ("Wrong realm", "That enemy only exists in the other realm. Press <b>J</b> to be able to hurt it."),
+        Tip.WrongRealm => ("Wrong realm", "That enemy only exists in the other realm. Press <b>{key:SwitchRealm}</b> to be able to hurt it."),
         Tip.CursedPack => ("Cursed pack", "The next wave brings a pack of elites, out of the exit closest to the red zone. The wave preview marks it in red."),
         Tip.Elite => ("Elite enemy", "It has an aura and one extra power, written in its name. It gives triple essence."),
         Tip.Bounty => ("Bounty", "This enemy carries extra essence. Kill it before it reaches the core, or it gets away."),

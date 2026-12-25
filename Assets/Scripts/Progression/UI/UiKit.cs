@@ -195,6 +195,7 @@ public static class UiKit
         var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
         if (Font != null) t.font = Font;
         if (bold) t.fontStyle = FontStyles.Bold;
+        Loc.Attach(t);
         t.text = text;
         t.fontSize = size;
         t.alignment = align;

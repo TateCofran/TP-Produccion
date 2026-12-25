@@ -126,16 +126,16 @@ public class OptionTooltip : MonoBehaviour
 
         bool hasHead = !string.IsNullOrEmpty(head);
         float limit = hasHead ? HeadWidth : maxWidth, headHeight = 0f;
-        float width = Mathf.Min(limit, label.GetPreferredValues(text, limit, 0f).x);
+        float width = Mathf.Min(limit, label.GetPreferredValues(Loc.Get(text), limit, 0f).x);
         SetHead(head);
         if (hasHead)
         {
-            width = Mathf.Max(width, Mathf.Min(limit, headLabel.GetPreferredValues(head, limit, 0f).x));
-            headHeight = headLabel.GetPreferredValues(head, width, 0f).y + padding.y;
+            width = Mathf.Max(width, Mathf.Min(limit, headLabel.GetPreferredValues(Loc.Get(head), limit, 0f).x));
+            headHeight = headLabel.GetPreferredValues(Loc.Get(head), width, 0f).y + padding.y;
         }
         label.rectTransform.offsetMax = -padding - new Vector2(0f, headHeight);
         width += padding.x * 2f;
-        float height = headHeight + label.GetPreferredValues(text, width - padding.x * 2f, 0f).y + padding.y * 2f;
+        float height = headHeight + label.GetPreferredValues(Loc.Get(text), width - padding.x * 2f, 0f).y + padding.y * 2f;
         Place(width, height, anchor);
     }
 
@@ -147,7 +147,7 @@ public class OptionTooltip : MonoBehaviour
         label.gameObject.SetActive(false);
         SetHead(head);
 
-        float headHeight = string.IsNullOrEmpty(head) ? 0f : headLabel.GetPreferredValues(head, HeadWidth, 0f).y + padding.y;
+        float headHeight = string.IsNullOrEmpty(head) ? 0f : headLabel.GetPreferredValues(Loc.Get(head), HeadWidth, 0f).y + padding.y;
         rows = UiKit.Rect(panel, "Rows", new Vector2(0f, 1f), Vector2.one, Vector2.zero, Vector2.zero);
         rows.pivot = new Vector2(0.5f, 1f);
         rows.sizeDelta = new Vector2(-padding.x * 2f, 0f);

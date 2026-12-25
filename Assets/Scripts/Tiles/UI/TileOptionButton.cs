@@ -14,8 +14,8 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [SerializeField] private TMP_Text levelLabel;
     [SerializeField] private TileDupeBarUI dupeBar;
     [SerializeField] private GameObject levelUpBadge;
-    [Tooltip("Optional. Shows how many path cells the layout has.")]
-    [SerializeField] private TMP_Text pathLengthLabel;
+    [Tooltip("Shown when the tile changes how many lanes there are.")]
+    [UnityEngine.Serialization.FormerlySerializedAs("pathLengthLabel"), SerializeField] private TMP_Text lanesLabel;
     [SerializeField] private TMP_Text effectLabel;
     [SerializeField] private Image effectIcon;
     [SerializeField] private CopiesBarUI copies;
@@ -64,7 +64,12 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (levelLabel != null) levelLabel.text = !levelable ? string.Empty : level != null ? $"Lv {level.currentLevel}" : "Lv 1";
         if (levelLabel != null && levelLabel.transform.parent.name == "Badge") levelLabel.transform.parent.gameObject.SetActive(levelable);
         if (levelUpBadge != null) levelUpBadge.SetActive(levelable && WillLevelUp(level));
-        if (pathLengthLabel != null) pathLengthLabel.text = layout != null && layout.isGraft ? "Opens a placed tile, +1 lane" : layout != null ? $"{CountPathCells(layout)} path cells{(layout.IsDeadEnd ? ", closes the lane" : layout.ExtraLanes > 0 ? $", +{layout.ExtraLanes} lane" : string.Empty)}" : string.Empty;
+        string lanes = LanesText(layout);
+        if (lanesLabel != null)
+        {
+            lanesLabel.text = lanes;
+            lanesLabel.gameObject.SetActive(lanes.Length > 0);
+        }
         if (effectLabel != null && layout != null)
         {
             effectLabel.text = EffectName(layout, out var color);
@@ -79,44 +84,12 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (copies != null) copies.Show(level != null ? level.currentDupes : 0, levelable && level != null ? level.dupesRequiredForNextLevel : 0, level != null ? level.currentLevel : 1, true);
     }
 
-    public static int GetAddedPathCells(TileLayout layout)
-    {
-        if (layout == null) return 0;
-        if (!layout.IsInside(layout.entry) || !layout.IsPath(layout.entry)) return CountPathCells(layout);
-
-        bool hasExit = layout.exits != null && layout.exits.Count > 0;
-        var visited = new System.Collections.Generic.HashSet<Vector2Int>();
-        int best = 0;
-        int budget = 20000;
-        LongestPath(layout, layout.entry, 1, hasExit, visited, ref best, ref budget);
-        return best > 0 ? best : CountPathCells(layout);
-    }
-
-    private static void LongestPath(TileLayout layout, Vector2Int cell, int depth, bool hasExit,
-        System.Collections.Generic.HashSet<Vector2Int> visited, ref int best, ref int budget)
-    {
-        if (--budget <= 0) return;
-        visited.Add(cell);
-        if (!hasExit || layout.exits.Contains(cell)) best = Mathf.Max(best, depth);
-
-        foreach (var dir in TileLayout.OrthoDirs)
-        {
-            var next = cell + dir;
-            if (!layout.IsPath(next) || visited.Contains(next)) continue;
-            LongestPath(layout, next, depth + 1, hasExit, visited, ref best, ref budget);
-        }
-
-        visited.Remove(cell);
-    }
-
-    public static int CountPathCells(TileLayout layout)
-    {
-        int count = 0;
-        for (int y = 0; y < layout.gridHeight; y++)
-            for (int x = 0; x < layout.gridWidth; x++)
-                if (layout.IsPath(new Vector2Int(x, y))) count++;
-        return count;
-    }
+    private static string LanesText(TileLayout layout) =>
+        layout == null ? string.Empty
+        : layout.isGraft ? "Opens a placed tile, +1 lane"
+        : layout.IsDeadEnd ? "Closes the lane"
+        : layout.ExtraLanes > 0 ? $"+{layout.ExtraLanes} {(layout.ExtraLanes == 1 ? "lane" : "lanes")}"
+        : string.Empty;
 
     public static string EffectGlyph(TileLayout layout)
     {

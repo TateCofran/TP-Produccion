@@ -200,6 +200,8 @@ public partial class ShiftingWorldUI : MonoBehaviour
 
         if (tilePlacingMode && exitButtonsCanvas && (cam || Camera.main))
         {
+            // Its canvas is drawn over the pause panel
+            exitButtonsCanvas.enabled = GameManager.Instance == null || !GameManager.Instance.IsPauseMenuOpen;
             var camToUse = cam ? cam : Camera.main;
 
             if (exitButtonsCanvas.renderMode == RenderMode.WorldSpace)
@@ -229,7 +231,7 @@ public partial class ShiftingWorldUI : MonoBehaviour
 
     /// <summary>What to do with the tile or turret already chosen. Null when nothing is being placed.</summary>
     public string PlacementHint =>
-        tilePlacingMode ? "Click an arrow to place the tile   <b>Tab</b> Next   <b>Enter</b> Place   <b>Esc</b> Cancel"
+        tilePlacingMode ? "Click an arrow to place the tile   <b>{key:NextPlace}</b> Next   <b>{key:PlaceTile}</b> Place   <b>Esc</b> Cancel"
         : onTurretClosed != null && selectedTurret != null ? "Click a free cell to place the turret   <b>Esc</b> Cancel"
         : null;
 

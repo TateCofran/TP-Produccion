@@ -26,7 +26,6 @@ public class ShiftingWorldMechanic : MonoBehaviour
     [SerializeField, Min(0f)] private float laneBonus = 0.10f;
 
     [Header("World Switch")]
-    [SerializeField] private KeyCode toggleKey = KeyCode.J;
     [SerializeField, Tooltip("Cooldown in seconds before the world can be switched again")]
     private float toggleCooldownSeconds = 10f;
     private float toggleCooldownLeft = 0f;
@@ -184,7 +183,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
                 : Mathf.Clamp01(1f - (toggleCooldownLeft / effectiveCooldown));
             ui.SetWorldToggleCooldown(cooldownNormalized);
         }
-        if (Input.GetKeyDown(toggleKey)) TrySwitchWorld();
+        if (GameKeys.Down(GameKey.SwitchRealm)) TrySwitchWorld();
 
         float dt = Time.deltaTime;
         float laneMultiplier = LaneSpeedMultiplier;

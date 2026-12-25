@@ -465,7 +465,7 @@ public class RewardZoneSystem : MonoBehaviour
         {
             var chosen = layouts[pick - turretTypes.Count];
             for (int i = 0; i < copies; i++) tileDupes.AddDupe(chosen);
-            name = chosen.name;
+            name = chosen.DisplayName;
         }
 
         ShowToast(copies > 1 ? $"Free copy x{copies}: {name}" : $"Free copy: {name}");
@@ -561,7 +561,7 @@ public class RewardZoneSystem : MonoBehaviour
 
         var chosen = layouts[Random.Range(0, layouts.Count)];
         dupeSystem.AddDupe(chosen);
-        ShowToast($"Free copy: {chosen.name}");
+        ShowToast($"Free copy: {chosen.DisplayName}");
         return true;
     }
 

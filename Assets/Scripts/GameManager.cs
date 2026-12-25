@@ -122,6 +122,7 @@ public class GameManager : MonoBehaviour
 
     private void HandleEscape()
     {
+        if (OptionsPanelUI.HasEscape) return;
         if (isPaused)
         {
             ResumeGame();
