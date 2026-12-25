@@ -16,6 +16,9 @@ export function rotationTrack(nodeName, times, eulersDeg) {
       'XYZ'
     );
     q.setFromEuler(e);
+    // Mismo signo que la clave anterior: así gira por el lado corto en cualquier motor
+    const n = values.length;
+    if (n && q.x * values[n - 4] + q.y * values[n - 3] + q.z * values[n - 2] + q.w * values[n - 1] < 0) q.set(-q.x, -q.y, -q.z, -q.w);
     values.push(q.x, q.y, q.z, q.w);
   }
 

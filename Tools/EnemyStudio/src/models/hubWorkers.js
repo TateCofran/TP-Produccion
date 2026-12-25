@@ -36,7 +36,7 @@ const WORKER_PALETTE = [
   '#7bc043', // 26: Anti-heal verde
 ];
 
-const W = {
+export const W = {
   SKIN: 0, SKIN_D: 1, EYE: 2,
   BEARD_R: 3, BEARD_B: 4, BEARD_G: 5,
   HELM_Y: 6, HELM_R: 7, HELM_B: 8, HELM_G: 9, HELM_P: 10,
@@ -47,7 +47,7 @@ const W = {
 };
 
 let sharedWorkerMat = null;
-function getWorkerMat() {
+export function getWorkerMat() {
   if (!sharedWorkerMat) {
     sharedWorkerMat = createVoxelPaletteMaterial('Mat_HubWorkersVoxel', WORKER_PALETTE, {
       kinds: `skin skin - fur fur fur metal metal metal metal metal leather leather cloth metal metal wood wood
@@ -147,7 +147,7 @@ function makeRoute(stops, { speed = 1.5, phase = 0 } = {}) {
 // ============================================================================
 // CONSTRUCTOR ENANO ARTICULADO VOXEL
 // ============================================================================
-function createVoxelBuilder({
+export function createVoxelBuilder({
   name,
   helmet = W.HELM_Y,
   beard = W.BEARD_R,
@@ -254,6 +254,13 @@ function createVoxelBuilder({
       ag.fillBox(0, -5, 2, 1, -5, 4, W.PAPER);
     } else if (tool === 'quill') {
       ag.fillBox(0, -6, 1, 0, -4, 3, W.PAPER);
+    } else if (tool === 'tongs') {
+      ag.fillBox(0, -6, 1, 0, -6, 7, W.DARK).fillBox(1, -6, 2, 1, -6, 7, W.STEEL).set(0, -6, 3, W.GOLD);
+    } else if (tool === 'shovel') {
+      // Cuelga hacia abajo: con el brazo adelante apunta al piso
+      ag.fillBox(0, -11, 1, 0, -1, 1, W.WOOD).fillBox(-1, -1, 1, 1, -1, 1, W.WOOD_D).fillBox(-1, -15, 1, 1, -12, 1, W.STEEL).set(0, -16, 1, W.STEEL);
+    } else if (tool === 'cloth') {
+      ag.fillBox(-1, -8, 0, 1, -7, 1, W.PAPER);
     }
     arm.add(ag.buildMesh(`${aname}_Mesh`, material, DV, [0.5, 0, 0.5], colorCount, {
       // Hombrera con reborde y puño de cuero

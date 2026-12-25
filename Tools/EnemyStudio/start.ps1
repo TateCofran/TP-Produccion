@@ -134,7 +134,7 @@ try {
                 }
 
                 # Determinar carpeta base segura según categoría (Enemies, Turrets, Tiles, Impacts o Abilities)
-                $baseRoot = if ($catParam -eq "Turrets") { $UnityTurretsRoot } elseif ($catParam -eq "Tiles") { $UnityTilesRoot } elseif ($catParam -eq "Impacts") { $UnityImpactsRoot } elseif ($catParam -eq "Abilities") { $UnityAbilitiesRoot } elseif ($catParam -eq "Hub") { $UnityHubRoot } else { $UnityEnemiesRoot }
+                $baseRoot = if ($catParam -eq "Turrets") { $UnityTurretsRoot } elseif ($catParam -eq "Tiles") { $UnityTilesRoot } elseif ($catParam -eq "Impacts") { $UnityImpactsRoot } elseif ($catParam -eq "Abilities") { $UnityAbilitiesRoot } elseif ($catParam -eq "Hub") { $UnityHubRoot } elseif ($catParam -in "Shrines", "Props") { Join-Path $UnityModelsRoot $catParam } else { $UnityEnemiesRoot }
                 $targetDir = $baseRoot
 
                 if ($catParam -eq "Enemies" -and -not [string]::IsNullOrWhiteSpace($zoneParam)) {

@@ -82,7 +82,7 @@ const FOG_VERT = /* glsl */ `
 
     // Despejar: el hueco se abre desde el centro y empuja los cubos hacia afuera
     float start = r * 0.42 + rnd * 0.26;
-    float k = clamp((own.r * 1.02 - start) / 0.3, 0.0, 1.0);
+    float k = clamp((own.r * 1.16 - start) / 0.3, 0.0, 1.0);
     float swell = sin(min(1.0, own.r * 2.2) * 3.14159) * (1.0 - k);
     h *= 1.0 + 0.5 * swell;
     vec2 away = normalize(aCol + 0.001);
@@ -118,6 +118,7 @@ const FOG_FRAG = /* glsl */ `
   varying vec2 vUv2;
   varying float vMist;
   uniform float uVeil;
+  uniform float uFlash;
   vec3 ramp(vec3 c[4], float t) {
     vec3 a = mix(c[0], c[1], smoothstep(0.0, 0.3, t));
     a = mix(a, c[2], smoothstep(0.3, 0.6, t));
@@ -137,7 +138,7 @@ const FOG_FRAG = /* glsl */ `
     float angry = 0.75 + 0.25 * sin(uTime * 4.2 + vHash * 6.0);
     col = mix(col, uCurse * (0.55 + 0.6 * vRise + 0.2 * vTop), clamp(vGlow.y * angry, 0.0, 0.85));
     vec3 flash = mix(vec3(0.78, 0.95, 1.0), vec3(1.0, 0.72, 0.84), vWorld);
-    col = mix(col, flash * 1.25, clamp(vGlow.z, 0.0, 1.0));
+    col = mix(col, flash * 1.25, clamp(vGlow.z * uFlash, 0.0, 1.0));
 
     col = mix(col, uBack, vFar);
     if (uVeil > 0.5) col = mix(col, mix(uMortal[3], uShadow[3], vWorld), 0.45);
@@ -243,6 +244,7 @@ export function createFogOfWar({ parent, cellSize, halfX, halfZ, cleared, y = -0
     uGold: { value: new THREE.Color(0xffc23d) },
     uCurse: { value: new THREE.Color(0xff2f3d) },
     uBack: { value: new THREE.Color() },
+    uFlash: { value: 1 }, // destello al despejar
   };
 
   const spots = [];
@@ -473,13 +475,25 @@ export function createFogOfWar({ parent, cellSize, halfX, halfZ, cleared, y = -0
 
   for (const c of cells.values()) writeCell(c);
 
+  /** Pone la niebla en un instante exacto: clearAt(x, z) => 0 a 1. Para la intro, que se puede retroceder. */
+  function seek(time, clearAt) {
+    uniforms.uTime.value = time;
+    for (const c of cells.values()) {
+      c.clear = clearAt(c.gx * cellSize, c.gz * cellSize);
+      writeCell(c);
+    }
+  }
+
   return {
+    seek,
+    colors: { mortal: uniforms.uMortal.value, shadow: uniforms.uShadow.value },
     root,
     update,
     reveal,
     reset,
     addReward,
     setWorld,
+    setFlash: (power) => (uniforms.uFlash.value = power),
     setBackground: (color) => uniforms.uBack.value.copy(color),
     setHover: (cell) => (hovered = cell ? at(cell.gx, cell.gz) : null),
     isFogged: (gx, gz) => {

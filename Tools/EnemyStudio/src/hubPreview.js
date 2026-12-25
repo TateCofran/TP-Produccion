@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { buildShadowRealmsHubDiorama } from './models/hubVoxel.js';
+import { buildShadowRealmsHubDiorama, placeWellMotes } from './models/hubVoxel.js';
 import { MAX_ACCOUNT_LEVEL } from './gameData.js';
 import { createHubPanels } from './hubPanels.js';
 import { fillIcons } from './uiKit.js';
@@ -319,13 +319,14 @@ export function createHubEntranceSimulator({ scene, camera, controls, lights, sh
     state.time += dt;
 
     // 1) Animación ambiente continua (Cristal colgante, hologramas de comando, nubes, constructores y tubos!)
-    const { gateLeftPivot, gateRightPivot, obelisk, chains, motes, clouds, hubCyanLight, workers, conveyors, holoSpinLeft, holoSpinRight, sideHalls } = diorama.parts;
+    const { gateLeftPivot, gateRightPivot, obelisk, chains, motes, wellMotes, clouds, hubCyanLight, workers, conveyors, holoSpinLeft, holoSpinRight, sideHalls } = diorama.parts;
     obelisk.position.y = 2.65 + Math.sin(state.time * 1.4) * 0.14;
     // Cuelga de 4 cadenas: se balancea, no puede dar vueltas enteras
     obelisk.rotation.y = Math.sin(state.time * 0.45) * 0.2;
     chains.update(obelisk);
     motes.rotation.y -= dt * 0.65;
     motes.position.y = 2.8 + Math.sin(state.time * 2.1) * 0.14;
+    placeWellMotes(wellMotes, state.time);
     hubCyanLight.intensity = 7.2 + Math.sin(state.time * 3.0) * 1.1;
     clouds.position.x = Math.sin(state.time * 0.12) * 2.4;
     if (holoSpinLeft) {

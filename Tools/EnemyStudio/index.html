@@ -24,24 +24,31 @@
   <!-- Selector superior central: Vista Grilla vs Vista Individual vs Simulación + UI -->
   <header id="mode-bar">
     <div class="mode-switch">
-      <button id="btn-mode-grid" class="mode-btn" data-mode="grid">⊞ Grilla Completa (<span id="total-count">96</span>)</button>
+      <button id="btn-mode-grid" class="mode-btn" data-mode="grid">⊞ Grilla Completa (<span id="total-count">139</span>)</button>
       <button id="btn-mode-single" class="mode-btn" data-mode="single">◎ Vista Individual</button>
       <button id="btn-mode-game" class="mode-btn" data-mode="game">🎮 Simulación + UI</button>
       <button id="btn-mode-hub" class="mode-btn" data-mode="hub">🏰 Entrada + Hub</button>
       <button id="btn-mode-vfx" class="mode-btn" data-mode="vfx">✨ Editor VFX</button>
       <button id="btn-mode-synergy" class="mode-btn" data-mode="synergy">🔗 Sinergias</button>
+      <button id="btn-mode-zones" class="mode-btn" data-mode="zones">🗺️ Zonas + Santuarios</button>
+      <button id="btn-mode-intro" class="mode-btn" data-mode="intro">🎬 Intro</button>
     </div>
 
     <div id="grid-filters" class="filter-pills hidden">
       <button class="pill active" data-filter="all">Todos</button>
-      <button class="pill" data-filter="Enemies">Enemigos (15)</button>
+      <button class="pill" data-filter="Enemies">Enemigos (26)</button>
       <button class="pill" data-filter="Zona 1">Zona 1</button>
       <button class="pill" data-filter="Zona 2">Zona 2</button>
       <button class="pill" data-filter="Zona 3">Zona 3</button>
+      <button class="pill" data-filter="Zona 4">Zona 4</button>
+      <button class="pill" data-filter="Zona 5">Zona 5</button>
+      <button class="pill" data-filter="Final">Jefe final</button>
       <button class="pill" data-filter="Torretas">Torretas (13)</button>
       <button class="pill" data-filter="Tiles">Tiles (25)</button>
       <button class="pill" data-filter="Impactos">Impactos (23)</button>
-      <button class="pill" data-filter="Habilidades">Habilidades (20)</button>
+      <button class="pill" data-filter="Habilidades">Habilidades (32)</button>
+      <button class="pill" data-filter="Santuarios">Santuarios (5)</button>
+      <button class="pill" data-filter="Decorado">Decorado (15)</button>
     </div>
   </header>
 
@@ -69,6 +76,9 @@
           <option value="Zona 1">Enemies / Zona 1</option>
           <option value="Zona 2">Enemies / Zona 2</option>
           <option value="Zona 3">Enemies / Zona 3</option>
+          <option value="Zona 4">Enemies / Zona 4</option>
+          <option value="Zona 5">Enemies / Zona 5</option>
+          <option value="Final">Enemies / Final</option>
           <option value="">Enemies (raíz)</option>
         </select>
       </div>
@@ -91,6 +101,11 @@
       <div class="hud-row hidden" id="ability-dest-row">
         <label>Destino</label>
         <span class="dest-pill">Assets/Models/Abilities/</span>
+      </div>
+
+      <div class="hud-row hidden" id="world-dest-row">
+        <label>Destino</label>
+        <span class="dest-pill"></span>
       </div>
 
       <div class="stats-grid">

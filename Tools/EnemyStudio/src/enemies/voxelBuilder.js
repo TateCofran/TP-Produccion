@@ -89,6 +89,14 @@ export function createVoxelPaletteMaterial(name, paletteHex, options = {}) {
   return { material, colorCount: Math.max(1, paletteHex.length) };
 }
 
+/** La grilla como la dibuja `buildMesh`: al doble de resolución, biselada y con su relieve. Sirve para partirla en pedazos. */
+export function refine(grid, material, relief) {
+  const { rules, names } = DETAIL.get(material);
+  const fine = chamfer(upscale(grid), rules.round);
+  relief?.(fine, names, 1);
+  return fine;
+}
+
 /**
  * Grilla entera de voxels que genera BufferGeometry optimizada
  * eliminando todas las caras internas ocultas entre voxels vecinos.

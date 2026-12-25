@@ -59,6 +59,7 @@ export function buildHubForUnity() {
   take(parts.gateRightPivot, 'Gate_R');
   take(parts.obelisk, 'Obelisk');
   take(parts.motes, 'Motes');
+  parts.wellMotes.forEach((m) => { m.rotation.set(0, 0, 0); m.updateMatrixWorld(true); take(m, m.name); });
   take(parts.clouds, 'Clouds');
   take(parts.holoSpinLeft, 'Holo_L');
   take(parts.holoSpinRight, 'Holo_R');

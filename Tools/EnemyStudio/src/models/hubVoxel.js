@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import { enableShadows, makeGlowMaterial } from '../enemies/animHelpers.js';
 import { VoxelGrid, createVoxelPaletteMaterial } from '../enemies/voxelBuilder.js';
+import { hash } from '../enemies/voxelDetail.js';
 import { createHubWorkersSystem } from './hubWorkers.js';
 import { createHubConveyorSystem } from './hubConveyorSystem.js';
 
 const AV = 0.25; // Arquitectura monumental
 const PV = 0.16; // Estatuas, plataforma circular y muebles grandes
 const FV = 0.11; // Obelisco colgante y cadenas
+
+const WELL_TONES = [[0x8fc0ff, 0x2f6bff], [0xff8fa6, 0xff2f5a]]; // Mortal y Shadow
+const WELL_MOTES = 18;
 
 const HUB_PALETTE = [
   '#8c877c', // 0: Piedra fortaleza clara
@@ -383,16 +387,24 @@ function buildCentralAbyssChamber() {
   platMesh.position.set(0, 0.25, -12.0);
   group.add(platMesh);
 
-  // Columna tenue de energía cayendo hacia el abismo DEBAJO del cristal colgante!
-  const abyssBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x26c6ff,
-    transparent: true,
-    opacity: 0.14,
-    depthWrite: false,
-  });
-  const abyssBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.35, 16, 8, 1, true), abyssBeamMat);
-  abyssBeam.position.set(0, -6.2, -12.0);
-  group.add(abyssBeam);
+  // El pozo tiene pared: de ella salen vetas de esencia que suben y se apagan hacia el fondo
+  const wg = new VoxelGrid();
+  const veins = [new VoxelGrid(), new VoxelGrid()];
+  for (let x = -HOLE_R - 1; x <= HOLE_R + 1; x++) for (let z = -HOLE_R - 1; z <= HOLE_R + 1; z++) {
+    const d = Math.hypot(x, z);
+    if (d < HOLE_R - 0.6 || d > HOLE_R + 0.7) continue;
+    const seg = Math.floor(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 16);
+    for (let y = -34; y <= 0; y++) {
+      const lit = seg % 2 === 0 && d < HOLE_R + 0.1 && y < -1 && y > -9 - ((seg * 7) % 5) * 2;
+      if (lit && hash(x, y >> 1, z) > 0.28) veins[x < 0 ? 0 : 1].set(x, y, z, 0);
+      else wg.set(x, y, z, y % 6 === 0 ? C.PLAT_M : C.ST_DD);
+    }
+  }
+  const well = new THREE.Group();
+  well.add(wg.buildMesh('AbyssWellMesh', material, PV, [0.5, 0, 0.5], colorCount));
+  WELL_TONES.forEach((tone, i) => well.add(veins[i].buildMesh(`AbyssWellVein_${i}`, makeGlowMaterial(`Mat_AbyssVein${i}`, tone[1], tone[1], 0.9), PV, [0.5, 0, 0.5], 1)));
+  well.position.set(0, 0.25, -12.0);
+  group.add(well);
 
   return group;
 }
@@ -633,6 +645,17 @@ function buildCentralCommandDeck() {
   return { group: deck, holoSpinLeft, holoSpinRight };
 }
 
+/** Una vuelta: del fondo del pozo a la punta del cristal. HubStage.cs hace la misma cuenta. */
+export function placeWellMotes(list, time) {
+  list.forEach((m, i) => {
+    const f = (time * 0.16 + i / list.length) % 1;
+    const a = i * 2.4 + f * 7;
+    const r = 1.05 * (1 - f * f);
+    m.position.set(Math.cos(a) * r, -4.6 + f * 6.5, -12 + Math.sin(a) * r);
+    m.rotation.set(f * 5, f * 7, 0);
+  });
+}
+
 /**
  * GRAN OBELISCO / CRISTAL COLGANTE CON FISURAS CIAN BRILLANTES suspendido sobre el vacío!
  */
@@ -640,7 +663,12 @@ function buildHangingObelisk() {
   const group = new THREE.Group();
   group.name = 'HangingCrystalObelisk';
   const { material, colorCount } = getHubMat();
-  const cyanGlow = makeGlowMaterial('Mat_HangingObeliskCyan', 0x45f0ff, 0x00b8e6, 2.7);
+  // Los mismos tonos que el núcleo de la partida, con las vetas de los dos reinos: Mortal a la izquierda y Shadow a la derecha
+  const crystal = createVoxelPaletteMaterial('Mat_HubCrystal', ['#0d3f92', '#125fb8', '#1486d2', '#1fb0e4', '#4fd2f0', '#a8efff', '#2a4dff', '#5c86ff', '#ff1f4e', '#ff5c7e'], {
+    kinds: 'glow glow glow glow glow glow glow glow glow glow', roughness: 0.25, metalness: 0.05, emissive: 0xffffff, emissiveIntensity: 0.26,
+  });
+  crystal.material.emissiveMap = crystal.material.map;
+  const whiteGlow = makeGlowMaterial('Mat_HangingObeliskHeart', 0xeafdff, 0x7fe8ff, 1.9);
 
   const g = new VoxelGrid();
   // Punta inferior larga apuntando directo al abismo vacío (y = -11..-5)
@@ -667,10 +695,23 @@ function buildHangingObelisk() {
   g.clearBox(5, 11, -3, 5, 13, 3);
   g.clearBox(-5, 2, -3, -5, 4, 3);
 
+  // El cuerpo es cristal: oscuro en la punta y claro arriba, con caras de distinto tono. El herraje queda en la malla de piedra
+  const body = new VoxelGrid();
+  for (const { x, y, z, c } of [...g.cells.values()]) {
+    if (c !== C.OBELISK) continue;
+    g.clear(x, y, z);
+    const facet = Math.floor(hash(x >> 1, (y + (x & 2)) >> 2, z >> 1) * 2.6);
+    let tone = Math.max(0, Math.min(5, Math.floor((y + 11) / 11) + facet));
+    // Vetas que trepan en diagonal por los costados
+    const vein = (y + Math.abs(z) * 2 + Math.abs(x) + 40) % 10;
+    if (Math.abs(x) >= 2 && vein < 3) tone = (x < 0 ? 6 : 8) + (hash(x >> 1, y >> 1, z >> 1) < 0.22 ? 1 : 0);
+    body.set(x, y, z, tone);
+  }
   group.add(g.buildMesh('HangingObeliskMesh', material, FV, [0.5, 0, 0.5], colorCount));
+  group.add(body.buildMesh('HangingCrystalMesh', crystal.material, FV, [0.5, 0, 0.5], crystal.colorCount));
 
-  // Núcleo cian emisivo interior + fisuras brillantes en relieve
-  const core = new THREE.Mesh(new THREE.BoxGeometry(8.8 * FV, 22 * FV, 8.8 * FV), cyanGlow);
+  // Corazón claro que asoma por las grietas + fisuras en relieve
+  const core = new THREE.Mesh(new THREE.BoxGeometry(8.8 * FV, 22 * FV, 8.8 * FV), whiteGlow);
   core.position.y = 9.0 * FV;
   group.add(core);
 
@@ -682,7 +723,7 @@ function buildHangingObelisk() {
     [5.15, 12.0, 0, 0.35, 1.1, 5.2],
     [-5.15, 3.0, 0, 0.35, 1.1, 4.8],
   ]) {
-    const cr = new THREE.Mesh(new THREE.BoxGeometry(w * FV, h * FV, d * FV), cyanGlow);
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(w * FV, h * FV, d * FV), whiteGlow);
     cr.position.set(x * FV, y * FV, z * FV);
     group.add(cr);
   }
@@ -864,15 +905,26 @@ export function buildShadowRealmsHubDiorama() {
   const motes = new THREE.Group();
   motes.name = 'ObeliskMotes';
   motes.position.set(0, 2.8, -12.0);
-  const moteGlow = makeGlowMaterial('Mat_ObeliskMote', 0x6ef6ff, 0x00c8ff, 2.6);
+  // Alrededor giran esquirlas de los dos reinos
+  const moteGlow = [...WELL_TONES, [0x6ef6ff, 0x00c8ff]].map((tone, i) => makeGlowMaterial(`Mat_ObeliskMote${i}`, ...tone, 2.2));
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2;
     const r = 1.25 + (i % 3) * 0.55;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), moteGlow);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), moteGlow[i % 3]);
     m.position.set(Math.cos(a) * r, ((i % 5) - 2.0) * 0.75, Math.sin(a) * r);
     motes.add(m);
   }
   root.add(motes);
+
+  // La esencia que alimenta el cristal: sube en espiral por el pozo y entra por la punta
+  const wellMotes = Array.from({ length: WELL_MOTES }, (_, i) => {
+    const size = 0.1 + (i % 3) * 0.035;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), moteGlow[i % 3]);
+    m.name = `WellMote_${String(i).padStart(2, '0')}`;
+    root.add(m);
+    return m;
+  });
+  placeWellMotes(wellMotes, 0);
 
   // Luces del Santuario Central del Abismo (incluye luz trasera para destacar los tubos transparentes del fondo!)
   const hubCyanLight = new THREE.PointLight(0x45e8ff, 7.5, 18, 1.4);
@@ -921,6 +973,7 @@ export function buildShadowRealmsHubDiorama() {
       obelisk,
       chains,
       motes,
+      wellMotes,
       clouds,
       hubCyanLight,
       workers,

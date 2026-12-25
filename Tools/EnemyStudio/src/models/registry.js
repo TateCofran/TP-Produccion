@@ -1,3 +1,8 @@
+import * as zone4 from './enemiesZone4.js';
+import * as zone5 from './enemiesZone5.js';
+import * as powerFx from './powerFx.js';
+import * as shrines from './shrinesVoxel.js';
+import * as props from './zoneProps.js';
 import {
   buildBigGoblin,
   buildBossGoblin,
@@ -112,12 +117,13 @@ import {
 } from './abilitiesVoxel.js';
 
 /**
- * Catálogo completo de los 96 modelos Voxel del proyecto Shadow Realms:
- *  - 15 Enemigos (Zona 1, Zona 2, Zona 3)
+ * Catálogo completo de los 127 modelos Voxel del proyecto Shadow Realms:
+ *  - 26 Enemigos (Zonas 1 a 5 y jefe final)
  *  - 13 Torretas (Database.asset)
  *  - 19 Tiles (12 modulares 2m×2m + 7 celdas 1×1 continuas)
  *  - 23 Impactos y estados de torretas (Assets/Models/Impacts/)
- *  - 20 Habilidades y estados de enemigos (Assets/Models/Abilities/)
+ *  - 32 Habilidades y estados de enemigos (Assets/Models/Abilities/)
+ *  - 5 Santuarios (Assets/Models/Shrines/) y 15 decorados de zona (Assets/Models/Props/)
  */
 export const MODELS = [
   // --- ZONA 1: Horda Goblin ---
@@ -140,6 +146,23 @@ export const MODELS = [
   { id: 'OjoMaligno',     label: 'Ojo Maligno',      category: 'Enemies', group: 'Zona 3', defaultZone: 'Zona 3', accent: '#ff5238', build: buildOjoMaligno },
   { id: 'Progenitor',     label: 'Progenitor',       category: 'Enemies', group: 'Zona 3', defaultZone: 'Zona 3', accent: '#ff2b45', build: buildProgenitor },
   { id: 'AngelCaido',     label: 'Ángel Caído (Boss)',category: 'Enemies', group: 'Zona 3', defaultZone: 'Zona 3', accent: '#ff3b6b', build: buildAngelCaido },
+
+  // --- ZONA 4: Forja de ceniza ---
+  { id: 'Diablillo', label: 'Diablillo', category: 'Enemies', group: 'Zona 4', defaultZone: 'Zona 4', accent: '#ff9a40', build: zone4.buildDiablillo },
+  { id: 'SabuesoBrasas', label: 'Sabueso de Brasas', category: 'Enemies', group: 'Zona 4', defaultZone: 'Zona 4', accent: '#ff7a1f', build: zone4.buildSabuesoBrasas },
+  { id: 'BrutoMagma', label: 'Bruto de Magma', category: 'Enemies', group: 'Zona 4', defaultZone: 'Zona 4', accent: '#ff5a1f', build: zone4.buildBrutoMagma },
+  { id: 'VerdugoHierro', label: 'Verdugo de Hierro', category: 'Enemies', group: 'Zona 4', defaultZone: 'Zona 4', accent: '#cf8f3a', build: zone4.buildVerdugoHierro },
+  { id: 'ReyForjador', label: 'Rey Forjador (Boss)', category: 'Enemies', group: 'Zona 4', defaultZone: 'Zona 4', accent: '#ffb03a', build: zone4.buildReyForjador },
+
+  // --- ZONA 5: La Grieta ---
+  { id: 'Acechante', label: 'Acechante', category: 'Enemies', group: 'Zona 5', defaultZone: 'Zona 5', accent: '#e04bc8', build: zone5.buildAcechante },
+  { id: 'MedusaVacio', label: 'Medusa del Vacío', category: 'Enemies', group: 'Zona 5', defaultZone: 'Zona 5', accent: '#59e6e0', build: zone5.buildMedusaVacio },
+  { id: 'CentinelaCristal', label: 'Centinela de Cristal', category: 'Enemies', group: 'Zona 5', defaultZone: 'Zona 5', accent: '#8ffcf6', build: zone5.buildCentinelaCristal },
+  { id: 'HeraldoGrieta', label: 'Heraldo de la Grieta', category: 'Enemies', group: 'Zona 5', defaultZone: 'Zona 5', accent: '#d8ac4c', build: zone5.buildHeraldoGrieta },
+  { id: 'Devorador', label: 'Devorador (Boss)', category: 'Enemies', group: 'Zona 5', defaultZone: 'Zona 5', accent: '#c05cff', build: zone5.buildDevorador },
+
+  // --- JEFE FINAL ---
+  { id: 'ReyEscindido', label: 'Rey Escindido (Final)', category: 'Enemies', group: 'Final', defaultZone: 'Final', accent: '#ffe08a', build: zone5.buildReyEscindido },
 
   // --- TORRETAS (13) ---
   { id: 'BasicTurret',      label: 'Basic Turret',      category: 'Turrets', group: 'Torretas', defaultZone: '', accent: '#45b8ff', build: buildBasicTurret },
@@ -210,7 +233,7 @@ export const MODELS = [
   { id: 'WarBannerPulse',         label: 'War Banner Pulse (r=2.5)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#ffbf40', gridScale: 0.45, previewRadius: 2.8, build: buildWarBannerPulse },
   { id: 'WardenPulse',            label: 'Warden Pulse (r=2.5)', category: 'Impacts', group: 'Impactos', defaultZone: '', accent: '#55d8ff', gridScale: 0.45, previewRadius: 2.8, build: buildWardenPulse },
 
-  // --- HABILIDADES Y ESTADOS DE ENEMIGOS (20) -> Assets/Models/Abilities/ ---
+  // --- HABILIDADES Y ESTADOS DE ENEMIGOS (32) -> Assets/Models/Abilities/ ---
   { id: 'EMPBlast',               label: 'EMP Blast (r=20)',      category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffe135', gridScale: 0.06, previewRadius: 18, build: buildEMPBlast },
   { id: 'TurretDisabled',         label: 'Turret Disabled (Loop)',category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffd84a', build: buildTurretDisabled },
   { id: 'TurretDestroyed',        label: 'Turret Destroyed',      category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ff7034', build: buildTurretDestroyed },
@@ -231,4 +254,42 @@ export const MODELS = [
   { id: 'Sprint',                 label: 'Sprint (Loop)',         category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#fff4a8', build: buildSprint },
   { id: 'SpeedAuraPulse',         label: 'Speed Aura (r=5)',      category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffe66d', gridScale: 0.24, previewRadius: 5.0, build: buildSpeedAuraPulse },
   { id: 'SpeedBuff',              label: 'Speed Buff (Loop)',     category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#fff099', build: buildSpeedBuff },
+
+  // Zonas 4 y 5 y jefe final: van con la animación de cada enemigo (src/powers.js)
+  { id: 'EmberLeap', label: 'Ember Leap (Diablillo)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ff9a40', gridScale: 0.28, previewRadius: 3, build: powerFx.buildEmberLeap },
+  { id: 'PackHowl', label: 'Pack Howl (Sabueso, r=5)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ff7a1f', gridScale: 0.24, previewRadius: 5, build: powerFx.buildPackHowl },
+  { id: 'MagmaShell', label: 'Magma Shell (Bruto)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ff5a1f', gridScale: 0.6, previewRadius: 2, build: powerFx.buildMagmaShell },
+  { id: 'ExecutionerWhirl', label: 'Executioner\'s Whirl (Verdugo)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#cf8f3a', gridScale: 0.3, previewRadius: 5, build: powerFx.buildExecutionerWhirl },
+  { id: 'AnvilQuake', label: 'Anvil Quake (Rey Forjador, r=10)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffb03a', gridScale: 0.12, previewRadius: 10, build: powerFx.buildAnvilQuake },
+  { id: 'RiftStep', label: 'Rift Step (Acechante)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#e04bc8', gridScale: 0.24, previewRadius: 3.5, build: powerFx.buildRiftStep },
+  { id: 'VoidBloom', label: 'Void Bloom (Medusa, r=5)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#32d882', gridScale: 0.24, previewRadius: 5, build: powerFx.buildVoidBloom },
+  { id: 'CrystalBulwark', label: 'Crystal Bulwark (Centinela)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#8ffcf6', gridScale: 0.6, previewRadius: 2, build: powerFx.buildCrystalBulwark },
+  { id: 'RiftGate', label: 'Rift Gate (Heraldo)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#d8ac4c', gridScale: 0.4, previewRadius: 4, build: powerFx.buildRiftGate },
+  { id: 'VoidMaw', label: 'Void Maw (Devorador, r=10)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#c05cff', gridScale: 0.16, previewRadius: 8, build: powerFx.buildVoidMaw },
+  { id: 'RangeDrained', label: 'Range Drained (Loop)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#a05cff', gridScale: 0.6, previewRadius: 2, build: powerFx.buildRangeDrained },
+  { id: 'SunderedCrown', label: 'Sundered Crown (Rey Escindido)', category: 'Abilities', group: 'Habilidades', defaultZone: '', accent: '#ffe08a', gridScale: 0.24, previewRadius: 5, build: powerFx.buildSunderedCrown },
+
+  // --- SANTUARIOS Y GUARIDA (3x3 celdas) -> Assets/Models/Shrines/ ---
+  { id: 'ShrineForge', label: 'Santuario · Forja', category: 'Shrines', group: 'Santuarios', defaultZone: '', accent: '#ff8a2a', gridScale: 0.4, build: shrines.buildShrineForge },
+  { id: 'ShrineWatchtower', label: 'Santuario · Torre de vigía', category: 'Shrines', group: 'Santuarios', defaultZone: '', accent: '#5cd8ff', gridScale: 0.4, build: shrines.buildShrineWatchtower },
+  { id: 'ShrineGraveyard', label: 'Santuario · Cementerio', category: 'Shrines', group: 'Santuarios', defaultZone: '', accent: '#4dffa0', gridScale: 0.4, build: shrines.buildShrineGraveyard },
+  { id: 'ShrineObelisk', label: 'Santuario · Obelisco', category: 'Shrines', group: 'Santuarios', defaultZone: '', accent: '#c07cff', gridScale: 0.4, build: shrines.buildShrineObelisk },
+  { id: 'BossLair', label: 'Guarida del jefe', category: 'Shrines', group: 'Santuarios', defaultZone: '', accent: '#ff4a4a', gridScale: 0.4, build: shrines.buildBossLair },
+
+  // --- DECORADO POR ZONA -> Assets/Models/Props/ ---
+  { id: 'PropGoblinTotem', label: 'Tótem goblin (Z1)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#62b846', build: props.buildPropGoblinTotem },
+  { id: 'PropStump', label: 'Tocón con hacha (Z1)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#62b846', build: props.buildPropStump },
+  { id: 'PropSpikes', label: 'Empalizada (Z1)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#62b846', build: props.buildPropSpikes },
+  { id: 'PropTombstone', label: 'Lápida (Z2)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#7c4dcc', build: props.buildPropTombstone },
+  { id: 'PropDeadTree', label: 'Árbol seco (Z2)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#7c4dcc', build: props.buildPropDeadTree },
+  { id: 'PropBones', label: 'Costillar (Z2)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#7c4dcc', build: props.buildPropBones },
+  { id: 'PropRoseBush', label: 'Rosal (Z3)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#e03552', build: props.buildPropRoseBush },
+  { id: 'PropCandelabra', label: 'Candelabro (Z3)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#e03552', build: props.buildPropCandelabra },
+  { id: 'PropGothicSpire', label: 'Aguja gótica (Z3)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#e03552', build: props.buildPropGothicSpire },
+  { id: 'PropBasalt', label: 'Columnas de basalto (Z4)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#ff7a1f', build: props.buildPropBasalt },
+  { id: 'PropFireVent', label: 'Respiradero (Z4)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#ff7a1f', build: props.buildPropFireVent },
+  { id: 'PropChainPost', label: 'Poste con jaula (Z4)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#ff7a1f', build: props.buildPropChainPost },
+  { id: 'PropCrystals', label: 'Cristales (Z5)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#59e6e0', build: props.buildPropCrystals },
+  { id: 'PropFloatingRock', label: 'Rocas flotantes (Z5)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#59e6e0', build: props.buildPropFloatingRock },
+  { id: 'PropRiftEye', label: 'Ojo de la Grieta (Z5)', category: 'Props', group: 'Decorado', defaultZone: '', accent: '#59e6e0', build: props.buildPropRiftEye },
 ];

@@ -10,6 +10,10 @@ import { createGameUISimulator } from './uiPreview.js';
 import { createHubEntranceSimulator } from './hubPreview.js';
 import { createVfxEditorController } from './vfxEditorUI.js';
 import { createSynergyLab } from './synergyLab.js';
+import { createZonesLab } from './zonesLab.js';
+import { createIntro } from './intro/intro.js';
+import { POWERS, powerClip } from './powers.js';
+import { createCast } from './powerCast.js';
 
 // --- DOM ---
 const viewport = document.getElementById('viewport');
@@ -20,6 +24,8 @@ const btnModeGame = document.getElementById('btn-mode-game');
 const btnModeHub = document.getElementById('btn-mode-hub');
 const btnModeVfx = document.getElementById('btn-mode-vfx');
 const btnModeSynergy = document.getElementById('btn-mode-synergy');
+const btnModeZones = document.getElementById('btn-mode-zones');
+const btnModeIntro = document.getElementById('btn-mode-intro');
 const gridFiltersEl = document.getElementById('grid-filters');
 
 const hudEl = document.getElementById('hud');
@@ -38,6 +44,7 @@ const turretDestRow = document.getElementById('turret-dest-row');
 const tileDestRow = document.getElementById('tile-dest-row');
 const impactDestRow = document.getElementById('impact-dest-row');
 const abilityDestRow = document.getElementById('ability-dest-row');
+const worldDestRow = document.getElementById('world-dest-row');
 
 const statTris = document.getElementById('stat-tris');
 const statMeshes = document.getElementById('stat-meshes');
@@ -223,6 +230,10 @@ const vfxEditor = createVfxEditorController({
 });
 
 const synergyLab = createSynergyLab({ scene, camera, controls, canvas: renderer.domElement, disposeObject });
+const zonesLab = createZonesLab({ scene, camera, controls, canvas: renderer.domElement, lights: { hemiLight, sunLight, rimLight } });
+window.zonesLab = zonesLab;
+const intro = createIntro({ scene, camera, controls, renderer, lights: { hemiLight, sunLight, rimLight } });
+window.intro = intro;
 
 let viewMode = localStorage.getItem('voxelStudio.viewMode') || 'grid';
 let activeGridFilter = localStorage.getItem('voxelStudio.gridFilter') || 'all';
@@ -479,6 +490,8 @@ function buildGridShowcase(filter = activeGridFilter) {
       { title: 'ZONA 1 — HORDA GOBLIN', accent: '#62b846', items: MODELS.filter((m) => m.group === 'Zona 1') },
       { title: 'ZONA 2 — LEGIÓN NO-MUERTA', accent: '#7c4dcc', items: MODELS.filter((m) => m.group === 'Zona 2') },
       { title: 'ZONA 3 — VAMPIROS Y PESADILLAS', accent: '#e03552', items: MODELS.filter((m) => m.group === 'Zona 3') },
+      { title: 'ZONA 4 — FORJA DE CENIZA', accent: '#ff7a1f', items: MODELS.filter((m) => m.group === 'Zona 4') },
+      { title: 'ZONA 5 — LA GRIETA Y JEFE FINAL', accent: '#59e6e0', items: MODELS.filter((m) => m.group === 'Zona 5' || m.group === 'Final') },
       { title: 'TORRETAS — BÁSICAS Y ASEDIO', accent: '#45b8ff', items: MODELS.filter((m) => m.group === 'Torretas').slice(0, 7) },
       { title: 'TORRETAS — ESPECIALES Y SOPORTE', accent: '#ffd54a', items: MODELS.filter((m) => m.group === 'Torretas').slice(7) },
       { title: 'TILES — CAMINOS Y PASTO', accent: '#c7bfb0', items: MODELS.filter((m) => m.group === 'Tiles').slice(0, 6) },
@@ -489,13 +502,19 @@ function buildGridShowcase(filter = activeGridFilter) {
       { title: 'IMPACTOS — EJECUCIÓN Y AURAS', accent: '#42ff96', items: MODELS.filter((m) => m.group === 'Impactos').slice(16) },
       { title: 'HABILIDADES — EMP Y CURACIÓN', accent: '#3ae87b', items: MODELS.filter((m) => m.group === 'Habilidades').slice(0, 7) },
       { title: 'HABILIDADES — ESCUDOS Y VÍNCULOS', accent: '#3dd4ff', items: MODELS.filter((m) => m.group === 'Habilidades').slice(7, 14) },
-      { title: 'HABILIDADES — REVIVIR, SUMMON Y VELOCIDAD', accent: '#c95aff', items: MODELS.filter((m) => m.group === 'Habilidades').slice(14) }
+      { title: 'HABILIDADES — REVIVIR, SUMMON Y VELOCIDAD', accent: '#c95aff', items: MODELS.filter((m) => m.group === 'Habilidades').slice(14, 20) },
+      { title: 'HABILIDADES — ZONA 4', accent: '#ff7a1f', items: MODELS.filter((m) => m.group === 'Habilidades').slice(20, 25) },
+      { title: 'HABILIDADES — ZONA 5 Y JEFE FINAL', accent: '#59e6e0', items: MODELS.filter((m) => m.group === 'Habilidades').slice(25) },
+      { title: 'SANTUARIOS Y GUARIDA', accent: '#ffd54a', items: MODELS.filter((m) => m.group === 'Santuarios') },
+      { title: 'DECORADO DE ZONAS', accent: '#8f8abf', items: MODELS.filter((m) => m.group === 'Decorado') }
     );
   } else if (filter === 'Enemies') {
     rowDefs.push(
       { title: 'ZONA 1 — HORDA GOBLIN', accent: '#62b846', items: MODELS.filter((m) => m.group === 'Zona 1') },
       { title: 'ZONA 2 — LEGIÓN NO-MUERTA', accent: '#7c4dcc', items: MODELS.filter((m) => m.group === 'Zona 2') },
-      { title: 'ZONA 3 — VAMPIROS Y PESADILLAS', accent: '#e03552', items: MODELS.filter((m) => m.group === 'Zona 3') }
+      { title: 'ZONA 3 — VAMPIROS Y PESADILLAS', accent: '#e03552', items: MODELS.filter((m) => m.group === 'Zona 3') },
+      { title: 'ZONA 4 — FORJA DE CENIZA', accent: '#ff7a1f', items: MODELS.filter((m) => m.group === 'Zona 4') },
+      { title: 'ZONA 5 — LA GRIETA Y JEFE FINAL', accent: '#59e6e0', items: MODELS.filter((m) => m.group === 'Zona 5' || m.group === 'Final') }
     );
   } else if (filter === 'Torretas') {
     rowDefs.push(
@@ -518,7 +537,9 @@ function buildGridShowcase(filter = activeGridFilter) {
     rowDefs.push(
       { title: 'HABILIDADES — EMP, TORRETAS Y CURACIÓN', accent: '#3ae87b', items: list.slice(0, 7) },
       { title: 'HABILIDADES — ESCUDOS Y VÍNCULOS', accent: '#3dd4ff', items: list.slice(7, 14) },
-      { title: 'HABILIDADES — REVIVIR, INVOCACIÓN Y VELOCIDAD', accent: '#c95aff', items: list.slice(14) }
+      { title: 'HABILIDADES — REVIVIR, INVOCACIÓN Y VELOCIDAD', accent: '#c95aff', items: list.slice(14, 20) },
+      { title: 'HABILIDADES — ZONA 4', accent: '#ff7a1f', items: list.slice(20, 25) },
+      { title: 'HABILIDADES — ZONA 5 Y JEFE FINAL', accent: '#59e6e0', items: list.slice(25) }
     );
   } else {
     rowDefs.push({ title: filter.toUpperCase(), accent: '#4f8cff', items: list });
@@ -662,8 +683,8 @@ function applyGridItemAnim(item, mode) {
 
   let chosen = null;
   if (mode === 'idle') chosen = findBy(['Idle', 'Loop', 'Play']);
-  else if (mode === 'action') chosen = findBy(['Fire', 'Run', 'Walk', 'Attack', 'Play', 'Loop', 'Idle']);
-  else if (mode === 'special') chosen = findBy(['Build', 'Ability', 'Attack', 'Play', 'Loop', 'Idle']);
+  else if (mode === 'action') chosen = findBy(['Fire', 'Run', 'Walk', 'Active', 'Attack', 'Play', 'Loop', 'Idle']);
+  else if (mode === 'special') chosen = findBy(['Build', 'Ability', 'Activate', 'Attack', 'Play', 'Loop', 'Idle']);
   else if (mode === 'end') chosen = findBy(['Destroy', 'Death', 'End', 'Play', 'Loop', 'Idle']);
 
   if (chosen) {
@@ -750,7 +771,41 @@ function restoreRestTransforms(root) {
   });
 }
 
+/**
+ * Un enemigo con habilidad muestra también su efecto: la usa, vuelve al reposo hasta que el efecto termina y repite.
+ */
+let powerShow = null; // { fx, cast, rest }
+function stopPower() {
+  if (!powerShow) return;
+  powerShow.cast?.stop();
+  disposeObject(powerShow.fx.group);
+  powerShow = null;
+  if (currentModel) currentModel.visible = true;
+  mixer?.stopAllAction();
+}
+function startPower() {
+  powerShow = { fx: MODELS.find((m) => m.id === POWERS[currentEntry.id].fx).build(), cast: null, rest: 0 };
+}
+function movePower(dt) {
+  const show = powerShow;
+  const actor = { group: currentModel, clips: currentClips, mixer };
+  if (!show.cast || (show.cast.done && !show.cast.busy && (show.rest -= dt) <= 0)) {
+    show.cast = createCast({ id: currentEntry.id, actor, fx: show.fx, parent: singleStage, treadmill: true });
+    show.idle = false;
+    show.rest = 0.5;
+  }
+  show.cast.update(dt);
+  currentModel.visible = !show.cast.hidden;
+  if (!show.cast.busy && !show.idle) {
+    show.idle = true;
+    mixer.stopAllAction();
+    mixer.clipAction(currentClips.find((c) => c.name === 'Idle')).reset().play();
+  }
+  mixer.update(show.cast.busy ? 0 : dt);
+}
+
 function playClipByName(name) {
+  stopPower();
   if (activeAction) {
     activeAction.stop();
     activeAction = null;
@@ -764,7 +819,8 @@ function playClipByName(name) {
   if (name === 'Ninguna') return;
 
   const clip = currentClips.find((c) => c.name === name);
-  if (clip && mixer) {
+  if (clip && mixer && POWERS[currentEntry.id] && powerClip(POWERS[currentEntry.id]) === name) startPower();
+  else if (clip && mixer) {
     activeAction = mixer.clipAction(clip);
     activeAction.reset().play();
   }
@@ -1031,6 +1087,7 @@ function loadSingleModel(modelId, frameCam = true) {
   if (!entry) return;
 
   clearGlbPreview();
+  stopPower();
   if (currentModel) {
     singleStage.remove(currentModel);
     disposeObject(currentModel);
@@ -1049,6 +1106,8 @@ function loadSingleModel(modelId, frameCam = true) {
   tileDestRow.classList.toggle('hidden', entry.category !== 'Tiles');
   impactDestRow.classList.toggle('hidden', entry.category !== 'Impacts');
   abilityDestRow.classList.toggle('hidden', entry.category !== 'Abilities');
+  worldDestRow.classList.toggle('hidden', entry.category !== 'Shrines' && entry.category !== 'Props');
+  worldDestRow.querySelector('.dest-pill').textContent = `Assets/Models/${entry.category}/`;
   if (entry.category === 'Enemies') {
     zoneSelect.value = entry.defaultZone || '';
   }
@@ -1133,14 +1192,14 @@ function refreshRealm() {
   btnRealm.textContent = `Reino: ${shadowRealm ? 'Shadow' : 'Mortal'}`;
   btnRealm.classList.toggle('active', shadowRealm);
   btnRealm.setAttribute('aria-pressed', shadowRealm);
-  if (viewMode === 'game' || viewMode === 'synergy') return;
+  if (viewMode === 'game' || viewMode === 'synergy' || viewMode === 'zones' || viewMode === 'intro') return;
   realmGround.uShadow.value = has && shadowRealm ? 1 : 0;
   // Una celda sola queda sobre un tramo del mapa que tiene grietas
   realmGround.uOrigin.value.set(single ? -5 : 0, single ? 4 : 0);
 }
 
 function setViewMode(mode, focusModelId = null) {
-  if (!['grid', 'single', 'game', 'hub', 'vfx', 'synergy'].includes(mode)) mode = 'grid';
+  if (!['grid', 'single', 'game', 'hub', 'vfx', 'synergy', 'zones', 'intro'].includes(mode)) mode = 'grid';
   if (viewMode === 'game' && mode !== 'game') {
     gameSim.exit();
   }
@@ -1153,6 +1212,12 @@ function setViewMode(mode, focusModelId = null) {
   if (viewMode === 'synergy' && mode !== 'synergy') {
     synergyLab.exit();
   }
+  if (viewMode === 'zones' && mode !== 'zones') {
+    zonesLab.exit();
+  }
+  if (viewMode === 'intro' && mode !== 'intro') {
+    intro.exit();
+  }
 
   viewMode = mode;
   localStorage.setItem('voxelStudio.viewMode', mode);
@@ -1163,7 +1228,9 @@ function setViewMode(mode, focusModelId = null) {
   const isHub = mode === 'hub';
   const isVfx = mode === 'vfx';
   const isSynergy = mode === 'synergy';
-  const isFullSim = isGame || isHub || isVfx || isSynergy;
+  const isZones = mode === 'zones';
+  const isIntro = mode === 'intro';
+  const isFullSim = isGame || isHub || isVfx || isSynergy || isZones || isIntro;
 
   singleStage.visible = isSingle;
   gridStage.visible = isGrid;
@@ -1174,6 +1241,8 @@ function setViewMode(mode, focusModelId = null) {
   btnModeHub.classList.toggle('active', isHub);
   btnModeVfx.classList.toggle('active', isVfx);
   btnModeSynergy.classList.toggle('active', isSynergy);
+  btnModeZones.classList.toggle('active', isZones);
+  btnModeIntro.classList.toggle('active', isIntro);
   gridFiltersEl.classList.toggle('hidden', !isGrid);
 
   hudEl.classList.toggle('hidden', isFullSim);
@@ -1185,7 +1254,11 @@ function setViewMode(mode, focusModelId = null) {
   actionsSingleEl.classList.toggle('hidden', !isSingle);
   actionsGridEl.classList.toggle('hidden', !isGrid);
 
-  if (isSynergy) {
+  if (isIntro) {
+    intro.enter();
+  } else if (isZones) {
+    zonesLab.enter();
+  } else if (isSynergy) {
     synergyLab.enter();
   } else if (isVfx) {
     vfxEditor.enter();
@@ -1221,7 +1294,7 @@ function updatePointer(ev) {
 }
 
 renderer.domElement.addEventListener('pointermove', (ev) => {
-  if (viewMode !== 'grid' && viewMode !== 'game' && viewMode !== 'synergy') return;
+  if (viewMode !== 'grid' && viewMode !== 'game' && viewMode !== 'synergy' && viewMode !== 'zones') return;
   updatePointer(ev);
   raycaster.setFromCamera(pointer, camera);
   if (viewMode === 'game') {
@@ -1230,6 +1303,10 @@ renderer.domElement.addEventListener('pointermove', (ev) => {
   }
   if (viewMode === 'synergy') {
     synergyLab.handlePointerMove(raycaster);
+    return;
+  }
+  if (viewMode === 'zones') {
+    zonesLab.handlePointerMove(raycaster);
     return;
   }
 
@@ -1281,6 +1358,13 @@ renderer.domElement.addEventListener('pointerup', (ev) => {
     return;
   }
 
+  if (viewMode === 'zones') {
+    updatePointer(ev);
+    raycaster.setFromCamera(pointer, camera);
+    zonesLab.handleClick(raycaster);
+    return;
+  }
+
   if (viewMode !== 'grid') return;
 
   updatePointer(ev);
@@ -1296,7 +1380,7 @@ renderer.domElement.addEventListener('pointerup', (ev) => {
 // ============================================================================
 // INICIALIZACIÓN DE SELECTORES, BOTONES Y ATAJOS
 // ============================================================================
-const groupsOrder = ['Zona 1', 'Zona 2', 'Zona 3', 'Torretas', 'Tiles', 'Impactos', 'Habilidades'];
+const groupsOrder = ['Zona 1', 'Zona 2', 'Zona 3', 'Zona 4', 'Zona 5', 'Final', 'Torretas', 'Tiles', 'Impactos', 'Habilidades', 'Santuarios', 'Decorado'];
 for (const gName of groupsOrder) {
   const optGroup = document.createElement('optgroup');
   optGroup.label = gName;
@@ -1325,12 +1409,16 @@ btnNext.addEventListener('click', () => stepModel(1));
 
 window.addEventListener('keydown', (ev) => {
   if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return;
-  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub' || viewMode === 'synergy')) {
+  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub' || viewMode === 'synergy' || viewMode === 'zones' || viewMode === 'intro')) {
     document.body.classList.toggle('clean-ui');
     return;
   }
   if (viewMode === 'game') {
     gameSim.handleKeyDown(ev);
+    return;
+  }
+  if (viewMode === 'intro') {
+    intro.handleKeyDown(ev);
     return;
   }
   if (viewMode !== 'single') return;
@@ -1344,6 +1432,8 @@ btnModeGame.addEventListener('click', () => setViewMode('game'));
 btnModeHub.addEventListener('click', () => setViewMode('hub'));
 btnModeVfx.addEventListener('click', () => setViewMode('vfx'));
 btnModeSynergy.addEventListener('click', () => setViewMode('synergy'));
+btnModeZones.addEventListener('click', () => setViewMode('zones'));
+btnModeIntro.addEventListener('click', () => setViewMode('intro'));
 
 document.querySelectorAll('#grid-filters .pill').forEach((pill) => {
   pill.classList.toggle('active', pill.dataset.filter === activeGridFilter);
@@ -1411,7 +1501,11 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.1);
 
-  if (viewMode === 'synergy') {
+  if (viewMode === 'intro') {
+    intro.update(dt);
+  } else if (viewMode === 'zones') {
+    zonesLab.update(dt);
+  } else if (viewMode === 'synergy') {
     synergyLab.update(dt);
   } else if (viewMode === 'vfx') {
     vfxEditor.update(dt);
@@ -1422,7 +1516,8 @@ function animate() {
   } else if (viewMode === 'single') {
     if (state.playing) {
       const scaledDt = dt * state.speed;
-      mixer?.update(scaledDt);
+      if (powerShow) movePower(scaledDt);
+      else mixer?.update(scaledDt);
       glbPreviewMixer?.update(scaledDt);
     }
     if (boxHelper && boxHelper.visible) boxHelper.update();
@@ -1432,7 +1527,7 @@ function animate() {
     }
   }
 
-  if (viewMode !== 'game') realmGround.uTime.value += dt;
+  if (viewMode !== 'game' && viewMode !== 'intro') realmGround.uTime.value += dt;
   controls.update();
   renderer.render(scene, camera);
 }
