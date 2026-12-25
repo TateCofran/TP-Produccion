@@ -23,3 +23,5 @@ Origen: [[MD09 B - '+N cells' siempre da +5]].
 ## Decisión
 
 Se saca el "+N cells". El botón muestra la cantidad de celdas de camino del layout, y el hover sobre una salida muestra el largo total del camino resultante, la diferencia y el tiempo estimado. Ver [[14_optimizacion_y_game_feel]] (B7).
+
+**2026-12-25**: también se saca la cantidad de celdas del botón. Ver [[Opciones, teclas y español]].

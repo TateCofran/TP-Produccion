@@ -71,4 +71,4 @@ Every tile is a trade: longer road, better coverage, a reward to reach or a new 
 
 ## Open points
 
-- The +N cells label always says +5 with the current layouts. Decide between keeping it, showing the road cells or removing it.
+- Cards do not show the number of path cells. They only say when a tile opens or closes lanes.

@@ -1,6 +1,6 @@
 ---
 tags: [shadow-realms, backlog]
-estado: "Pendiente de decisión"
+estado: "Hecho"
 fecha: 2026-11-06
 probado_en_play_mode: "Sí"
 commit: "b94514f"
@@ -18,6 +18,6 @@ Se calcula el camino simple más largo de la entrada a una salida del layout. Co
 
 El dato es correcto pero no distingue opciones.
 
-## Falta implementar
+## Decisión
 
-Elegir: (a) dejarlo; (b) mostrar la cantidad de celdas Path (5 a 9); (c) sacarlo.
+Se sacó el 2026-12-25. Ver [[Opciones, teclas y español]].

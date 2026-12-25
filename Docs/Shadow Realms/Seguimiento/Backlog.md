@@ -11,6 +11,7 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 
 ## Resumen (estado al 2026-12-22)
 
+- [[Opciones, teclas y español]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
 - [[Santuarios que caen y se renuevan, y núcleo del hub]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
 - [[Pantalla de resultado y fichas con íconos]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
 - [[Intro animada en Enemy Studio]] — Estado: En pausa hasta cerrar el juego; Probado: No; Fecha: 2026-12-25
@@ -25,7 +26,7 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[MD15 Balance, ritmo y recorte]] — Estado: Hecho; Probado: No; Fecha: 2026-11-16; Commit: A 3e054db · B 962662e · C 1fa6c22 · D+E 96f7792 · F b017f6f
 - [[MD05 Niebla y zoom]] — Estado: Hecho (conflicto resuelto por el MD 15); Probado: Parcial; Fecha: 2026-11-06; Commit: 5e8d039 + 3e054db
 - [[MD14 Optimización y game feel]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-09; Commit: c616aa4 + 49ce8f6
-- [[MD09 B - '+N cells' siempre da +5]] — Estado: Pendiente de decisión; Probado: Sí; Fecha: 2026-11-06; Commit: b94514f
+- [[MD09 B - '+N cells' siempre da +5]] — Estado: Hecho; Probado: Sí; Fecha: 2026-11-06; Commit: b94514f
 - [[Revisión de criterios MD 01–09 (antes del MD 10)]] — Estado: Pendiente de decisión; Probado: Parcial; Fecha: 2026-11-07
 - [[MD09 E - _Dissolve en el shader de niebla]] — Estado: Falta en el Editor; Probado: Sí; Fecha: 2026-11-06; Commit: 7bbdbdb
 - [[MD04 Modificadores]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-11-06; Commit: e098157

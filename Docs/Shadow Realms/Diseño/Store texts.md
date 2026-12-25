@@ -73,7 +73,7 @@ En el [b]Reino Mortal[/b] das forma al camino. En el [b]Reino de las Sombras[/b]
 
 [h2]Torretas a las que les importa dónde están[/h2]
 [list]
-[*][b]11 torretas, cada una con una tarea clara:[/b] desde la Ballista, que atraviesa filas enteras, hasta el Rift Cannon, más fuerte cuanto más tiempo te quedas en un reino.
+[*][b]11 torretas, cada una con una tarea clara:[/b] desde la Balista, que atraviesa filas enteras, hasta el Cañón de Grieta, más fuerte cuanto más tiempo te quedas en un reino.
 [*][b]Sinergias.[/b] Las torretas ganan poder con las piezas que tienen al lado, y las zonas más grandes dan bonos más grandes.
 [*][b]Choques de elementos.[/b] Junta fuego y hielo para crear vapor. Junta veneno y fuego, y los muertos explotan.
 [*][b]Sin oro ni menús de mejoras.[/b] Coloca una copia de algo que ya tienes y todas suben de nivel, sin límite.
@@ -99,6 +99,6 @@ Tower Defense, Roguelite, Strategy, Voxel, Dark Fantasy, Base Building, Singlepl
 ## Before publishing
 
 - Every number comes from the [[GDD]]. If the release content changes, change these texts too.
-- The game ships in English only. Steam must list only English as interface language, even with a Spanish page.
+- The game ships in English and Latin American Spanish. Steam must list both as interface languages, without audio.
 - System requirements are missing: they have to be measured with a build.
 - Declare the use of AI tools in the content survey.

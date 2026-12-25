@@ -35,7 +35,7 @@ Shadow Realms is a tower defense with roguelite elements and a unique mechanic: 
 
 ## 1.4 Language
 
-The first version will be released in English to reach the largest possible player base. Translations will be added later.
+English and Latin American Spanish. The first time the game uses the language of the system, and it can be changed in Options at any moment, even during a run. More translations may come later.
 
 ## 1.5 Platform
 
@@ -564,14 +564,18 @@ A practice run of 19 steps: the map (core, camera, fog, shrines, lair, reward zo
 - **V**: hide the modifier panel to look at the board
 - **Escape**: close the open panel, or pause
 
-Keyboard and mouse only. Keys cannot be changed yet.
+Keyboard and mouse only. The keys to move, zoom, switch realm, look at the board and place a tile can be changed in Options. If a key is already in use, the two actions trade keys. Escape, the numbers, the arrows and the mouse are fixed.
 
 ### 3.1.2 Options and Accessibility
 
-- Music and effects volume, resolution and screen mode.
+- The same panel opens from the menu and from the pause, with four tabs: General, Sound, Screen and Controls.
+- Language: English or Spanish.
+- Music and effects volume.
+- Window mode (borderless, fullscreen or windowed), resolution and quality (Low, Medium or High).
+- Keys, with a button to restore them.
 - Reduce flashes: lowers the flash when the core is hit and removes the shake.
 - Effects are told apart by color and also by the shape of the tile (lava, ice, rails, poison).
-- Pending for the release: key rebinding and text size.
+- Pending for the release: text size.
 
 ## 3.2 Scenes
 
@@ -688,3 +692,4 @@ Dates, order and risks in the [[Roadmap]].
 - **2026-12-25**: One Feature Design Document per mechanic ([[Features]]). Added controls, options and accessibility, core health and end of the run, visual identity, technical specifications and release requirements. The release no longer has a fixed date: it follows the [[Roadmap]].
 - **2026-12-25**: Zones 4 and 5, final battle on wave 51, shrines and boss lair, a look per zone, and a new tutorial with first time tips. The release ships with the 51 waves.
 - **2026-12-25**: Every change of zone brings down the unused shrines and lair, each with its own collapse, and new ones appear near the open ends of the road.
+- **2026-12-25**: Spanish added. Options panel with language, window mode, resolution, quality and keys. Tile cards no longer show the number of path cells.

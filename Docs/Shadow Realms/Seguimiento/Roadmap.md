@@ -44,7 +44,7 @@ Two paths. The first one is recommended.
 - Play the 51 waves from start to end, at least 3 times, with a clean save and with everything unlocked.
 - Play the new tutorial (19 steps) by hand and with someone who never saw the game.
 - Fix every blocking bug. Measure time per run and FPS in a build, not in the Editor.
-- Close the open decisions: camera height, +N cells label, Big Goblin auras, start of the next wave.
+- Close the open decisions: camera height, Big Goblin auras, start of the next wave.
 - **Done when**: three people finish a run without help and without a blocking bug.
 
 ### M2. Balance and playtest (weeks 2 to 6)
@@ -67,7 +67,7 @@ Two paths. The first one is recommended.
 - Install the Steamworks SDK (Steamworks.NET or Facepunch).
 - Move the save from `PlayerPrefs` to a file and connect Steam Cloud.
 - Achievements: 12 to 20, with bosses, first victory, Collapse 1, 5 and 10, and one per legendary group.
-- Options: key rebinding, resolution, window mode and quality. Today `ForceDefaultResolution` forces 1920x1080 in exclusive full screen.
+- ~~Options: key rebinding, resolution, window mode and quality.~~ Done, see [[Opciones, teclas y español]]. Resolution and window mode still have to be tested in a build.
 - Remove debug keys and cheats from the release build.
 - Test 16:10, 21:9 and Steam Deck (1280x800).
 - Crash reports.
