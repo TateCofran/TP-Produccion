@@ -11,6 +11,10 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 
 ## Resumen (estado al 2026-12-22)
 
+- [[Santuarios que caen y se renuevan, y núcleo del hub]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
+- [[Pantalla de resultado y fichas con íconos]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
+- [[Intro animada en Enemy Studio]] — Estado: En pausa hasta cerrar el juego; Probado: No; Fecha: 2026-12-25
+- [[Zonas, santuarios, jefe final y tutorial en Unity]] — Estado: Hecho, falta balance; Probado: Parcial; Fecha: 2026-12-25
 - [[Niebla nueva en Enemy Studio]] — Estado: Implementado en Unity; Probado: Parcial; Fecha: 2026-12-22
 - [[Salas del hub en Enemy Studio]] — Estado: Implementado en Unity; Probado: Parcial; Fecha: 2026-12-22
 - [[Detalle voxel e impactos de torretas]] — Estado: Falta en el Editor; Probado: Sí, automático; Fecha: 2026-12-22
@@ -56,3 +60,4 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[Bifurcaciones, injerto, transiciones y rendimiento]] — Estado: Implementado en Unity; Probado: Sí, falta una partida completa; Fecha: 2026-12-24
 - [[Sinergias y tiles unidos]] — Estado: Implementado en Unity; Probado: Sí; Fecha: 2026-12-24
 - [[GDD al día y limpieza]] — Estado: Hecho; Probado: No; Fecha: 2026-12-24
+- [[Zonas, santuarios y jefe final en Enemy Studio]] — Estado: Pasado a Unity, falta balance; Probado: No; Fecha: 2026-12-24
