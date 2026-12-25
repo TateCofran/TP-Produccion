@@ -1,9 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Result of the run: realm XP, what was unlocked, the numbers of the run and the buttons.</summary>
+/// <summary>
+/// Result of the run, in one fixed screen: how far it got, the run on the left, what it gave on the right and the buttons.
+/// Icons carry the meaning and the names show on hover.
+/// </summary>
 [DisallowMultipleComponent]
 public class ResultProgressionUI : MonoBehaviour
 {
@@ -18,13 +23,16 @@ public class ResultProgressionUI : MonoBehaviour
     [SerializeField] private AudioClip levelUpClip;
     [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
 
-    private RectTransform root, extras;
+    private const float Width = 1620f, Height = 960f, RewardsWidth = 900f;
+
+    private RectTransform root, notes, unlocks;
 
     private class RealmBar
     {
         public RectTransform holder;
         public UiCubes fill;
-        public TextMeshProUGUI level, text;
+        public TextMeshProUGUI level, gained, text;
+        public RectTransform next;
     }
     private AudioSource source;
 
@@ -52,76 +60,143 @@ public class ResultProgressionUI : MonoBehaviour
         var back = UiKit.Fill(canvasGo.transform, "Back");
         UiKit.Image(back, new Color32(0x14, 0x13, 0x1d, 255), true);
 
-        root = UiKit.Sized(back, "Result", new Vector2(1080f, 0f));
+        root = UiKit.Sized(back, "Result", new Vector2(Width, Height));
         UiKit.Slab(root, "Slab", true);
-        var column = UiKit.Column(root, 15f, 40, 36, true);
-        column.padding.bottom = 45;
+        UiKit.Column(root, 18f, 42, 30).padding.bottom = 42;
 
         var gm = GameManager.Instance;
         bool won = gm != null && gm.PlayerHasWon;
         UiKit.Title(root, "Title", won ? "Victory" : "The core has fallen", 72f, TextAlignmentOptions.Center, won ? UiKit.Gold : new Color32(0xff, 0x7f, 0x81, 255));
-        UiKit.Text(root, "Wave", $"Wave {RunStats.WaveReached} of {Mathf.Max(1, RunStats.MaxWaves)}", 24f, TextAlignmentOptions.Center, UiKit.Ink2);
-        Gap(8f);
+        BuildRoad(won);
+
+        var body = UiKit.Fill(root, "Body");
+        UiKit.Row(body, 30f, TextAnchor.UpperLeft).childForceExpandHeight = true;
+        UiKit.Size(body, -1f, -1f).flexibleHeight = 1f;
+        var run = UiKit.Fill(body, "Run");
+        UiKit.Column(run, 9f);
+        UiKit.Size(run, 0f, -1f, 1f);
+        Heading(run, "Your run");
+        BuildRun(run, gm);
 
         var result = ProgressionStore.LastRun;
         RealmBar mortal = null, shadow = null;
         if (result != null)
         {
-            var bars = UiKit.Fill(root, "Realms");
-            UiKit.Row(bars, 27f, TextAnchor.UpperLeft);
+            var rewards = UiKit.Fill(body, "Rewards");
+            UiKit.Column(rewards, 9f);
+            UiKit.Size(rewards, RewardsWidth, -1f, 0f); // without the 0 it takes the share of its children
+            Heading(rewards, "Rewards");
+            var bars = UiKit.Fill(rewards, "Realms");
+            UiKit.Row(bars, 9f, TextAnchor.UpperLeft);
             mortal = BuildBar(bars, true);
             shadow = BuildBar(bars, false);
+            notes = UiKit.Fill(rewards, "Notes");
+            UiKit.Row(notes, 6f).childAlignment = TextAnchor.MiddleLeft;
+            UiKit.Size(notes, -1f, 42f);
+            unlocks = UiKit.Fill(rewards, "Unlocks");
+            UiKit.Column(unlocks, 9f);
+            UiKit.Size(unlocks, -1f, -1f).flexibleHeight = 1f;
         }
-        extras = UiKit.Fill(root, "Extras");
-        UiKit.Column(extras, 12f, 0, 9);
-        Gap(4f);
-
-        var facts = UiKit.Fill(root, "Facts");
-        UiKit.Row(facts, 4.5f);
-        int seconds = gm != null ? Mathf.FloorToInt(gm.timePlayed) : 0;
-        BuildFact(facts, "Time", $"{seconds / 60:00}:{seconds % 60:00}");
-        BuildFact(facts, "Enemies killed", (gm != null ? gm.totalEnemiesKilled : 0).ToString());
-        BuildFact(facts, "Waves cleared", (gm != null ? gm.wavesCompleted : 0).ToString());
-        var best = UiKit.Fill(root, "Best");
-        UiKit.Row(best, 4.5f);
-        BuildBest(best, "Best turret", RunStats.TurretMvp);
-        BuildBest(best, "Best tile", RunStats.TileMvp);
-        Gap(8f);
 
         var actions = UiKit.Fill(root, "Actions");
         UiKit.Row(actions, 14f);
         AddAction(actions, "Retry", true, () => GameManager.Instance?.OnPlayAgainButton());
         AddAction(actions, "Main menu", false, () => GameManager.Instance?.OnMainMenuButton());
 
+        Canvas.ForceUpdateCanvases(); // the bars take their size from the layout
         if (result != null) StartCoroutine(Animate(result, mortal, shadow));
         else Finished = true;
     }
 
-    private void Gap(float height) => UiKit.Size(UiKit.Fill(root, "Gap"), -1f, height);
+    private static void Heading(RectTransform into, string text) => UiKit.Title(into, "Heading", text, 34f, TextAlignmentOptions.Left, UiKit.Ink2);
 
-    private static void BuildFact(RectTransform row, string label, string value)
+    /// <summary>The waves as a road: it fills up to where the run ended, with a skull on each boss that lights up when it was cleared.</summary>
+    private void BuildRoad(bool won)
     {
-        var cell = UiKit.Fill(row, label);
-        UiKit.Box(cell, UiKit.Well);
-        UiKit.Column(cell, 0f, 21, 15);
-        UiKit.Size(cell, 0f, -1f, 1f);
-        UiKit.Text(cell, "Label", label, 20f, TextAlignmentOptions.Left, UiKit.Ink2);
-        UiKit.Title(cell, "Value", value, 46f, TextAlignmentOptions.Left, UiKit.Ink);
+        int max = Mathf.Max(1, RunStats.MaxWaves), reached = Mathf.Clamp(RunStats.WaveReached, 0, max);
+        int cleared = won ? max : reached - 1;
+        var road = UiKit.Fill(root, "Road");
+        UiKit.Row(road, 21f);
+        UiKit.Size(road, -1f, 72f);
+        var count = UiKit.Title(road, "Wave", $"Wave {reached}<size=65%><color=#{ColorUtility.ToHtmlStringRGB(UiKit.Ink2)}> / {max}", 46f, TextAlignmentOptions.Left, UiKit.Ink);
+        count.textWrappingMode = TextWrappingModes.NoWrap;
+        UiKit.Size(count, 210f, -1f);
+
+        var area = UiKit.Fill(road, "Area");
+        UiKit.Size(area, 0f, 72f, 1f);
+        var line = UiKit.Rect(area, "Line", Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 24f));
+        UiKit.Bar(line, won ? "CubeGold" : "CubeThreat").Set((float)(won ? max : reached) / max);
+        for (int wave = WaveManager.WavesPerZone; wave < max + WaveManager.WavesPerZone; wave += WaveManager.WavesPerZone)
+        {
+            bool last = wave >= max;
+            int at = Mathf.Min(wave, max);
+            bool done = at <= cleared;
+            var spot = UiKit.Rect(area, "Boss" + at, new Vector2((float)at / max, 1f), new Vector2((float)at / max, 1f), Vector2.zero, Vector2.zero);
+            spot.sizeDelta = new Vector2(39f, 39f);
+            // The last two are one wave apart
+            spot.anchoredPosition = new Vector2(last ? -18f : max - at < 3 ? -66f : 0f, -19.5f);
+            var glyph = UiKit.Image(spot, done ? UiKit.Gold : new Color32(0x4a, 0x47, 0x60, 255), true);
+            glyph.sprite = UiKit.Sprite(last ? "Crown" : "Skull");
+            glyph.preserveAspect = true;
+            var tip = spot.gameObject.AddComponent<TooltipArea>();
+            tip.head = last ? "Final battle" : $"Boss, wave {at}";
+            tip.text = done ? "Defeated" : "Not defeated";
+        }
     }
 
-    private static void BuildBest(RectTransform row, string label, RunStats.Entry entry)
+    private static void BuildRun(RectTransform into, GameManager gm)
+    {
+        int seconds = gm != null ? Mathf.FloorToInt(gm.timePlayed) : 0;
+        var facts = UiKit.Fill(into, "Facts");
+        UiKit.Row(facts, 9f);
+        BuildFact(facts, "Clock", "Time", $"{seconds / 60:00}:{seconds % 60:00}");
+        BuildFact(facts, "Skull", "Enemies killed", (gm != null ? gm.totalEnemiesKilled : 0).ToString());
+        BuildBest(into, "Best turret", RunStats.TurretMvp);
+        BuildBest(into, "Best tile", RunStats.TileMvp);
+    }
+
+    private static void BuildFact(RectTransform row, string glyph, string label, string value)
     {
         var cell = UiKit.Fill(row, label);
+        UiKit.Box(cell, UiKit.Well, true);
+        UiKit.Row(cell, 15f, TextAnchor.MiddleCenter, 15, 12);
+        UiKit.Size(cell, 0f, 84f, 1f);
+        UiKit.Glyph(cell, glyph, UiKit.Ink2, 42f);
+        UiKit.Title(cell, "Value", value, 46f, TextAlignmentOptions.Left, UiKit.Ink).textWrappingMode = TextWrappingModes.NoWrap;
+        cell.gameObject.AddComponent<TooltipArea>().text = label;
+    }
+
+    private static void BuildBest(RectTransform into, string label, RunStats.Entry entry)
+    {
+        var cell = UiKit.Fill(into, label);
         UiKit.Box(cell, UiKit.Well);
-        UiKit.Row(cell, 15f, TextAnchor.MiddleLeft, 21, 10);
-        UiKit.Size(cell, 0f, 96f, 1f);
+        UiKit.Row(cell, 18f, TextAnchor.MiddleLeft, 18, 12);
+        UiKit.Size(cell, -1f, 159f);
         var art = UiKit.Fill(cell, "Art");
-        UiKit.Size(art, 84f, 76f);
+        UiKit.Size(art, 132f, 126f);
         if (entry != null) UiKit.Icon(art, "Icon", entry.tile, entry.turret, false);
-        string text = entry == null
-            ? $"{label}\n<color=#{ColorUtility.ToHtmlStringRGB(UiKit.Ink)}>No damage dealt</color>"
-            : $"{label}\n<b><size=125%><color=#{ColorUtility.ToHtmlStringRGB(UiKit.Ink)}>{entry.displayName}</color></size></b>\n{entry.damage:0} damage, {entry.kills} kills, Lv {entry.maxLevel}";
-        UiKit.Size(UiKit.Text(cell, "Text", text, 19f, TextAlignmentOptions.Left, UiKit.Ink2), 0f, -1f, 1f);
+
+        var text = UiKit.Fill(cell, "Text");
+        UiKit.Column(text, 3f);
+        UiKit.Size(text, 0f, -1f, 1f);
+        var head = UiKit.Fill(text, "Head");
+        UiKit.Row(head, 7f);
+        UiKit.Glyph(head, "Crown", UiKit.Gold, 22f);
+        UiKit.Text(head, "Label", label, 19f, TextAlignmentOptions.Left, UiKit.Gold, true);
+        UiKit.Title(text, "Name", entry != null ? entry.displayName : "No damage dealt", 38f, TextAlignmentOptions.Left, entry != null ? UiKit.Ink : UiKit.Ink2);
+        if (entry == null) return;
+        var stats = UiKit.Fill(text, "Stats");
+        UiKit.Row(stats, 6f);
+        PieceFacts.Chip(stats, "Sword", UiKit.Ink2, Short(entry.damage));
+        PieceFacts.Chip(stats, "Skull", UiKit.Ink2, entry.kills.ToString());
+        PieceFacts.Chip(stats, null, UiKit.Ink2, $"Lv {entry.maxLevel}");
+    }
+
+    /// <summary>12345 reads 12.3k.</summary>
+    public static string Short(float number)
+    {
+        var plain = System.Globalization.CultureInfo.InvariantCulture;
+        return number >= 999950f ? (number / 1000000f).ToString("0.#", plain) + "M" : number >= 10000f ? (number / 1000f).ToString("0.#", plain) + "k" : number.ToString("0", plain);
     }
 
     private static void AddAction(RectTransform row, string label, bool primary, System.Action onClick)
@@ -132,18 +207,26 @@ public class ResultProgressionUI : MonoBehaviour
 
     private static RealmBar BuildBar(RectTransform row, bool normal)
     {
+        var tone = normal ? UiKit.NormalColor : UiKit.OtherColor;
         var bar = new RealmBar { holder = UiKit.Fill(row, normal ? "Mortal" : "Shadow") };
-        UiKit.Column(bar.holder, 9f);
+        UiKit.Box(bar.holder, UiKit.Well);
+        UiKit.Column(bar.holder, 6f, 15, 12);
         UiKit.Size(bar.holder, 0f, -1f, 1f);
         var head = UiKit.Fill(bar.holder, "Head");
         UiKit.Row(head, 12f);
-        UiKit.Essence(head, normal, 27f);
-        UiKit.Size(UiKit.Text(head, "Realm", normal ? WorldNames.Mortal : WorldNames.Shadow, 23f, TextAlignmentOptions.Left, normal ? UiKit.NormalColor : UiKit.OtherColor, true), -1f, -1f, 1f);
-        bar.level = UiKit.Text(head, "Level", "Lv 1", 23f, TextAlignmentOptions.Right, UiKit.Ink, true);
+        UiKit.Essence(head, normal, 36f);
+        bar.level = UiKit.Title(head, "Level", "Lv 1", 42f, TextAlignmentOptions.Left, UiKit.Ink);
+        UiKit.Size(bar.level, -1f, -1f, 1f);
+        bar.gained = UiKit.Title(head, "Gained", string.Empty, 34f, TextAlignmentOptions.Right, tone);
+        bar.gained.textWrappingMode = TextWrappingModes.NoWrap;
         var area = UiKit.Fill(bar.holder, "Bar");
         UiKit.Size(area, -1f, 27f);
         bar.fill = UiKit.Bar(area, normal ? "CubeMortal" : "CubeShadow");
-        bar.text = UiKit.Text(bar.holder, "Xp", string.Empty, 20f, TextAlignmentOptions.Left, UiKit.Ink2);
+        bar.next = UiKit.Fill(bar.holder, "Next");
+        UiKit.Row(bar.next, 6f);
+        UiKit.Size(bar.next, -1f, 48f);
+        bar.text = UiKit.Text(bar.next, "Xp", string.Empty, 20f, TextAlignmentOptions.Left, UiKit.Ink2);
+        UiKit.Size(bar.text, -1f, -1f, 1f);
         return bar;
     }
 
@@ -166,24 +249,49 @@ public class ResultProgressionUI : MonoBehaviour
             yield return null;
         }
 
-        BuildRunNotes(result);
-        BuildUnlockCards(result);
+        BuildNext(mortal, true, lastNormalLevel);
+        BuildNext(shadow, false, lastOtherLevel);
+        BuildNotes(result);
+        BuildUnlocks(result);
         Finished = true;
     }
 
-    public string NotesText { get; private set; }
-
-    private void BuildRunNotes(RunProgressResult result)
+    /// <summary>Beside the XP that is left, what the next level opens.</summary>
+    private static void BuildNext(RealmBar bar, bool normal, int level)
     {
-        var lines = new System.Collections.Generic.List<string>();
-        foreach (var m in result.milestones)
-            if (m != null) lines.Add($"{m.label}  +{m.xp} XP");
-        if (result.collapseLevel > 0) lines.Add($"Collapse {result.collapseLevel}");
-        if (result.collapseUnlocked > 0) lines.Add($"Collapse {result.collapseUnlocked} unlocked");
-        if (lines.Count == 0) return;
+        var table = ProgressionStore.Table;
+        if (table == null) return;
+        var items = new List<UnlockedItem>();
+        ProgressionStore.AppendUnlocks(items, table.GetLevel(normal, level + 1), normal);
+        if (items.Count == 0) return;
+        UiKit.Glyph(bar.next, "Lock", UiKit.Ink2, 22f);
+        for (int i = 0; i < items.Count && i < 4; i++) BuildPiece(bar.next, items[i], 48f);
+    }
 
-        NotesText = string.Join("\n", lines);
-        UiKit.Text(extras, "RunNotes", NotesText, 20f, TextAlignmentOptions.Center, UiKit.Gold, true);
+    /// <summary>First victories over a boss and the Collapse, as gold plates.</summary>
+    private void BuildNotes(RunProgressResult result)
+    {
+        // With more than three there is only room for the numbers
+        bool names = result.milestones.Count <= 2;
+        foreach (var m in result.milestones)
+        {
+            if (m == null) continue;
+            string who = m.label.Replace("First time: ", string.Empty).Replace(" defeated", string.Empty);
+            Note(who == "Victory" ? "Crown" : "Skull", names ? $"{who}  +{m.xp}" : $"+{m.xp}", m.label, $"+{m.xp} XP in both realms");
+        }
+        if (result.collapseUnlocked > 0) Note("Fire", names ? $"Collapse {result.collapseUnlocked}" : result.collapseUnlocked.ToString(), $"Collapse {result.collapseUnlocked} unlocked", "A harder run, in the Collection");
+        else if (result.collapseLevel > 0) Note("Fire", $"Collapse {result.collapseLevel}", null, "Difficulty of this run");
+        if (notes.childCount == 0) notes.gameObject.SetActive(false);
+    }
+
+    private void Note(string glyph, string text, string head, string tip)
+    {
+        var chip = PieceFacts.Chip(notes, glyph, UiKit.Gold, text);
+        chip.GetComponent<Image>().raycastTarget = true;
+        chip.GetComponentInChildren<TMP_Text>().color = UiKit.Gold;
+        var area = chip.gameObject.AddComponent<TooltipArea>();
+        area.head = head;
+        area.text = tip;
     }
 
     private int Step(int before, int after, float eased, int gained, RealmBar bar, int lastLevel)
@@ -192,7 +300,9 @@ public class ResultProgressionUI : MonoBehaviour
         int level = ProgressionStore.LevelForXp(xp, out int into, out int needed);
         bar.fill.Set(needed > 0 ? (float)into / needed : 1f);
         bar.level.text = $"Lv {level}";
-        bar.text.text = needed > 0 ? $"+{gained} XP, {into} / {needed}" : $"+{gained} XP, max level";
+        // The milestones give XP too
+        bar.gained.text = $"+{(after > before ? after - before : gained)} XP";
+        bar.text.text = needed > into ? $"{needed - into} XP to Lv {level + 1}" : "Max level";
         if (level > lastLevel)
         {
             LevelUpsPlayed += level - lastLevel;
@@ -218,37 +328,79 @@ public class ResultProgressionUI : MonoBehaviour
         Destroy(flash.gameObject);
     }
 
-    private void BuildUnlockCards(RunProgressResult result)
+    /// <summary>Everything new, as icons in the same order: tiles, turrets and runes. They get smaller so all of them fit.</summary>
+    private void BuildUnlocks(RunProgressResult result)
     {
-        if (result.unlocked.Count == 0) return;
-        var area = UiKit.Fill(extras, "Unlocks");
-        // The first victory unlocks a lot at once
-        int count = result.unlocked.Count;
-        int columns = count > 16 ? 10 : count > 6 ? 8 : 6;
-        var grid = area.gameObject.AddComponent<GridLayoutGroup>();
-        grid.spacing = new Vector2(6f, 6f);
-        grid.childAlignment = TextAnchor.MiddleCenter;
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = columns;
-        grid.cellSize = new Vector2(994f / columns - 6f, count > 6 ? 124f : 172f);
-        foreach (var item in result.unlocked)
+        var items = result.unlocked.OrderBy(i => i.kind).ToList();
+        var head = UiKit.Fill(unlocks, "Head");
+        UiKit.Row(head, 9f);
+        if (items.Count == 0)
         {
-            var card = UiKit.Fill(area, "Unlock");
-            UiKit.Slab(card, item.IsLegendary ? "BlockGold" : "Block");
-            var iconArea = UiKit.Rect(card, "IconArea", new Vector2(0.12f, 0.5f), new Vector2(0.88f, 0.92f), Vector2.zero, Vector2.zero);
-            if (item.kind == UnlockedItem.Kind.Modifier)
-            {
-                var glyph = UiKit.Glyph(iconArea, "Core", GameHud.ColorOf(item.modifier.category), count > 6 ? 42f : 60f);
-                if (item.modifier.icon != null) glyph.sprite = item.modifier.icon;
-            }
-            else UiKit.Icon(iconArea, "Icon", item.tile, item.turret, false);
-            var name = UiKit.Text(card, "Name", $"{item.DisplayName}\n<size=80%><color=#{ColorUtility.ToHtmlStringRGB(UiKit.Ink2)}>{item.Caption}", 18f, TextAlignmentOptions.Center, item.IsLegendary ? UiKit.Gold : UiKit.Ink, true);
-            name.rectTransform.anchorMax = new Vector2(1f, 0.5f);
-            name.margin = new Vector4(6f, 0f, 6f, 12f);
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 12f;
-            name.fontSizeMax = 18f;
+            UiKit.Text(head, "None", "No unlocks this time", 22f, TextAlignmentOptions.Left, UiKit.Ink2);
+            return;
+        }
+        var title = UiKit.Title(head, "Title", $"{items.Count} new", 34f, TextAlignmentOptions.Left, UiKit.Gold);
+        title.textWrappingMode = TextWrappingModes.NoWrap;
+        UiKit.Size(UiKit.Fill(head, "Space"), 0f, 1f, 1f);
+        foreach (var (kind, glyph) in new[] { (UnlockedItem.Kind.Tile, "Tile"), (UnlockedItem.Kind.Turret, "Turret"), (UnlockedItem.Kind.Modifier, "Core") })
+        {
+            int count = items.Count(i => i.kind == kind);
+            if (count == 0) continue;
+            UiKit.Glyph(head, glyph, UiKit.Ink2, 27f);
+            UiKit.Title(head, "Count", count.ToString(), 30f, TextAlignmentOptions.Left, UiKit.Ink).margin = new Vector4(0f, 0f, 12f, 0f);
+        }
+
+        var area = UiKit.Fill(unlocks, "Grid");
+        UiKit.Size(area, -1f, -1f).flexibleHeight = 1f;
+        Canvas.ForceUpdateCanvases();
+        const float gap = 6f;
+        float size = CellSize(items.Count, area.rect.size, gap);
+        var grid = area.gameObject.AddComponent<GridLayoutGroup>();
+        grid.spacing = new Vector2(gap, gap);
+        grid.cellSize = new Vector2(size, size);
+        foreach (var item in items)
+        {
+            BuildPiece(area, item, size);
             CardsShown++;
         }
+    }
+
+    /// <summary>Biggest square, up to 105, with which count of them fit in the area.</summary>
+    public static float CellSize(int count, Vector2 area, float gap)
+    {
+        for (float size = 105f; size > 36f; size -= 3f)
+            if (Mathf.Floor((area.x + gap) / (size + gap)) * Mathf.Floor((area.y + gap) / (size + gap)) >= count) return size;
+        return 36f;
+    }
+
+    /// <summary>Icon of a tile, a turret or a rune. The mouse over it says what it does.</summary>
+    private static void BuildPiece(RectTransform into, UnlockedItem item, float size)
+    {
+        var card = UiKit.Fill(into, item.DisplayName);
+        UiKit.Size(card, size, size);
+        UiKit.Slab(card, item.IsLegendary ? "BlockGold" : "Block", true);
+        var inner = UiKit.Rect(card, "IconArea", new Vector2(0.1f, 0.16f), new Vector2(0.9f, 0.92f), Vector2.zero, Vector2.zero);
+        if (item.kind == UnlockedItem.Kind.Modifier)
+        {
+            var glyph = UiKit.Glyph(inner, "Core", GameHud.ColorOf(item.modifier.category), size * 0.55f);
+            if (item.modifier.icon != null) glyph.sprite = item.modifier.icon;
+        }
+        else UiKit.Icon(inner, "Icon", item.tile, item.turret, false);
+        UiMotion.Add(card);
+
+        if (item.kind == UnlockedItem.Kind.Modifier)
+        {
+            var tip = card.gameObject.AddComponent<TooltipArea>();
+            tip.head = item.DisplayName;
+            tip.text = item.modifier.description;
+            return;
+        }
+        var hover = card.gameObject.AddComponent<HoverArea>();
+        hover.onEnter = () => OptionTooltip.Show(rows =>
+        {
+            if (item.tile != null) PieceFacts.Build(rows, item.tile, null);
+            else PieceFacts.Build(rows, item.turret, null);
+        }, card, item.DisplayName);
+        hover.onExit = OptionTooltip.HideTooltip;
     }
 }

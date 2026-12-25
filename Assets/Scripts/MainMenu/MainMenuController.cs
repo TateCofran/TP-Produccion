@@ -9,6 +9,7 @@ public class MainMenuController : MonoBehaviour
     public void OnTutorialButton()
     {
         TutorialProgress.ForceTutorialThisRun = true;
+        FirstTimeTips.ResetSeen();
         SceneManager.LoadScene(gameSceneName);
     }
 
@@ -23,6 +24,15 @@ public class MainMenuController : MonoBehaviour
         TutorialProgress.ForceTutorialThisRun = false;
         RunLoadout.EnsureInitialized();
         SceneManager.LoadScene(gameSceneName);
+    }
+
+    /// <summary>
+    /// The options live with the sound, in the object that survives the change of scene. Coming back from a run, the copy
+    /// of this scene is destroyed: the button cannot point at it.
+    /// </summary>
+    public void OnOptionsButton()
+    {
+        if (SoundManager.instance != null && SoundManager.instance.TryGetComponent<OptionsMenu>(out var options)) options.BackToOptions();
     }
 
     private bool TryOpenLoadout()

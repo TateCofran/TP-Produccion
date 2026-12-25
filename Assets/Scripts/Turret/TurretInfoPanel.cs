@@ -228,6 +228,8 @@ public class TurretInfoPanel : MonoBehaviour
         if (_stats != null && _stats.HasExternalBuff)
             infoBuilder.Append($"Banner: +{(_stats.ExternalDamageMultiplier - 1f) * 100f:0}% damage, +{(_stats.ExternalFireRateMultiplier - 1f) * 100f:0}% fire rate\n");
 
+        if (_stats != null) infoBuilder.Append(_stats.ShrineInfo);
+
         if (WardenRegistry.IsProtected(_current))
             infoBuilder.Append("Protected by a Warden\n");
 

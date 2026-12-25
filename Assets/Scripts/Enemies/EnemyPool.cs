@@ -25,6 +25,11 @@ public class EnemyPool : MonoBehaviour
     [SerializeField] private GameObject bigEnemyPrefab3;
     [SerializeField] private GameObject miniBossPrefab3;
     [SerializeField] private GameObject bossPrefab3;
+
+    [Header("Later zones")]
+    [Tooltip("Enemies from zone 4 on. They are created while the zone before them is played, not at the start.")]
+    [SerializeField] private GameObject[] laterPrefabs = new GameObject[0];
+
     [Header("Pool")]
     [SerializeField] private int initialSizePerType = 10;
     [SerializeField] private Transform poolRoot;
@@ -71,6 +76,39 @@ public class EnemyPool : MonoBehaviour
 
             if (!prefab) continue;
             Prewarm(type, initialSizePerType);
+        }
+
+        foreach (var prefab in laterPrefabs)
+        {
+            if (prefab == null || !prefab.TryGetComponent<Enemy>(out var enemy) || enemy.Data == null) continue;
+            prefabMap[enemy.Type] = prefab;
+            pools[enemy.Type] = new Queue<GameObject>();
+            totalInstantiated[enemy.Type] = 0;
+        }
+    }
+
+    private const int WavesAhead = 3;
+    private readonly Queue<EnemyType> toCreate = new();
+    private int readyZone = 3;
+
+    // One each frame, so it is never noticed
+    private void Update()
+    {
+        var waves = WaveManager.Instance;
+        if (waves == null || laterPrefabs.Length == 0) return;
+        if (toCreate.Count > 0)
+        {
+            var go = CreateNew(toCreate.Dequeue());
+            if (go != null) ReturnEnemy(go);
+            return;
+        }
+        if (readyZone >= WaveManager.ZoneCount || WaveManager.GetZone(waves.GetCurrentWave() + WavesAhead) <= readyZone) return;
+        readyZone++;
+        foreach (var type in prefabMap.Keys)
+        {
+            if ((int)type < (int)EnemyType.Minion4 || EnemyTypes.Zone(type) != readyZone) continue;
+            int count = EnemyTypes.IsBoss(type) ? 1 : EnemyTypes.IsMiniBoss(type) ? 3 : initialSizePerType;
+            for (int i = 0; i < count; i++) toCreate.Enqueue(type);
         }
     }
 

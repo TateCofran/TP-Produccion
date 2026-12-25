@@ -22,6 +22,7 @@ public class OptionTooltip : MonoBehaviour
 
     private Canvas canvas;
     private TMP_Text headLabel;
+    private RectTransform rows;
 
     private void Awake()
     {
@@ -45,6 +46,14 @@ public class OptionTooltip : MonoBehaviour
         if (string.IsNullOrEmpty(text) || anchor == null) return;
         var tooltip = GetOrCreate(anchor);
         if (tooltip != null) tooltip.ShowInternal(text, anchor, head);
+    }
+
+    /// <summary>Same box with icons in place of text. build fills a column.</summary>
+    public static void Show(System.Action<RectTransform> build, RectTransform anchor, string head)
+    {
+        if (build == null || anchor == null) return;
+        var tooltip = GetOrCreate(anchor);
+        if (tooltip != null) tooltip.ShowRows(build, anchor, head);
     }
 
     public static void HideTooltip()
@@ -111,28 +120,70 @@ public class OptionTooltip : MonoBehaviour
         EnsureBuilt();
         // Texts that were never active measure almost zero
         panel.gameObject.SetActive(true);
+        ClearRows();
+        label.gameObject.SetActive(true);
         label.text = text;
 
         bool hasHead = !string.IsNullOrEmpty(head);
         float limit = hasHead ? HeadWidth : maxWidth, headHeight = 0f;
         float width = Mathf.Min(limit, label.GetPreferredValues(text, limit, 0f).x);
+        SetHead(head);
         if (hasHead)
         {
-            if (headLabel == null)
-            {
-                headLabel = UiKit.Title(panel, "Head", string.Empty, 32f, TextAlignmentOptions.Top, UiKit.Ink);
-                headLabel.lineSpacing = -20f;
-                headLabel.rectTransform.offsetMin = padding;
-                headLabel.rectTransform.offsetMax = -padding;
-            }
-            headLabel.text = head;
             width = Mathf.Max(width, Mathf.Min(limit, headLabel.GetPreferredValues(head, limit, 0f).x));
             headHeight = headLabel.GetPreferredValues(head, width, 0f).y + padding.y;
         }
-        if (headLabel != null) headLabel.gameObject.SetActive(hasHead);
         label.rectTransform.offsetMax = -padding - new Vector2(0f, headHeight);
         width += padding.x * 2f;
         float height = headHeight + label.GetPreferredValues(text, width - padding.x * 2f, 0f).y + padding.y * 2f;
+        Place(width, height, anchor);
+    }
+
+    private void ShowRows(System.Action<RectTransform> build, RectTransform anchor, string head)
+    {
+        EnsureBuilt();
+        panel.gameObject.SetActive(true);
+        ClearRows();
+        label.gameObject.SetActive(false);
+        SetHead(head);
+
+        float headHeight = string.IsNullOrEmpty(head) ? 0f : headLabel.GetPreferredValues(head, HeadWidth, 0f).y + padding.y;
+        rows = UiKit.Rect(panel, "Rows", new Vector2(0f, 1f), Vector2.one, Vector2.zero, Vector2.zero);
+        rows.pivot = new Vector2(0.5f, 1f);
+        rows.sizeDelta = new Vector2(-padding.x * 2f, 0f);
+        rows.anchoredPosition = new Vector2(0f, -padding.y - headHeight);
+        UiKit.Column(rows, 6f, 0, 0, true);
+        panel.sizeDelta = new Vector2(HeadWidth + padding.x * 2f, 100f);
+        build(rows);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rows);
+        Place(HeadWidth + padding.x * 2f, headHeight + rows.rect.height + padding.y * 2f, anchor);
+    }
+
+    private void ClearRows()
+    {
+        if (rows == null) return;
+        rows.gameObject.SetActive(false);
+        Destroy(rows.gameObject);
+        rows = null;
+    }
+
+    private void SetHead(string head)
+    {
+        bool hasHead = !string.IsNullOrEmpty(head);
+        if (hasHead && headLabel == null)
+        {
+            headLabel = UiKit.Title(panel, "Head", string.Empty, 32f, TextAlignmentOptions.Top, UiKit.Ink);
+            headLabel.lineSpacing = -20f;
+            headLabel.rectTransform.offsetMin = padding;
+            headLabel.rectTransform.offsetMax = -padding;
+        }
+        if (headLabel == null) return;
+        headLabel.gameObject.SetActive(hasHead);
+        if (hasHead) headLabel.text = head;
+    }
+
+    private void Place(float width, float height, RectTransform anchor)
+    {
         panel.sizeDelta = new Vector2(width, height);
 
         var corners = new Vector3[4];

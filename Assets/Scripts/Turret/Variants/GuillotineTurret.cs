@@ -44,7 +44,7 @@ public class GuillotineTurret : MonoBehaviour, IShootingBehavior, ITurretInfoPro
         return TurretDamageCalculator.IsBossType(type) ? BossPercent : NormalPercent;
     }
 
-    private static bool IsFinalBoss(EnemyType type) => type == EnemyType.Boss || type == EnemyType.Boss2 || type == EnemyType.Boss3;
+    private static bool IsFinalBoss(EnemyType type) => EnemyTypes.IsBoss(type);
 
     public void Shoot(Transform firePoint, Transform target, ITurretStats turretStats)
     {

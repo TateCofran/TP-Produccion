@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d23c5fd0b38a29f4383cbdf8b53366fb, type: 3}
   m_Name: BossGoblin
   m_EditorClassIdentifier: 
-  enemyName: BossGoblin
+  enemyName: Goblin King
   maxHealth: 2500
   defense: 0
   moveSpeed: 0.5
   damageToCore: 100
   essenceReward: 50
-  abilityDescription: The Orc King has the highest amount of health and moves extremely
-    slowly, but its ability spawns 3 goblins every 5 seconds.
+  abilityDescription: The Goblin King has the highest amount of health and moves
+    extremely slowly, but its ability spawns 3 goblins every 5 seconds.
   icon: {fileID: 21300000, guid: 0c5f51680fe032148a5e137429bde0e0, type: 3}
   type: 4
   vulnerableIn: 0

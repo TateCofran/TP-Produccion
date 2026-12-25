@@ -37,7 +37,8 @@ public class BossFeedback : MonoBehaviour
     [Header("Death")]
     [SerializeField, Range(0f, 1f)] private float deathTrauma = 0.9f;
 
-    private Enemy currentBoss;
+    private Enemy currentBoss, otherHalf;
+    private bool firstHalfDown, secondHalfDown;
     private Coroutine bannerRoutine;
     private Coroutine panRoutine;
 
@@ -81,7 +82,18 @@ public class BossFeedback : MonoBehaviour
     {
         if (enemy == null || !enemy.IsBoss) return;
 
+        // The halves of the last king share his bar
+        bool half = enemy.Type == EnemyType.FinalMortal || enemy.Type == EnemyType.FinalShadow;
+        if (half && currentBoss != null && currentBoss.Type != EnemyType.FinalBoss && otherHalf == null)
+        {
+            otherHalf = enemy;
+            enemy.Health.OnDamaged += HandleHalfDamaged;
+            enemy.Health.OnHealthReset += RefreshHalves;
+            RefreshHalves();
+            return;
+        }
         Bind(enemy);
+        if (half) return; // he was already introduced
 
         string bossName = enemy.Data != null && !string.IsNullOrEmpty(enemy.Data.enemyName) ? enemy.Data.enemyName : enemy.name;
         if (GameHud.Instance == null) // the HUD has its own banner
@@ -101,7 +113,15 @@ public class BossFeedback : MonoBehaviour
 
     private void HandleKilled(Enemy enemy)
     {
-        if (enemy == null || enemy != currentBoss) return;
+        if (enemy == null || (enemy != currentBoss && enemy != otherHalf)) return;
+        if (otherHalf != null)
+        {
+            // One is left: the bar waits for it
+            if (enemy == currentBoss) firstHalfDown = true;
+            else secondHalfDown = true;
+            RefreshHalves();
+            if (!firstHalfDown || !secondHalfDown) return;
+        }
 
         Unbind();
         if (!enemy.ReachedCore)
@@ -121,7 +141,7 @@ public class BossFeedback : MonoBehaviour
         if (enemy.Health != null) enemy.Health.OnDamaged += HandleBossDamaged;
 
         if (healthBarRoot != null) healthBarRoot.gameObject.SetActive(true);
-        if (healthBarName != null)
+        if (healthBarName != null && enemy.Type != EnemyType.FinalMortal && enemy.Type != EnemyType.FinalShadow)
             healthBarName.text = enemy.Data != null && !string.IsNullOrEmpty(enemy.Data.enemyName) ? enemy.Data.enemyName : enemy.name;
         if (enemy.Health != null) HandleBossDamaged(enemy.Health.GetCurrentHealth(), enemy.Health.GetMaxHealth());
     }
@@ -129,12 +149,30 @@ public class BossFeedback : MonoBehaviour
     private void Unbind()
     {
         if (currentBoss != null && currentBoss.Health != null) currentBoss.Health.OnDamaged -= HandleBossDamaged;
-        currentBoss = null;
+        if (otherHalf != null)
+        {
+            otherHalf.Health.OnDamaged -= HandleHalfDamaged;
+            otherHalf.Health.OnHealthReset -= RefreshHalves;
+        }
+        currentBoss = otherHalf = null;
+        firstHalfDown = secondHalfDown = false;
         if (healthBarRoot != null) healthBarRoot.gameObject.SetActive(false);
+    }
+
+    private void HandleHalfDamaged(float current, float max) => RefreshHalves();
+
+    private void RefreshHalves()
+    {
+        if (currentBoss != null) HandleBossDamaged(currentBoss.Health.GetCurrentHealth(), currentBoss.Health.GetMaxHealth());
     }
 
     private void HandleBossDamaged(float current, float max)
     {
+        if (otherHalf != null)
+        {
+            current = (firstHalfDown ? 0f : currentBoss.Health.GetCurrentHealth()) + (secondHalfDown ? 0f : otherHalf.Health.GetCurrentHealth());
+            max = currentBoss.Health.GetMaxHealth() + otherHalf.Health.GetMaxHealth();
+        }
         if (healthBarFill != null) healthBarFill.fillAmount = max > 0f ? Mathf.Clamp01(current / max) : 0f;
         if (healthBarCubes != null) healthBarCubes.Set(max > 0f ? current / max : 0f);
         if (healthBarValue != null) healthBarValue.text = $"{Mathf.CeilToInt(Mathf.Max(0f, current))} / {Mathf.CeilToInt(max)}";

@@ -1,4 +1,5 @@
-﻿public enum EnemyType
+/// <summary>Five per zone, always in this order (see EnemyTypes). Saved as numbers: only add at the end.</summary>
+public enum EnemyType
 {
     Minion,
     Sprint,
@@ -15,4 +16,18 @@
     Big3,
     MiniBoss3,
     Boss3,
+    Minion4,
+    Sprint4,
+    Big4,
+    MiniBoss4,
+    Boss4,
+    Minion5,
+    Sprint5,
+    Big5,
+    MiniBoss5,
+    Boss5,
+    FinalBoss,
+    /// <summary>Halves of the final boss, one of each realm.</summary>
+    FinalMortal,
+    FinalShadow,
 }

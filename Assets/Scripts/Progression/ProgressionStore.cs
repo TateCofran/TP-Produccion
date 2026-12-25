@@ -69,7 +69,11 @@ public static class ProgressionStore
 
     public const string MilestoneBossZone1 = "first_boss_zone1";
     public const string MilestoneBossZone2 = "first_boss_zone2";
+    public const string MilestoneBossZone3 = "first_boss_zone3";
+    public const string MilestoneBossZone4 = "first_boss_zone4";
+    public const string MilestoneBossZone5 = "first_boss_zone5";
     public const string MilestoneVictory = "first_victory";
+    private static readonly string[] AllMilestones = { MilestoneBossZone1, MilestoneBossZone2, MilestoneBossZone3, MilestoneBossZone4, MilestoneBossZone5, MilestoneVictory };
     public const int DefaultMaxCollapse = 10;
 
     public static RunProgressResult LastRun { get; private set; }
@@ -189,6 +193,9 @@ public static class ProgressionStore
         {
             case MilestoneBossZone1: return "First time: Goblin King defeated";
             case MilestoneBossZone2: return "First time: Necromancer defeated";
+            case MilestoneBossZone3: return "First time: Fallen Angel defeated";
+            case MilestoneBossZone4: return "First time: Forge Tyrant defeated";
+            case MilestoneBossZone5: return "First time: The Devourer defeated";
             case MilestoneVictory: return "First time: Victory";
             default: return "First time: " + id;
         }
@@ -245,7 +252,7 @@ public static class ProgressionStore
 
         if (reachedMilestones != null)
         {
-            foreach (string id in new[] { MilestoneBossZone1, MilestoneBossZone2, MilestoneVictory })
+            foreach (string id in AllMilestones)
             {
                 if (!reachedMilestones.Contains(id) || IsMilestoneDone(id)) continue;
                 PlayerPrefs.SetInt(MilestonePrefix + id, 1);
@@ -349,7 +356,7 @@ public static class ProgressionStore
         PlayerPrefs.DeleteKey(NormalXpKey);
         PlayerPrefs.DeleteKey(OtherXpKey);
         PlayerPrefs.DeleteKey(MaxCollapseKey);
-        foreach (string id in new[] { MilestoneBossZone1, MilestoneBossZone2, MilestoneVictory })
+        foreach (string id in AllMilestones)
             PlayerPrefs.DeleteKey(MilestonePrefix + id);
         PlayerPrefs.SetInt(MigratedKey, 1);
         prefsChecked = false;

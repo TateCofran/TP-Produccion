@@ -22,9 +22,23 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private EnemyEffects statusEffects;
     private float shieldExtra;
 
-    public bool HasShield => invulnerable || shieldExtra > 0f;
+    public bool HasShield => invulnerable || shieldExtra > 0f || absorb > 0f;
     public bool HasHealthShield => shieldExtra > 0f;
-    public float ShieldExtra => shieldExtra;
+    public float ShieldExtra => shieldExtra + absorb;
+
+    private float absorb;
+    private float guard = 1f;
+
+    /// <summary>Damage that something in front of the body still takes. It does not add health.</summary>
+    public float Absorb => absorb;
+    public void SetAbsorb(float amount)
+    {
+        absorb = Mathf.Max(0f, amount);
+        healthBarDisplay?.UpdateHealthBar(currentHealth, maxHealth);
+    }
+
+    /// <summary>Share of the damage that gets in while an ability protects it. 1 is all of it.</summary>
+    public void SetGuard(float damageShare) => guard = Mathf.Clamp01(damageShare);
 
     private Enemy enemyReference;
     private IHealthDisplay healthBarDisplay;
@@ -85,6 +99,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         shieldAuraApplied = false;
         invulnerable = false;
         shieldExtra = 0f;
+        absorb = 0f;
+        guard = 1f;
 
         CacheDependenciesIfMissing();
         healthBarDisplay?.UpdateHealthBar(currentHealth, this.maxHealth);
@@ -158,7 +174,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount, DamageFlags flags, Component source)
     {
-        if (isDead) return;
+        if (isDead || (enemyReference != null && enemyReference.IsUntouchable)) return;
 
         if (invulnerable && (flags & DamageFlags.IgnoreInvulnerable) == 0)
         {
@@ -175,12 +191,25 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         }
 
         if (statusEffects == null) statusEffects = GetComponent<EnemyEffects>();
-        float modAmount = amount * damageTakenMultiplier * (statusEffects != null ? statusEffects.DamageTakenMultiplier : 1f);
+        float modAmount = amount * damageTakenMultiplier * guard * (statusEffects != null ? statusEffects.DamageTakenMultiplier : 1f);
         if (GameModifiersManager.Instance != null)
             modAmount *= GameModifiersManager.Instance.enemyDamageTakenMultiplier;
 
         float realDamage = Mathf.Max(0f, modAmount - defense);
         if (realDamage <= 0f) return;
+
+        if (absorb > 0f)
+        {
+            float taken = Mathf.Min(absorb, realDamage);
+            absorb -= taken;
+            realDamage -= taken;
+            if (realDamage <= 0f)
+            {
+                healthBarDisplay?.UpdateHealthBar(currentHealth, maxHealth);
+                OnDamaged?.Invoke(currentHealth, maxHealth);
+                return;
+            }
+        }
 
         float applied = Mathf.Min(realDamage, currentHealth);
         currentHealth -= realDamage;

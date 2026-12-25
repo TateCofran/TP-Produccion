@@ -23,7 +23,10 @@ public class WaveManager : MonoBehaviour
     public const int DefaultWavesPerZone = 10;
     public static int WavesPerZone => Instance != null ? Mathf.Max(1, Instance.wavesPerZone) : DefaultWavesPerZone;
     public static int GetZone(int wave) => Mathf.Max(1, (Mathf.Max(1, wave) - 1) / WavesPerZone + 1);
-    public static bool IsBossWave(int wave) => wave > 0 && wave % WavesPerZone == 0;
+    public static bool IsBossWave(int wave) => wave > 0 && (wave % WavesPerZone == 0 || IsFinalBattle(wave));
+    /// <summary>A last wave after the last complete zone: the final boss.</summary>
+    public static bool IsFinalBattle(int wave) => Instance != null && wave == Instance.maxWaves && wave % WavesPerZone != 0;
+    public static bool IsFinalZone(int zone) => Instance != null && Instance.maxWaves % WavesPerZone != 0 && zone >= ZoneCount;
     public static int ZoneCount => Instance != null ? Mathf.Max(1, Mathf.CeilToInt(Instance.maxWaves / (float)WavesPerZone)) : 3;
 
     public bool IsMiniBossWave(int wave)
@@ -31,7 +34,7 @@ public class WaveManager : MonoBehaviour
         var recipe = GetRecipe(wave);
         if (recipe == null) return false;
         foreach (var step in recipe.steps)
-            if (step.enemyType == EnemyType.MiniBoss || step.enemyType == EnemyType.MiniBoss2 || step.enemyType == EnemyType.MiniBoss3) return true;
+            if (EnemyTypes.IsMiniBoss(step.enemyType)) return true;
         return false;
     }
 

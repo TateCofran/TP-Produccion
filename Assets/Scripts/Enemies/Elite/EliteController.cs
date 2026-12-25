@@ -168,10 +168,7 @@ public class EliteController : MonoBehaviour
 
     public static EnemyType MinionTypeForZone(EnemyType type)
     {
-        string n = type.ToString();
-        if (n.EndsWith("3")) return EnemyType.Minion3;
-        if (n.EndsWith("2")) return EnemyType.Minion2;
-        return EnemyType.Minion;
+        return EnemyTypes.MinionOf(EnemyTypes.Zone(type));
     }
 
     private void ShowVisual(Color color)

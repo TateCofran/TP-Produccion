@@ -16,6 +16,7 @@ public interface ITilePoolManager
 public interface ISpatialPartitioner
 {
     void AddToSpatialGrid(PlacedTile tile, int index);
+    void RemoveFromSpatialGrid(int index);
     bool OverlapsAnyOptimized(Vector3 nMin, Vector3 nMax);
     void ClearSpatialGrid();
 }
@@ -78,6 +79,7 @@ public interface ISpatialOverlapChecker
 {
     void Clear();
     void Add(PlacedTile tile, int tileIndex);
+    void Remove(int tileIndex);
     bool OverlapsAny(Vector3 min, Vector3 max);
 }
 

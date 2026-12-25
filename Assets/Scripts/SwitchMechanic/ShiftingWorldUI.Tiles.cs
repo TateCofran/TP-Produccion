@@ -50,7 +50,11 @@ public partial class ShiftingWorldUI
         if (tilePanelRoot) tilePanelRoot.SetActive(true);
 
         HideExitButtons();
+        TutorialEventHub.RaiseChoiceOpened(World.Normal);
     }
+
+    /// <summary>A Graft is one of the cards on the screen.</summary>
+    public bool OffersGraft => tilePanelRoot && tilePanelRoot.activeSelf && currentTileOptions.Exists(t => t != null && t.isGraft);
 
     private void BuildNormalOptions()
     {

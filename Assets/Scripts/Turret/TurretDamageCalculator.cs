@@ -52,19 +52,5 @@ public static class TurretDamageCalculator
         return Mathf.Max(1, Mathf.RoundToInt(Compute(baseDamage, target)));
     }
 
-    public static bool IsBossType(EnemyType type)
-    {
-        switch (type)
-        {
-            case EnemyType.MiniBoss:
-            case EnemyType.MiniBoss2:
-            case EnemyType.MiniBoss3:
-            case EnemyType.Boss:
-            case EnemyType.Boss2:
-            case EnemyType.Boss3:
-                return true;
-            default:
-                return false;
-        }
-    }
+    public static bool IsBossType(EnemyType type) => EnemyTypes.IsBig(type);
 }

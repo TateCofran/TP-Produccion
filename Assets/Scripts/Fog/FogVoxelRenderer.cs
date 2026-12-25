@@ -11,6 +11,7 @@ using UnityEngine.Rendering;
 public class FogVoxelRenderer : MonoBehaviour
 {
     private const float ClearTime = 1.15f;
+    public const float CoverTime = 1.6f;
     private const float SweepSpeed = 26f;
     private const float ClaimTime = 0.9f;
     private const int MaxBatch = 500;
@@ -58,7 +59,7 @@ public class FogVoxelRenderer : MonoBehaviour
     {
         public Vector2Int index;
         public float clear, hover, zone;
-        public bool clearing, hovered;
+        public bool clearing, closing, hovered;
         public float delay;
         public Zone reward;
     }
@@ -165,7 +166,17 @@ public class FogVoxelRenderer : MonoBehaviour
     {
         if (!cells.TryGetValue(index, out var c) || c.clearing || c.clear >= 1f) return;
         c.clearing = true;
+        c.closing = false;
         c.delay = delay;
+    }
+
+    /// <summary>The fog comes back over a cell that was clear.</summary>
+    public void Cover(Vector2Int index)
+    {
+        if (!cells.TryGetValue(index, out var c)) return;
+        c.clearing = false;
+        c.closing = true;
+        cellsDirty = true;
     }
 
     public void SetWorld(bool other, bool instant)
@@ -307,6 +318,12 @@ public class FogVoxelRenderer : MonoBehaviour
                     }
                 }
                 changed = true;
+            }
+            else if (c.closing)
+            {
+                c.clear = Mathf.Max(0f, c.clear - dt / CoverTime);
+                if (c.clear <= 0f) c.closing = false;
+                cellsDirty = changed = true;
             }
             if (!changed) continue;
             mapPixels[Pixel(c.index)] = MapColor(c);

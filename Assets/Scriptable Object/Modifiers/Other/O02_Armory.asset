@@ -21,7 +21,7 @@ MonoBehaviour:
   - stat: 16
     value: 1
   heroNumber: '{0:+0;-0}'
-  heroLabel: Turret option per choice
+  heroLabel: Turret card to choose from
   heroMore: 
   heroCost: 
   improvesTurrets: 0

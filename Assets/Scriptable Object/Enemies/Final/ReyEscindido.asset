@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d23c5fd0b38a29f4383cbdf8b53366fb, type: 3}
+  m_Name: ReyEscindido
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  enemyName: The Sundered King
+  maxHealth: 80000
+  defense: 0
+  moveSpeed: 0.6
+  damageToCore: 100
+  essenceReward: 0
+  abilityDescription: 'At half health he breaks in two: one half belongs to each
+    realm. Both have to fall.'
+  icon: {fileID: 21300000, guid: 367ca5f0b2941664bb4eab76593da3b6, type: 3}
+  type: 25
+  vulnerableIn: 0

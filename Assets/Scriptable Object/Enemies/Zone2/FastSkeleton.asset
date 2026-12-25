@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d23c5fd0b38a29f4383cbdf8b53366fb, type: 3}
   m_Name: FastSkeleton
   m_EditorClassIdentifier: 
-  enemyName: FastSkeleton
+  enemyName: Skull
   maxHealth: 20
   defense: 0
   moveSpeed: 5

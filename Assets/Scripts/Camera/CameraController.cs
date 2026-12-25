@@ -43,6 +43,8 @@ public class CameraController : MonoBehaviour
     private float lastNotifiedZoom = -1f;
     private bool zoomedOut;
     private bool initialized;
+    private Vector3? focus;
+    private float moved;
 
     private void Start()
     {
@@ -95,6 +97,42 @@ public class CameraController : MonoBehaviour
 
         Vector3 direction = new Vector3(horizontal, 0f, vertical);
         transform.Translate(direction * speed * Time.deltaTime, Space.World);
+
+        if (direction.sqrMagnitude > 0.01f)
+        {
+            focus = null;
+            moved += Time.unscaledDeltaTime;
+            if (moved >= 0.4f)
+            {
+                moved = 0f;
+                TutorialEventHub.RaiseCameraMoved();
+            }
+        }
+        else if (focus.HasValue) MoveToFocus();
+    }
+
+    /// <summary>Glides until a point of the ground is in the middle of the screen. Moving the camera cancels it.</summary>
+    public void FocusOn(Vector3 point, float zoom)
+    {
+        focus = point;
+        targetHeight = Mathf.Lerp(minHeight, maxHeight, zoom);
+    }
+
+    public bool IsZoomedOut => ZoomNormalized >= zoomedOutThreshold;
+
+    private void MoveToFocus()
+    {
+        Vector3 forward = transform.forward;
+        if (forward.y > -0.05f)
+        {
+            focus = null;
+            return;
+        }
+        Vector3 center = transform.position + forward * ((transform.position.y - focus.Value.y) / -forward.y);
+        Vector3 left = focus.Value - center;
+        left.y = 0f;
+        transform.position += left * (1f - Mathf.Exp(-4f * Time.unscaledDeltaTime));
+        if (left.sqrMagnitude < 0.01f) focus = null;
     }
 
     private void HandleZoom()

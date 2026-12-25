@@ -97,7 +97,7 @@ Shader "Shadow Realms/Voxel Fog Of War"
 
                 // Clearing: the hole opens from the centre and pushes the cubes out
                 float start = r * 0.42 + rnd * 0.26;
-                float k = saturate((own.r * 1.02 - start) / 0.3);
+                float k = saturate((own.r * 1.16 - start) / 0.3);
                 float swell = sin(min(1.0, own.r * 2.2) * 3.14159) * (1.0 - k);
                 h *= 1.0 + 0.5 * swell;
                 float2 away = normalize(v.col + 0.001);

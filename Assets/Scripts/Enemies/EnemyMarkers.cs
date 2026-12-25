@@ -68,7 +68,7 @@ public class EnemyMarkers : MonoBehaviour
             var enemy = enemies[i];
             if (enemy == null || !enemy.gameObject.activeInHierarchy || enemy.HealthBar == null || enemy.Health == null || enemy.Health.IsDead()) continue;
             // The realm goes first: without changing it, breaking the shield is useless
-            if (!enemy.IsTargetable()) Add(realm, enemy, EffectPaletteSO.Current.Realm(enemy.Data.vulnerableIn));
+            if (!enemy.IsInRealm()) Add(realm, enemy, EffectPaletteSO.Current.Realm(enemy.Data.vulnerableIn));
             else if (enemy.Health.IsInvulnerable()) Add(shield, enemy, ShieldColor);
         }
         Draw(realm, material);

@@ -73,6 +73,12 @@ public sealed class PooledVfx : MonoBehaviour
             Release();
     }
 
+    /// <summary>Gives a kept effect some more time to finish. It stops following.</summary>
+    public void ReleaseIn(float seconds)
+    {
+        if (active) releaseAt = Time.time + seconds;
+    }
+
     public void Release()
     {
         if (!active) return;

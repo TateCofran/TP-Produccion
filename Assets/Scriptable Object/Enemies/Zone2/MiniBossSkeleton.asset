@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d23c5fd0b38a29f4383cbdf8b53366fb, type: 3}
   m_Name: MiniBossSkeleton
   m_EditorClassIdentifier: 
-  enemyName: MiniBossSkeleton
+  enemyName: Black Knight
   maxHealth: 750
   defense: 0
   moveSpeed: 0.9

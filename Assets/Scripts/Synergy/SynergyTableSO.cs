@@ -55,7 +55,35 @@ public class SynergyRule
         }
     }
 
-    public string BonusLabel => LabelFor(1f);
+    /// <summary>Only the number of LabelFor.</summary>
+    public string ValueFor(float scale)
+    {
+        float v = value * scale;
+        return stat switch
+        {
+            SynergyStat.RiftChargeRate or SynergyStat.PercentDamage => System.FormattableString.Invariant($"x{1f + v:0.##}"),
+            SynergyStat.AuraRadius => System.FormattableString.Invariant($"+{v:0.##}"),
+            _ => $"+{Mathf.FloorToInt(v * 100f + 0.501f)}%"
+        };
+    }
+
+    /// <summary>What the bonus changes, in a few letters, with its pixel icon.</summary>
+    public (string glyph, string name) StatLabel => stat switch
+    {
+        SynergyStat.FireRate => ("Clock", "Fire rate"),
+        SynergyStat.Damage => ("Sword", "Damage"),
+        SynergyStat.BurnDuration => ("Fire", "Burn time"),
+        SynergyStat.DamageVsStunned => ("Sword", "Vs stunned"),
+        SynergyStat.DamageVsSlowed => ("Sword", "Vs slowed"),
+        SynergyStat.EnergyOutput => ("Bolt", "Energy"),
+        SynergyStat.AoeRadius => ("Range", "Blast radius"),
+        SynergyStat.RiftChargeRate => ("Clock", "Charge speed"),
+        SynergyStat.AuraRadius => ("Range", "Aura cells"),
+        SynergyStat.PercentDamage => ("Sword", "% damage"),
+        SynergyStat.EssenceBonus => ("Core", "Essence"),
+        SynergyStat.ProtectionRadius => ("Shield", "Protection radius"),
+        _ => ("Up", stat.ToString())
+    };
 
     /// <param name="scale">Size of the zone, see SynergyTableSO.BonusMultiplier.</param>
     public string LabelFor(float scale)
@@ -180,16 +208,5 @@ public class SynergyTableSO : ScriptableObject
     {
         foreach (var r in rules)
             if (r != null && r.turret == type) yield return r;
-    }
-
-    public string DescribeFor(TurretType type)
-    {
-        var sb = new System.Text.StringBuilder();
-        foreach (var r in RulesFor(type))
-        {
-            if (sb.Length > 0) sb.Append('\n');
-            sb.Append($"Synergy: next to {r.EffectLabel} -> {r.BonusLabel}\nZone of {midZoneCells}+ cells -> {r.LabelFor(BonusMultiplier(r, 1))}\nZone of {bigZoneCells}+ cells -> {r.LabelFor(BonusMultiplier(r, 2))}");
-        }
-        return sb.ToString();
     }
 }

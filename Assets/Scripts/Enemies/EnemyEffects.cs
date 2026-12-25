@@ -220,7 +220,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
     }
     public void ApplyStun(float stunSeconds)
     {
-        if (stunSeconds <= 0f) return;
+        if (stunSeconds <= 0f || (TryGetComponent<Enemy>(out var enemy) && enemy.IsUntouchable)) return;
         _stunUntil = Mathf.Max(_stunUntil, Time.time + stunSeconds);
     }
 

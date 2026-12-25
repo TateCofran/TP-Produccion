@@ -121,6 +121,7 @@ public class GameHud : MonoBehaviour
         if (GameModifiersManager.Instance != null) GameModifiersManager.Instance.OnModifierApplied += HandleModifier;
         if (WaveManager.Instance != null) WaveManager.Instance.OnWaveStarted += ShowBanner;
 
+        if (WaveManager.Instance != null) waveTotalText.text = $"of {WaveManager.Instance.MaxWaves}";
         ShowSpeed(GameTime.Speed);
         ShowRealm(WorldState.Current);
         ShowModifiers();
@@ -176,6 +177,16 @@ public class GameHud : MonoBehaviour
         Instance.note.SetActive(true);
         Instance.noteUntil = Time.unscaledTime + 2.6f;
     }
+
+    /// <summary>Part of the HUD that a tutorial step points at. Null for the ones that are on the map.</summary>
+    public RectTransform Spot(TutorialFocus focus) => focus switch
+    {
+        TutorialFocus.TileBar => barPanels[0].rectTransform,
+        TutorialFocus.TurretBar => barPanels[1].rectTransform,
+        TutorialFocus.ShiftButton => (RectTransform)shiftButton.transform,
+        TutorialFocus.WaveButton => (RectTransform)nextWaveButton.transform,
+        _ => null
+    };
 
     // --- Modifiers ---
 
@@ -259,6 +270,23 @@ public class GameHud : MonoBehaviour
         bannerTitle.color = boss ? UiKit.Error : UiKit.Ink;
         bannerText.text = boss ? "The boss is coming" : $"{enemies} enemies";
         UiKit.Slab(banner.GetComponent<Image>(), boss ? "SlabShadow" : "Slab");
+        DropBanner();
+    }
+
+    /// <summary>Name of the zone that starts to spread.</summary>
+    public void ShowZone(int zone, ZoneLook look)
+    {
+        int first = (zone - 1) * WaveManager.WavesPerZone + 1;
+        int last = Mathf.Min(zone * WaveManager.WavesPerZone, WaveManager.Instance != null ? WaveManager.Instance.MaxWaves : int.MaxValue);
+        bannerTitle.text = look.name;
+        bannerTitle.color = look.accent;
+        bannerText.text = WaveManager.IsFinalZone(zone) ? "Final battle" : $"Zone {zone}   Waves {first}-{last}";
+        UiKit.Slab(banner.GetComponent<Image>(), "Slab");
+        DropBanner();
+    }
+
+    private void DropBanner()
+    {
         if (bannerRoutine != null) StopCoroutine(bannerRoutine);
         bannerRoutine = StartCoroutine(BannerRoutine());
     }

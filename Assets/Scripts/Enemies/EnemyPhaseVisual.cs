@@ -80,13 +80,13 @@ public class EnemyPhaseVisual : MonoBehaviour
 
     private void Update()
     {
-        if (enemy != null && phased == enemy.IsTargetable()) Refresh();
+        if (enemy != null && phased == enemy.IsInRealm()) Refresh();
     }
 
     public void Refresh()
     {
         if (enemy == null) return;
-        SetPhased(!enemy.IsTargetable());
+        SetPhased(!enemy.IsInRealm());
     }
 
     private void SetPhased(bool value)

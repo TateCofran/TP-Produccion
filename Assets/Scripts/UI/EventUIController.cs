@@ -49,6 +49,7 @@ public class EventUIController : MonoBehaviour
         int nextEventWave = Mathf.Min(nextMod, nextBoss);
 
         var waves = WaveManager.Instance;
+        if (waves != null && fromWave <= waves.MaxWaves) nextEventWave = Mathf.Min(nextEventWave, waves.MaxWaves);
         if (waves != null)
             for (int w = Mathf.Max(1, fromWave); w < nextEventWave; w++)
                 if (waves.IsMiniBossWave(w)) return w;

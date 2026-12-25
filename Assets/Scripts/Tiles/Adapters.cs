@@ -7,6 +7,7 @@ public sealed class SpatialOverlapAdapter : ISpatialOverlapChecker
 
     public void Clear() => _spatial?.ClearSpatialGrid();
     public void Add(PlacedTile tile, int tileIndex) => _spatial?.AddToSpatialGrid(tile, tileIndex);
+    public void Remove(int tileIndex) => _spatial?.RemoveFromSpatialGrid(tileIndex);
     public bool OverlapsAny(Vector3 min, Vector3 max) => _spatial != null && _spatial.OverlapsAnyOptimized(min, max);
 }
 

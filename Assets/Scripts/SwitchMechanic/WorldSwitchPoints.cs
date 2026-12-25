@@ -62,6 +62,7 @@ public class WorldSwitchPoints : MonoBehaviour
         float multiplier = isNormal ? GetBlueMultiplier() : GetRedMultiplier();
         if (e.LastHitSource is ReaperTurret reaper && reaper != null) multiplier *= reaper.EssenceMultiplier;
         if (e.IsElite) multiplier *= EliteController.EssenceMultiplier;
+        multiplier *= ShrineSystem.EssenceMultiplier(e.transform.position);
         int amount = Mathf.Max(1, Mathf.RoundToInt(e.Data.essenceReward * multiplier));
 
         if (isNormal)

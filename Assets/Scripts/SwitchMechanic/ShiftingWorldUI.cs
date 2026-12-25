@@ -224,6 +224,9 @@ public partial class ShiftingWorldUI : MonoBehaviour
         }
     }
 
+    /// <summary>A tile is chosen and the arrows are waiting for a place.</summary>
+    public bool IsPlacingTile => tilePlacingMode;
+
     /// <summary>What to do with the tile or turret already chosen. Null when nothing is being placed.</summary>
     public string PlacementHint =>
         tilePlacingMode ? "Click an arrow to place the tile   <b>Tab</b> Next   <b>Enter</b> Place   <b>Esc</b> Cancel"

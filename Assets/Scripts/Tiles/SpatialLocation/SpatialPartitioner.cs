@@ -31,6 +31,16 @@ public sealed class SpatialPartitioner : MonoBehaviour, ISpatialPartitioner
         }
     }
 
+    public void RemoveFromSpatialGrid(int index)
+    {
+        if (!_aabbs.Remove(index, out var box)) return;
+        var minCell = WorldToSpatialCell(box.min);
+        var maxCell = WorldToSpatialCell(box.max);
+        for (int x = minCell.x; x <= maxCell.x; x++)
+            for (int y = minCell.y; y <= maxCell.y; y++)
+                if (_spatialGrid.TryGetValue(new Vector2Int(x, y), out var list)) list.Remove(index);
+    }
+
     public bool OverlapsAnyOptimized(Vector3 nMin, Vector3 nMax)
     {
         var minCell = WorldToSpatialCell(nMin);

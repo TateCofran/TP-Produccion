@@ -256,6 +256,9 @@ public class ShiftingWorldMechanic : MonoBehaviour
 
     private void OnDestroy()
     {
+        // WorldState outlives the scene: the ground and the HUD of the next run read it before Start
+        WorldState.Initialize(World.Normal);
+
         if (grid != null) grid.OnTilePlaced -= HandleTilePlaced;
         if (ui != null)
         {

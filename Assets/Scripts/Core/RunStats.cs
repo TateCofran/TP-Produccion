@@ -121,6 +121,12 @@ public static class RunStats
         {
             if (enemy.Type == EnemyType.Boss) Milestones.Add(ProgressionStore.MilestoneBossZone1);
             else if (enemy.Type == EnemyType.Boss2) Milestones.Add(ProgressionStore.MilestoneBossZone2);
+            else if (WaveManager.Instance != null && !WaveManager.Instance.IsLastWave()) // the last one is the victory
+            {
+                if (enemy.Type == EnemyType.Boss3) Milestones.Add(ProgressionStore.MilestoneBossZone3);
+                else if (enemy.Type == EnemyType.Boss4) Milestones.Add(ProgressionStore.MilestoneBossZone4);
+                else if (enemy.Type == EnemyType.Boss5) Milestones.Add(ProgressionStore.MilestoneBossZone5);
+            }
         }
 
         if (enemy == null || enemy.ReachedCore || enemy.LastHitSource == null) return;

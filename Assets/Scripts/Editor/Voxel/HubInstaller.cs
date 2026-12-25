@@ -187,6 +187,17 @@ namespace ShadowRealms.Editor.Voxel
             Debug.Log("[HubInstaller] UI del menú instalada");
         }
 
+        /// <summary>El panel vive en un objeto que pasa de escena en escena: el botón le habla a MainMenuController, que sabe cuál quedó.</summary>
+        private static void ConnectOptions(Button button)
+        {
+            var click = button.onClick;
+            for (int i = click.GetPersistentEventCount() - 1; i >= 0; i--)
+                if (click.GetPersistentTarget(i) is OptionsMenu or MainMenuController) UnityEditor.Events.UnityEventTools.RemovePersistentListener(click, i);
+            var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(click, menu.OnOptionsButton);
+            EditorUtility.SetDirty(button);
+        }
+
         /// <summary>Same look as Enemy Studio. The sprites come from GameUiInstaller.</summary>
         private static void StyleButtons()
         {
@@ -244,6 +255,8 @@ namespace ShadowRealms.Editor.Voxel
                 Put(icon.rectTransform, center, center, new Vector2(0f, 4f), new Vector2(33f, 33f));
             }
 
+            ConnectOptions(options.Find("OptionsButton").GetComponent<Button>());
+
             var play = ui.Find("PlayPanel ");
             var bottom = new Vector2(0.5f, 0f);
             Put((RectTransform)Style(play.Find("Button"), big, true).transform, bottom, bottom, new Vector2(-110f, 36f), big);
@@ -272,7 +285,9 @@ namespace ShadowRealms.Editor.Voxel
             }
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            GameUiInstaller.StyleOptionPanels(GameObject.Find("Canvas").transform);
+            var optionsCanvas = GameObject.Find("Canvas");
+            optionsCanvas.GetComponent<Canvas>().sortingOrder = 10; // sobre los paneles de las salas, que son otro canvas
+            GameUiInstaller.StyleOptionPanels(optionsCanvas.transform);
         }
 
         /// <summary>The camera key is the text argument of the click.</summary>

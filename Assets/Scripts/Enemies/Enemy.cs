@@ -48,7 +48,10 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         }
     }
 
-    public bool IsTargetable() => data == null || WorldState.Matches(data.vulnerableIn) || (_effects != null && _effects.IsExposed);
+    /// <summary>False when it belongs to the other realm.</summary>
+    public bool IsInRealm() => data == null || WorldState.Matches(data.vulnerableIn) || (_effects != null && _effects.IsExposed);
+
+    public bool IsTargetable() => !IsUntouchable && IsInRealm();
 
     private float _knockbackImmuneUntil;
     private int _knockbackCount;
@@ -125,6 +128,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         if (bountyMarker != null) bountyMarker.Clear();
         _knockbackImmuneUntil = 0f;
         _knockbackCount = 0;
+        EndCast();
+        EndRise();
 
         if (Health != null && data != null)
             Health.Initialize(data.maxHealth * GameModifiersManager.Multiplier(ModifierStat.EnemyHealth), data.defense);
@@ -150,13 +155,154 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         OnAnyEnemySpawned?.Invoke(this);
     }
 
-    public bool IsBoss => data != null && (data.type == EnemyType.Boss || data.type == EnemyType.Boss2 || data.type == EnemyType.Boss3);
+    public bool IsBoss => data != null && EnemyTypes.IsBoss(data.type);
+
+    // --- Abilities that stop to cast ---
+
+    /// <summary>It stands still while an ability moves its body.</summary>
+    public bool IsCasting { get; private set; }
+    /// <summary>In the air or inside a rift: shots miss it.</summary>
+    public bool IsUntouchable { get; private set; }
+    /// <summary>Speed of the body during a cast. 0 holds the pose.</summary>
+    public float CastSpeed { get; private set; } = 1f;
+
+    private Renderer[] _bodyRenderers;
+    private bool _bodyHidden;
+    private Vector3 _castFacing;
+
+    public void BeginCast()
+    {
+        IsCasting = true;
+        CastSpeed = 1f;
+        _castFacing = Vector3.zero;
+        PlayAbilityVisual();
+    }
+
+    public void EndCast()
+    {
+        IsCasting = false;
+        CastSpeed = 1f;
+        IsUntouchable = false;
+        _castFacing = Vector3.zero;
+        SetBodyHidden(false);
+    }
+
+    public void SetCastSpeed(float speed) => CastSpeed = speed;
+    public void SetUntouchable(bool value) => IsUntouchable = value;
+    public void FaceWhileCasting(Vector3 direction) => _castFacing = new Vector3(direction.x, 0f, direction.z);
+
+    public void SetBodyHidden(bool hidden)
+    {
+        if (_bodyHidden == hidden) return;
+        _bodyHidden = hidden;
+        if (_bodyRenderers == null) _bodyRenderers = GetComponentsInChildren<Renderer>(true);
+        foreach (var r in _bodyRenderers) if (r != null) r.forceRenderingOff = hidden;
+        HealthBar?.SetHidden(hidden);
+    }
+
+    /// <summary>What is left to walk to the core.</summary>
+    public float RemainingDistance
+    {
+        get
+        {
+            float sum = 0f;
+            var from = transform.position;
+            for (int i = _idx; i < _route.Count; i++)
+            {
+                sum += Vector3.Distance(from, _route[i]);
+                from = _route[i];
+            }
+            return sum;
+        }
+    }
+
+    /// <summary>Moves along the route without walking.</summary>
+    public void AdvanceAlongRoute(float distance)
+    {
+        var pos = transform.position;
+        while (distance > 0f && _idx < _route.Count)
+        {
+            float step = Vector3.Distance(pos, _route[_idx]);
+            if (step > distance)
+            {
+                pos = Vector3.MoveTowards(pos, _route[_idx], distance);
+                break;
+            }
+            distance -= step;
+            pos = _route[_idx];
+            if (_idx == _route.Count - 1) break; // walking takes care of the arrival
+            _idx++;
+        }
+        transform.position = pos;
+    }
+
+    // --- Climbing out of the ground ---
+
+    private Transform _body;
+    private float _bodyY, _riseTime, _riseSeconds;
+
+    /// <summary>It comes up from below before it starts to walk. Shots miss it meanwhile.</summary>
+    public void Rise(float seconds, Quaternion facing)
+    {
+        if (_body == null)
+        {
+            _body = GetComponentInChildren<Animator>(true)?.transform;
+            if (_body == null) return;
+            _bodyY = _body.localPosition.y;
+        }
+        _riseSeconds = seconds;
+        _riseTime = 0f;
+        transform.rotation = facing;
+        TickRise(0f);
+    }
+
+    private void TickRise(float dt)
+    {
+        _riseTime += dt;
+        float k = _riseSeconds > 0f ? Mathf.Clamp01(_riseTime / _riseSeconds) : 1f;
+        float depth = 1.6f * (1f - k) * (1f - k);
+        _body.localPosition = new Vector3(_body.localPosition.x, _bodyY - depth, _body.localPosition.z);
+        IsUntouchable = k < 1f;
+        if (k >= 1f) _riseSeconds = 0f;
+    }
+
+    private void EndRise()
+    {
+        if (_riseSeconds <= 0f) return;
+        _riseSeconds = 0f;
+        TickRise(0f);
+    }
+
+    private void TurnTo(Vector3 forward)
+    {
+        if (!faceDirection || forward.sqrMagnitude < 0.0001f) return;
+        var look = Quaternion.LookRotation(forward, Vector3.up) * Quaternion.Euler(facingOffsetEuler);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-turnSharpness * Time.deltaTime));
+    }
+
+    private void TickAbilities()
+    {
+        float dt = Time.deltaTime;
+        for (int i = 0; i < _abilities.Count; i++) _abilities[i].Tick(dt);
+    }
 
     private void Update()
     {
         if (_isPlayingExit) return;
+        if (_riseSeconds > 0f)
+        {
+            TickRise(Time.deltaTime);
+            return;
+        }
         if (_route.Count == 0 || _idx >= _route.Count) return;
         if (_effects != null && _effects.IsStunned) return;
+        if (IsCasting)
+        {
+            var ahead = _castFacing.sqrMagnitude > 0f ? _castFacing : _route[_idx] - transform.position;
+            TurnTo(new Vector3(ahead.x, 0f, ahead.z));
+            TickAbilities();
+            return;
+        }
 
         var current = transform.position;
         var target = _route[_idx];
@@ -187,20 +333,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         transform.position = Vector3.MoveTowards(current, target, step);
         if (_visualAnimator != null) _visualAnimator.SetMoveSpeed(speedMultiplier);
 
-        if (faceDirection && dir.sqrMagnitude > 0.0001f)
-        {
-            var forward = new Vector3(dir.x, 0f, dir.z);
-
-            var look = Quaternion.LookRotation(forward, Vector3.up);
-
-            var finalRotation = look * Quaternion.Euler(facingOffsetEuler);
-
-            transform.rotation = Quaternion.Slerp(transform.rotation, finalRotation, 1f - Mathf.Exp(-turnSharpness * Time.deltaTime));
-        }
-
-        float dt = Time.deltaTime;
-        for (int i = 0; i < _abilities.Count; i++)
-            _abilities[i].Tick(dt);
+        TurnTo(new Vector3(dir.x, 0f, dir.z));
+        TickAbilities();
     }
 
     public bool TryKnockBack(float distance, float immunitySeconds, int maxPerLife)
@@ -265,6 +399,8 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
             _exitCoroutine = null;
         }
         _isPlayingExit = false;
+        foreach (var ab in _abilities) if (ab is CastAbility cast) cast.Cancel();
+        EndCast();
         if (TrackerIndex >= 0) EnemyTracker.UnregisterEnemy(this);
         UnsubscribeHealthEvents();
     }
@@ -344,6 +480,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         if (_removedFromWave) return;
         _removedFromWave = true;
         _isPlayingExit = true;
+        EndCast();
 
         EnemyTracker.UnregisterEnemy(this);
         if (_cachedCollider == null) _cachedCollider = GetComponent<Collider>();

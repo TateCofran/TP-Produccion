@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -168,54 +167,10 @@ public class TileOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerExi
         return data != null && data.dupesRequiredForNextLevel - data.currentDupes == 1;
     }
 
-    public static string BuildTooltip(TileLayout layout, TileLevelData data)
-    {
-        if (layout == null) return string.Empty;
-
-        float dps = 0f, slow = 0f, stun = 0f;
-        bool exposure = false, antiHeal = false;
-        for (int y = 0; y < layout.gridHeight; y++)
-            for (int x = 0; x < layout.gridWidth; x++)
-            {
-                var cell = new Vector2Int(x, y);
-                if (!layout.IsPath(cell)) continue;
-                var mods = layout.GetPathModifiers(cell);
-                dps = Mathf.Max(dps, mods.dps);
-                slow = Mathf.Max(slow, mods.slow);
-                stun = Mathf.Max(stun, mods.stun);
-                exposure |= mods.exposure;
-                antiHeal |= mods.antiHeal;
-            }
-
-        float lockMult = layout.activeIn != WorldAffinity.Neutral ? layout.lockedStrengthMultiplier : 1f;
-        dps *= lockMult;
-        slow *= lockMult;
-        stun *= lockMult;
-
-        float dmgMult = data != null ? data.damageMultiplier : 1f;
-        float slowMult = data != null ? data.slowMultiplier : 1f;
-        float stunMult = data != null ? data.stunMultiplier : 1f;
-
-        var sb = new StringBuilder();
-        if (dps > 0f) sb.Append($"Damage {dps * dmgMult:0.#}/s\n");
-        if (slow > 0f) sb.Append($"Slow {Mathf.Min(slow * slowMult, 0.95f) * 100f:0}%\n");
-        if (stun > 0f) sb.Append($"Stun {stun * stunMult:0.##}s\n");
-        if (exposure) sb.Append("Exposure: enemies can be hit in any world\n");
-        if (antiHeal) sb.Append("Anti-heal: blocks healing for 4s\n");
-        if (layout.isGraft) sb.Append("Opens a new exit on a tile that is already placed\nThe branch has the effect of that tile\n");
-        else if (sb.Length == 0) sb.Append("Basic path\n");
-        if (layout.activeIn != WorldAffinity.Neutral)
-            sb.Append($"Only in {WorldNames.For(layout.activeIn)} (x{layout.lockedStrengthMultiplier:0.#})\n");
-        if (layout.ExtraLanes > 0) sb.Append($"+{layout.ExtraLanes} enemy lane{(layout.ExtraLanes > 1 ? "s" : "")}, +{layout.ExtraLanes * ShiftingWorldMechanic.LaneBonusPerLane * 100f:0}% build speed\n");
-        if (layout.IsDeadEnd) sb.Append($"Closes this lane, +{layout.onPlaceEssenceReward} essences\n");
-        if (data != null && TileDupeSystem.IsLevelable(layout)) sb.Append($"Lv {data.currentLevel} ({data.currentDupes}/{data.dupesRequiredForNextLevel})");
-        return sb.ToString().TrimEnd();
-    }
-
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (layout == null) return;
-        OptionTooltip.Show(BuildTooltip(layout, level), transform as RectTransform);
+        OptionTooltip.Show(rows => PieceFacts.Build(rows, layout, level), transform as RectTransform, layout.DisplayName);
     }
 
     public void OnPointerExit(PointerEventData eventData)

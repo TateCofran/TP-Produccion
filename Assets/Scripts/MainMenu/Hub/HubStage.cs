@@ -56,6 +56,7 @@ namespace ShadowRealms.Hub
         private readonly Vector3[] linkTops = new Vector3[4];
         private readonly Vector3[] linkAnchors = new Vector3[4];
         private Transform[] links;
+        private readonly Transform[] wellMotes = new Transform[18];
         private Transform gateL, gateR, obelisk, motes, clouds, holoL, holoR;
         private Vector3 cloudsHome;
         private HubHalls halls;
@@ -74,6 +75,7 @@ namespace ShadowRealms.Hub
             gateR = Node("Gate_R");
             obelisk = Node("Obelisk");
             motes = Node("Motes");
+            for (int i = 0; i < wellMotes.Length; i++) wellMotes[i] = Node($"WellMote_{i:00}");
             clouds = Node("Clouds");
             cloudsHome = clouds.localPosition;
             holoL = Node("Holo_L");
@@ -247,6 +249,7 @@ namespace ShadowRealms.Hub
             holoRYaw -= dt * 0.85f;
             motes.localRotation = HubSpace.Rot(0f, motesYaw, 0f);
             SetHeight(motes, 2.8f + Mathf.Sin(time * 2.1f) * 0.14f);
+            MoveWellMotes();
             holoL.localRotation = HubSpace.Rot(0f, holoLYaw, 0f);
             SetHeight(holoL, 1.75f + Mathf.Sin(time * 2.2f) * 0.08f);
             holoR.localRotation = HubSpace.Rot(0f, holoRYaw, 0f);
@@ -267,6 +270,17 @@ namespace ShadowRealms.Hub
             var p = t.localPosition;
             p.y = y;
             t.localPosition = p;
+        }
+
+        /// <summary>From the bottom of the well to the tip of the crystal, as placeWellMotes in Enemy Studio.</summary>
+        private void MoveWellMotes()
+        {
+            for (int i = 0; i < wellMotes.Length; i++)
+            {
+                float f = Mathf.Repeat(time * 0.16f + i / (float)wellMotes.Length, 1f);
+                float a = i * 2.4f + f * 7f, r = 1.05f * (1f - f * f);
+                wellMotes[i].SetLocalPositionAndRotation(HubSpace.Pos(new Vector3(Mathf.Cos(a) * r, -4.6f + f * 6.5f, -12f + Mathf.Sin(a) * r)), HubSpace.Rot(f * 5f, f * 7f, 0f));
+            }
         }
 
         private void HangChains()

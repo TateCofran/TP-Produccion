@@ -66,6 +66,19 @@ public class OfferDrawTests
         Assert.AreEqual(then, seen / (float)draws, 0.03f);
     }
 
+    [TestCase("N02")]
+    [TestCase("N03")]
+    [TestCase("O02")]
+    public void MoreCards_NeedMorePieces(string id)
+    {
+        var tiles = RunLoadout.Tiles.ToList();
+        var turrets = RunLoadout.Turrets.ToList();
+        RunLoadout.Set(tiles.Take(3), turrets.Take(3));
+        Assert.IsFalse(OfferDraw.IsUseful(Modifier(id)), "the three pieces are already on the cards");
+        RunLoadout.Set(tiles.Take(4), turrets.Take(4));
+        Assert.IsTrue(OfferDraw.IsUseful(Modifier(id)));
+    }
+
     [Test]
     public void NothingToFavor_IsNotOffered()
     {

@@ -116,8 +116,7 @@ public class SpawnManager : MonoBehaviour
 
     public static EnemyType MinionForWave(int wave)
     {
-        int zone = WaveManager.GetZone(wave);
-        return zone >= 3 ? EnemyType.Minion3 : zone == 2 ? EnemyType.Minion2 : EnemyType.Minion;
+        return EnemyTypes.MinionOf(WaveManager.GetZone(wave));
     }
 
     public void QueueCursedPack(Vector3 nearPoint, int size)
@@ -255,8 +254,8 @@ public class SpawnManager : MonoBehaviour
     {
         if (grid == null || step == null) return;
         int count = Mathf.Max(1, waveManager ? waveManager.GetStepCount(stepIndex) : step.count);
-        bool big = IsBossType(step.enemyType);
-        bool useFarthest = farthestSpawnTypes != null && farthestSpawnTypes.Contains(step.enemyType);
+        bool big = EnemyTypes.IsBig(step.enemyType);
+        bool useFarthest = SpawnsFarthest(step.enemyType);
         warningPoints.Clear();
         if (useFarthest)
         {
@@ -272,11 +271,7 @@ public class SpawnManager : MonoBehaviour
         WarningsShown++;
     }
 
-    private static bool IsBossType(EnemyType type)
-    {
-        string n = type.ToString();
-        return n.StartsWith("Boss") || n.StartsWith("MiniBoss");
-    }
+    private bool SpawnsFarthest(EnemyType type) => EnemyTypes.IsBoss(type) || (farthestSpawnTypes != null && farthestSpawnTypes.Contains(type));
 
     private void SpawnOne(EnemyType type)
     {
@@ -293,7 +288,7 @@ public class SpawnManager : MonoBehaviour
             OnFirstTimeEnemySpawned?.Invoke(data);
         }
 
-        bool useFarthest = farthestSpawnTypes != null && farthestSpawnTypes.Contains(type);
+        bool useFarthest = SpawnsFarthest(type);
         Vector3 exit = exitOverride != Vector3.zero ? exitOverride : useFarthest ? grid.GetFarthestSpawnPoint() : grid.GetNextSpawnRoundRobin();
         if (exit == Vector3.zero)
         {

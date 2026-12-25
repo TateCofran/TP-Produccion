@@ -8,6 +8,15 @@ float4 _RealmWave;    // from, to (0 Mortal, 1 Shadow), radius of the wave, glow
 float4 _RealmOrigin;  // world x, z where the wave starts
 float _RealmFocus;    // 0 building, 1 enemies on the map
 
+// Look of the zone that leaves (0) and of the one that arrives (1). ZoneController fills them; without it nothing changes.
+float4 _ZoneRamp[6];  // three tones of grass each
+float4 _ZoneStone[2];
+float4 _ZoneVeil[2];
+float4 _ZoneDeep[2];
+float4 _ZoneFlags;    // paint the grass (0, 1), map split in two realms (0, 1)
+float4 _ZoneWave;     // world x, z where it starts, radius, on
+float4 _ZoneGlow;     // front of the wave, and if it is moving
+
 #define GROUND_Y 0.375        // top of the ground, in mesh units
 #define VOXEL_WORLD 0.03125   // side of a voxel on the map, in meters
 #define TRENCH_BLOCK 0.125    // the broken ground misses blocks of 4 voxels
@@ -69,7 +78,7 @@ float Trench(float2 b)
 }
 
 /// The mesh stays flat: the eye ray goes down to the wall or to the floor of the trench
-void TrenchSurface(float3 positionWS, inout float3 albedo, inout float3 glow)
+void TrenchSurface(float3 positionWS, float3 deep, inout float3 albedo, inout float3 glow)
 {
     [branch] if (Trench(floor(positionWS.xz / TRENCH_BLOCK)) < 0.5) return;
     float3 ray = -GetWorldSpaceNormalizeViewDir(positionWS);
@@ -84,14 +93,14 @@ void TrenchSurface(float3 positionWS, inout float3 albedo, inout float3 glow)
     if (Trench(floor(low / TRENCH_BLOCK)) < 0.5)
     {
         albedo = float3(0.036, 0.022, 0.044);
-        glow = float3(0.05, 0.012, 0.13);
+        glow = deep * 0.137;
         return;
     }
     float2 voxel = floor(low / VOXEL_WORLD);
     float2 block = floor(low / TRENCH_BLOCK);
     float beat = floor((0.5 + 0.5 * sin(_Time.y * 1.3 + TerrainHash(float3(block.x, 7, block.y)) * 6.28)) * 4.0) / 4.0;
     albedo = float3(0.012, 0.006, 0.02);
-    glow = TerrainHash(float3(voxel.x, 5, voxel.y)) < 0.3 ? float3(0.36, 0.10, 0.95) * (0.45 + 0.75 * beat) : float3(0.05, 0.013, 0.14);
+    glow = TerrainHash(float3(voxel.x, 5, voxel.y)) < 0.3 ? deep * (0.45 + 0.75 * beat) : deep * 0.147;
 }
 
 // Palette groups, read from the colour itself (gamma values)
@@ -134,6 +143,13 @@ float3 DeadGrass(float light)
     return light < 0.32 ? lerp(dark, mid, saturate(light / 0.32)) : lerp(mid, pale, saturate((light - 0.32) / 0.25));
 }
 
+/// Grass of the zone with the light and shade of the original voxel
+float3 ZoneGrass(float light, int zone)
+{
+    float3 dark = _ZoneRamp[zone * 3].rgb, mid = _ZoneRamp[zone * 3 + 1].rgb, pale = _ZoneRamp[zone * 3 + 2].rgb;
+    return light < 0.35 ? lerp(dark, mid, saturate((light - 0.18) / 0.17)) : lerp(mid, pale, saturate((light - 0.35) / 0.17));
+}
+
 void TerrainSurface(float2 uv, float3 positionWS, float3 normalWS, inout SurfaceData s)
 {
     float3 base = s.albedo;
@@ -148,6 +164,22 @@ void TerrainSurface(float2 uv, float3 positionWS, float3 normalWS, inout Surface
     float passed = step(away, _RealmWave.z);
     float shadow = lerp(_RealmWave.x, _RealmWave.y, passed);
 
+    // The zone also changes whole blocks
+    float zoneAway = distance((blocks.xz + 0.5) * VOXEL_WORLD * 4.0, _ZoneWave.xy) + (TerrainHash(blocks + 17.0) - 0.5) * 0.8;
+    int zone = zoneAway < _ZoneWave.z ? 1 : 0;
+    float split = zone ? _ZoneFlags.w : _ZoneFlags.z;
+    float seam = (blocks.x + 0.5) * VOXEL_WORLD * 4.0 - _RealmOrigin.x + (TerrainHash(float3(9.0, 4.0, floor(blocks.z / 4.0))) - 0.5) * 0.75;
+    shadow = lerp(shadow, step(seam, 0.0), split);
+    float3 veil = lerp(1.0, _ZoneVeil[zone].rgb, _ZoneWave.w);
+    float3 deep = lerp(float3(0.36, 0.10, 0.95), _ZoneDeep[zone].rgb, _ZoneWave.w);
+#if defined(_GRASS)
+    base = lerp(base, ZoneGrass(light, zone), IsGrass(c, sat) * (zone ? _ZoneFlags.y : _ZoneFlags.x));
+    float plain = 1.0 - max(IsGrass(c, sat), IsPetal(c, sat));
+#else
+    float plain = 1.0;
+#endif
+    base *= lerp(1.0, lerp(_ZoneStone[zone].rgb, 1.0, smoothstep(0.44, 0.56, sat)), plain * _ZoneWave.w);
+
     // Stone and dirt go cold; effect colours (lava, ice, poison) keep theirs because they are information
     float neutral = 1.0 - smoothstep(0.44, 0.56, sat);
     float3 other = lerp(base, base * float3(0.66, 0.58, 0.82), neutral);
@@ -157,12 +189,12 @@ void TerrainSurface(float2 uv, float3 positionWS, float3 normalWS, inout Surface
     grass = IsGrass(c, sat);
     float petal = IsPetal(c, sat);
     float3 local = TransformWorldToObject(positionWS);
-    other = lerp(other, DeadGrass(light), grass);
+    other = lerp(other, DeadGrass(light) * veil, grass);
     float3 bloom = sat > 0.5 ? float3(0.10, 0.62, 0.66) : float3(0.34, 0.20, 0.95);
     other = lerp(other, bloom, petal);
     glow += bloom * petal * 0.9;
 
-    if (shadow > 0.5 && normalWS.y > 0.5 && abs(local.y - GROUND_Y) < 0.02) TrenchSurface(positionWS, other, glow);
+    if (shadow > 0.5 && normalWS.y > 0.5 && abs(local.y - GROUND_Y) < 0.02) TrenchSurface(positionWS, deep, other, glow);
 #endif
 
     s.albedo = lerp(base, other, shadow);
@@ -174,6 +206,7 @@ void TerrainSurface(float2 uv, float3 positionWS, float3 normalWS, inout Surface
 
     float front = passed * saturate(1.0 - (_RealmWave.z - away) / 1.3) * _RealmWave.w;
     s.emission += lerp(float3(0.35, 0.9, 0.5), float3(0.62, 0.25, 1.0), _RealmWave.y) * front * front * 1.4;
+    s.emission += _ZoneGlow.rgb * _ZoneGlow.a * (1.0 - smoothstep(0.0, 0.55, abs(zoneAway - _ZoneWave.z)));
 }
 
 #endif

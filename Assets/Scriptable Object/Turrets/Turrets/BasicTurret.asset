@@ -15,7 +15,7 @@ MonoBehaviour:
   id: basic_Turret
   type: 
   turretType: 1
-  displayName: Turret Basic
+  displayName: Basic Turret
   icon: {fileID: 21300000, guid: 8ab822d2fbae9684392cc455f6380f28, type: 3}
   damage: 7
   range: 2

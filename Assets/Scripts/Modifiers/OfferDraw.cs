@@ -148,9 +148,25 @@ public static class OfferDraw
         return entry == null ? null : DrawnPool(IsTileStat(entry.stat), out _).Where(p => Favors(entry.stat, p)).ToList();
     }
 
-    /// <summary>It would change nothing when no piece is favored, or when all of them are.</summary>
+    /// <summary>One more card, or new ones: both need pieces that are not on the cards yet.</summary>
+    private static bool NeedsMorePieces(ModifierEntry entry) =>
+        entry != null && entry.value > 0f && entry.stat is (ModifierStat.TileOptionsCount or ModifierStat.TurretOptionsCount or ModifierStat.TileRerolls);
+
+    /// <summary>
+    /// It would change nothing when no piece is favored, or when all of them are.
+    /// The same goes for more cards when the collection has no more pieces to show.
+    /// </summary>
     public static bool IsUseful(ModifierSO mod)
     {
+        if (mod.entries.Count > 0 && mod.entries.TrueForAll(NeedsMorePieces))
+        {
+            var ui = Object.FindFirstObjectByType<ShiftingWorldUI>();
+            return mod.entries.Exists(e =>
+            {
+                bool tiles = e.stat != ModifierStat.TurretOptionsCount;
+                return (tiles ? RunLoadout.Tiles.Count : RunLoadout.Turrets.Count) > (ui != null ? ui.OptionsCount(tiles) : 3);
+            });
+        }
         var favored = Favored(mod);
         if (favored == null) return true;
         var entry = OddsEntry(mod);

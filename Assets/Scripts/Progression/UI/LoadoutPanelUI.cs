@@ -124,14 +124,8 @@ public class LoadoutPanelUI : MonoBehaviour
         var name = UiKit.Title(detail, "Name", NameOf(tile, turret), 42f, TextAlignmentOptions.Center, UiKit.Ink);
         name.lineSpacing = -20f;
 
-        string text = tile != null ? TileOptionButton.BuildTooltip(tile, null) : TurretOptionButton.BuildTooltip(turret, null);
-        if (turret != null) text = text.Substring(text.IndexOf('\n') + 1);
-        foreach (var line in text.Split('\n'))
-        {
-            if (line.Length == 0) continue;
-            bool stronger = turret != null && line.StartsWith("Stronger");
-            UiKit.Text(detail, "Line", line, 19f, TextAlignmentOptions.Center, stronger ? EffectPaletteSO.Current.Realm(turret.affinity) : UiKit.Ink2, stronger);
-        }
+        if (tile != null) PieceFacts.Build(detail, tile, null);
+        else PieceFacts.Build(detail, turret, null);
     }
 
     private static string NameOf(TileLayout tile, TurretDataSO turret) =>

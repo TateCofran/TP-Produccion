@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20df6774aabd37b478d7ef71cee0050a, type: 3}
+  m_Name: ZoneLooks
+  m_EditorClassIdentifier: Assembly-CSharp::ZoneLookSO
+  zones:
+  - name: Goblin Woods
+    accent: {r: 0.38431373, g: 0.72156864, b: 0.27450982, a: 1}
+    paintGrass: 0
+    grassDark: {r: 0, g: 0, b: 0, a: 1}
+    grassMid: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    grassLight: {r: 1, g: 1, b: 1, a: 1}
+    stone: {r: 1, g: 1, b: 1, a: 1}
+    veil: {r: 1, g: 1, b: 1, a: 1}
+    deep: {r: 0.6313726, g: 0.34901962, b: 0.98039216, a: 1}
+    split: 0
+    sky: {r: 0.09019608, g: 0.1254902, b: 0.16470589, a: 1}
+    ambientSky: {r: 0.89411765, g: 0.93333334, b: 1, a: 1}
+    ambientGround: {r: 0.18431373, g: 0.20784314, b: 0.27058825, a: 1}
+    ambient: 0.95
+    sun: {r: 1, g: 0.9607843, b: 0.89411765, a: 1}
+    sunPower: 2.05
+    mote: {r: 0.8509804, g: 1, b: 0.5411765, a: 1}
+    moteRise: 0.06
+    moteDrift: 0.35
+    moteSize: 0.03
+    props:
+    - {fileID: 5869132754331007127, guid: eceee6d3700032e46a200d4f62795033, type: 3}
+    - {fileID: 63507563927376837, guid: 789589cfbe5aa7b438c76602196c05e9, type: 3}
+    - {fileID: 7462494297415250535, guid: 4fed43aeab3c1c7498109e7e5ffeccba, type: 3}
+  - name: The Boneyard
+    accent: {r: 0.4862745, g: 0.3019608, b: 0.8, a: 1}
+    paintGrass: 1
+    grassDark: {r: 0.16862746, g: 0.19607843, b: 0.20392157, a: 1}
+    grassMid: {r: 0.3019608, g: 0.34509805, b: 0.3372549, a: 1}
+    grassLight: {r: 0.48235294, g: 0.5294118, b: 0.5019608, a: 1}
+    stone: {r: 0.7647059, g: 0.8235294, b: 0.85490197, a: 1}
+    veil: {r: 0.7254902, g: 0.8509804, b: 0.8392157, a: 1}
+    deep: {r: 0.24705882, g: 0.8784314, b: 0.7529412, a: 1}
+    split: 0
+    sky: {r: 0.07058824, g: 0.101960786, b: 0.11764706, a: 1}
+    ambientSky: {r: 0.7607843, g: 0.85882354, b: 0.8862745, a: 1}
+    ambientGround: {r: 0.15686275, g: 0.2, b: 0.22745098, a: 1}
+    ambient: 0.9
+    sun: {r: 0.8352941, g: 0.9019608, b: 0.9411765, a: 1}
+    sunPower: 1.7
+    mote: {r: 0.56078434, g: 0.9411765, b: 0.8627451, a: 1}
+    moteRise: 0.1
+    moteDrift: 0.175
+    moteSize: 0.0275
+    props:
+    - {fileID: 2446900122779961445, guid: ab9f27bcb1d39604abd2260e140bff0f, type: 3}
+    - {fileID: 8765748878402601411, guid: 6ae82d2b8fb6a1d4694919d860da7c38, type: 3}
+    - {fileID: 7576469987792549474, guid: 3cb6dd24eb9e444489536c43615b9651, type: 3}
+  - name: Crimson Court
+    accent: {r: 0.8784314, g: 0.20784314, b: 0.32156864, a: 1}
+    paintGrass: 1
+    grassDark: {r: 0.16470589, g: 0.08627451, b: 0.1254902, a: 1}
+    grassMid: {r: 0.30588236, g: 0.15686275, b: 0.21176471, a: 1}
+    grassLight: {r: 0.47843137, g: 0.2627451, b: 0.3137255, a: 1}
+    stone: {r: 0.8627451, g: 0.7137255, b: 0.7411765, a: 1}
+    veil: {r: 0.9411765, g: 0.6901961, b: 0.76862746, a: 1}
+    deep: {r: 1, g: 0.18431373, b: 0.33333334, a: 1}
+    split: 0
+    sky: {r: 0.10980392, g: 0.05882353, b: 0.09411765, a: 1}
+    ambientSky: {r: 0.9411765, g: 0.78431374, b: 0.83137256, a: 1}
+    ambientGround: {r: 0.21960784, g: 0.1254902, b: 0.17254902, a: 1}
+    ambient: 0.85
+    sun: {r: 1, g: 0.8039216, b: 0.7058824, a: 1}
+    sunPower: 1.85
+    mote: {r: 0.9098039, g: 0.25490198, b: 0.36078432, a: 1}
+    moteRise: -0.175
+    moteDrift: 0.55
+    moteSize: 0.0375
+    props:
+    - {fileID: 6589685897818977091, guid: f3bf9ce298598804991862fd46259759, type: 3}
+    - {fileID: 1860068625988791908, guid: 6f458f0bd10dd244dac960508f1cc056, type: 3}
+    - {fileID: 8396850441186539232, guid: 13afd49d0374dc24b9b75fc809313406, type: 3}
+  - name: The Cinder Forge
+    accent: {r: 1, g: 0.47843137, b: 0.12156863, a: 1}
+    paintGrass: 1
+    grassDark: {r: 0.105882354, g: 0.09411765, b: 0.09019608, a: 1}
+    grassMid: {r: 0.22745098, g: 0.19215687, b: 0.17254902, a: 1}
+    grassLight: {r: 0.39607844, g: 0.3372549, b: 0.29411766, a: 1}
+    stone: {r: 0.6392157, g: 0.5803922, b: 0.5411765, a: 1}
+    veil: {r: 0.9098039, g: 0.73333335, b: 0.59607846, a: 1}
+    deep: {r: 1, g: 0.41568628, b: 0.09411765, a: 1}
+    split: 0
+    sky: {r: 0.101960786, g: 0.06666667, b: 0.047058824, a: 1}
+    ambientSky: {r: 1, g: 0.8509804, b: 0.72156864, a: 1}
+    ambientGround: {r: 0.22745098, g: 0.12941177, b: 0.08235294, a: 1}
+    ambient: 0.8
+    sun: {r: 1, g: 0.76862746, b: 0.5411765, a: 1}
+    sunPower: 2
+    mote: {r: 1, g: 0.5411765, b: 0.16470589, a: 1}
+    moteRise: 0.45
+    moteDrift: 0.25
+    moteSize: 0.03
+    props:
+    - {fileID: 2752347879137012689, guid: e5d623e4a64b06242b5d5102943f54f6, type: 3}
+    - {fileID: 7517116235069351483, guid: 15b9592a38c66dd4c8d32f5df3f5bcff, type: 3}
+    - {fileID: 9126918699375266989, guid: 6f23e4898bf485b4eaa4d5ad1d2dbc5c, type: 3}
+  - name: The Rift
+    accent: {r: 0.34901962, g: 0.9019608, b: 0.8784314, a: 1}
+    paintGrass: 1
+    grassDark: {r: 0.29411766, g: 0.27058825, b: 0.4392157, a: 1}
+    grassMid: {r: 0.46666667, g: 0.44313726, b: 0.61960787, a: 1}
+    grassLight: {r: 0.6666667, g: 0.64705884, b: 0.8, a: 1}
+    stone: {r: 0.827451, g: 0.78431374, b: 1, a: 1}
+    veil: {r: 0.7529412, g: 0.7058824, b: 1, a: 1}
+    deep: {r: 0.8784314, g: 0.29411766, b: 0.78431374, a: 1}
+    split: 0
+    sky: {r: 0.07058824, g: 0.05490196, b: 0.14901961, a: 1}
+    ambientSky: {r: 0.8509804, g: 0.8235294, b: 1, a: 1}
+    ambientGround: {r: 0.17254902, g: 0.14117648, b: 0.3137255, a: 1}
+    ambient: 0.9
+    sun: {r: 0.8627451, g: 0.8392157, b: 1, a: 1}
+    sunPower: 1.75
+    mote: {r: 0.62352943, g: 0.9882353, b: 0.95686275, a: 1}
+    moteRise: 0.225
+    moteDrift: 0.125
+    moteSize: 0.05
+    props:
+    - {fileID: 5798361009464408231, guid: fd28aaf1c5949eb4192bee8ad9b98284, type: 3}
+    - {fileID: 4161476821947129868, guid: c0d2bf7329e9d3143964e1a56f98f31b, type: 3}
+    - {fileID: 9212766403086317135, guid: 638bbafbb9177714881e380b333842cb, type: 3}
+  - name: Between Two Worlds
+    accent: {r: 1, g: 0.8784314, b: 0.5411765, a: 1}
+    paintGrass: 1
+    grassDark: {r: 0.2901961, g: 0.2901961, b: 0.21960784, a: 1}
+    grassMid: {r: 0.49411765, g: 0.4862745, b: 0.3529412, a: 1}
+    grassLight: {r: 0.72156864, g: 0.7019608, b: 0.5176471, a: 1}
+    stone: {r: 1, g: 0.9411765, b: 0.8117647, a: 1}
+    veil: {r: 0.72156864, g: 0.627451, b: 1, a: 1}
+    deep: {r: 1, g: 0.23137255, b: 0.41960785, a: 1}
+    split: 1
+    sky: {r: 0.050980393, g: 0.039215688, b: 0.09411765, a: 1}
+    ambientSky: {r: 1, g: 0.9411765, b: 0.84705883, a: 1}
+    ambientGround: {r: 0.16470589, g: 0.10980392, b: 0.28235295, a: 1}
+    ambient: 0.95
+    sun: {r: 1, g: 0.9137255, b: 0.7529412, a: 1}
+    sunPower: 2.1
+    mote: {r: 1, g: 0.9137255, b: 0.65882355, a: 1}
+    moteRise: 0.3
+    moteDrift: 0.45
+    moteSize: 0.045
+    props:
+    - {fileID: 5798361009464408231, guid: fd28aaf1c5949eb4192bee8ad9b98284, type: 3}
+    - {fileID: 4161476821947129868, guid: c0d2bf7329e9d3143964e1a56f98f31b, type: 3}
+    - {fileID: 8396850441186539232, guid: 13afd49d0374dc24b9b75fc809313406, type: 3}

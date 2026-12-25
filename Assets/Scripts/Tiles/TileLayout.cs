@@ -59,9 +59,35 @@ public class TileLayout : ScriptableObject
     // Without this the editor turns the null into an empty list when it reloads the scripts
     [field: System.NonSerialized] public List<Vector2Int> GraftedCells { get; private set; }
 
-    /// <summary>Tile-ForkFireIce is read as Fork Fire Ice.</summary>
+    // Longest prefix first: Up-Left is a T, not a straight tile
+    private static readonly (string asset, string shown)[] ShapeNames =
+    {
+        ("alldirections", "Cross"), ("Up-Left", "T"), ("Up-Right", "T"), ("Up", "Straight"), ("Left", "Curve"), ("Right", "Curve")
+    };
+
+    private static readonly Dictionary<string, string> SpecialNames = new Dictionary<string, string>
+    {
+        { "ForkFireIce", "Fork Fire-Ice" }, { "Hybrid-SlowDps", "Hybrid Slow+DPS" }, { "Hybrid-StunDps", "Hybrid Stun+DPS" }
+    };
+
+    /// <summary>Name that the player reads: Tile-UpDPS is Straight DPS. A mirror has the name of its original.</summary>
     public string DisplayName => NameOf(name);
-    public static string NameOf(string asset) => System.Text.RegularExpressions.Regex.Replace(asset.Replace("Tile-", string.Empty), "(?<=[a-z])(?=[A-Z])", " ");
+
+    public static string NameOf(string asset)
+    {
+        string id = asset.Replace("Tile-", string.Empty);
+        if (SpecialNames.TryGetValue(id, out var special)) return special;
+
+        foreach (var (prefix, shape) in ShapeNames)
+        {
+            if (!id.StartsWith(prefix, System.StringComparison.Ordinal)) continue;
+            string effect = id.Substring(prefix.Length);
+            if (effect.Length == 0) return shape + " Basic";
+            if (effect == "AntiHeal") return shape + " Anti-heal";
+            return shape + " " + effect.Replace("-Normal", " (Mortal)").Replace("-Other", " (Shadow)");
+        }
+        return System.Text.RegularExpressions.Regex.Replace(id, "(?<=[a-z])(?=[A-Z])", " ");
+    }
 
     public TileLayout MirrorOf => mirrorOf;
     public bool IsMirror => mirrorOf != null;

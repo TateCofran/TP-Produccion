@@ -42,7 +42,7 @@ public class TurretStats : MonoBehaviour, ITurretStats
     public float MultiplierIn(ShiftingWorldMechanic.World world)
     {
         if (affinity == WorldAffinity.Neutral) return 1f;
-        if (GameModifiersManager.Stat(ModifierStat.Worldless) > 0f) return 1f + affinityBonus;
+        if (shrineBothRealms || GameModifiersManager.Stat(ModifierStat.Worldless) > 0f) return 1f + affinityBonus;
         bool matches = affinity == WorldAffinity.Normal == (world == ShiftingWorldMechanic.World.Normal);
         return matches ? 1f + affinityBonus : 1f - offWorldPenalty;
     }
@@ -89,6 +89,58 @@ public class TurretStats : MonoBehaviour, ITurretStats
         externalDamageMult = bestDamage;
         externalFireRateMult = bestFireRate;
         RecalculateStats();
+    }
+
+    // --- Shrines ---
+
+    private float shrineDamage = 1f, shrineRange = 1f;
+    private bool shrineBothRealms;
+
+    /// <summary>What the shrines around give. They call it all the time.</summary>
+    public void SetShrineBonus(float damage, float rangeMult, bool bothRealms)
+    {
+        if (damage == shrineDamage && rangeMult == shrineRange && bothRealms == shrineBothRealms) return;
+        shrineDamage = damage;
+        shrineRange = rangeMult;
+        shrineBothRealms = bothRealms;
+        RecalculateStats();
+        UpdateRangeVisualizer();
+    }
+
+    /// <summary>Lines for the turret panel, each one with its line break.</summary>
+    public string ShrineInfo
+    {
+        get
+        {
+            string text = "";
+            if (shrineDamage > 1f) text += $"Shrine: +{(shrineDamage - 1f) * 100f:0}% damage\n";
+            if (shrineRange > 1f) text += $"Shrine: +{(shrineRange - 1f) * 100f:0}% range\n";
+            if (shrineBothRealms && affinity != WorldAffinity.Neutral) text += "Shrine: its bonus works in both realms\n";
+            if (IsDrained) text += $"Void Maw: -{(1f - drainMult) * 100f:0}% range\n";
+            return text;
+        }
+    }
+
+    // --- Range that an enemy takes away ---
+
+    private float drainMult = 1f, drainUntil;
+    public bool IsDrained => drainUntil > 0f;
+
+    public void DrainRange(float multiplier, float seconds)
+    {
+        drainMult = Mathf.Clamp(multiplier, 0.1f, 1f);
+        drainUntil = Time.time + seconds;
+        RecalculateStats();
+        UpdateRangeVisualizer();
+    }
+
+    private void Update()
+    {
+        if (drainUntil <= 0f || Time.time < drainUntil) return;
+        drainUntil = 0f;
+        drainMult = 1f;
+        RecalculateStats();
+        UpdateRangeVisualizer();
     }
 
     private void Awake()
@@ -164,8 +216,8 @@ public class TurretStats : MonoBehaviour, ITurretStats
             damageMod *= GameModifiersManager.Instance.turretDamageMultiplier;
         }
 
-        currentDamage = Round1(baseDamage * levelDamageMult * damageMod * AffinityMultiplier * externalDamageMult);
-        currentRange = Round1(baseRange * levelRangeMult * rangeMod);
+        currentDamage = Round1(baseDamage * levelDamageMult * damageMod * AffinityMultiplier * externalDamageMult * shrineDamage);
+        currentRange = Round1(baseRange * levelRangeMult * rangeMod * shrineRange * drainMult);
         currentFireRate = Round2(baseFireRate * levelFireRateMult * fireRateMod * externalFireRateMult);
 
         OnStatsChanged?.Invoke();

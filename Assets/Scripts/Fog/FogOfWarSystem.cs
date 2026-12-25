@@ -167,6 +167,22 @@ public class FogOfWarSystem : MonoBehaviour
             && aMin.z + overlapEpsilon < bMax.z && aMax.z - overlapEpsilon > bMin.z;
     }
 
+    /// <summary>Opens one cell from the start, without giving anything for it.</summary>
+    public void OpenCell(Vector2Int index)
+    {
+        if (!activeTiles.Remove(index)) return;
+        revealed.Add(index);
+        if (voxels != null) voxels.Reveal(index, 0f);
+    }
+
+    /// <summary>The fog takes back a cell where there is nothing left.</summary>
+    public void CoverCell(Vector2Int index)
+    {
+        if (!revealed.Remove(index)) return;
+        activeTiles.Add(index);
+        if (voxels != null) voxels.Cover(index);
+    }
+
     public void RevealRadius(Vector3 center, float radius)
     {
         if (!initialized) return;

@@ -41,6 +41,7 @@ public class EnemyStatusVisuals : MonoBehaviour
     private Color normalWorldColor;
     private Color otherWorldColor;
     private EnemyVisualAnimator visualAnimator;
+    private Enemy enemy;
 
     private void Awake()
     {
@@ -52,6 +53,7 @@ public class EnemyStatusVisuals : MonoBehaviour
         otherWorldColor = palette.shadow;
         otherWorldColor.a = exposedAlpha;
         effects = GetComponent<EnemyEffects>();
+        enemy = GetComponent<Enemy>();
         bounty = GetComponent<BountyMarker>();
         hitFlash = GetComponent<HitFlash>();
         visualAnimator = GetComponent<EnemyVisualAnimator>();
@@ -117,7 +119,9 @@ public class EnemyStatusVisuals : MonoBehaviour
         if (animator != null)
         {
             bool exiting = visualAnimator != null && visualAnimator.IsPlayingExitAnimation;
-            animator.speed = exiting ? 1f : effects.CurrentSpeedMultiplier;
+            // A cast keeps its own rhythm: its effects do not slow down
+            bool casting = enemy != null && enemy.IsCasting && !effects.IsStunned;
+            animator.speed = exiting ? 1f : casting ? enemy.CastSpeed : effects.CurrentSpeedMultiplier;
         }
 
         bool stunned = effects.IsStunned;

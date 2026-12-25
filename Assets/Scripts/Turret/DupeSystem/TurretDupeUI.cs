@@ -56,11 +56,11 @@ public class TurretDupeUI : MonoBehaviour
     private void InitializeData()
     {
         int initial = DupeProgression.InitialDupesRequired;
-        turretData["Turret Basic"] = (1, 0, initial);
+        turretData["Basic Turret"] = (1, 0, initial);
         turretData["Energy Turret"] = (1, 0, initial);
         turretData["Fire Turret"] = (1, 0, initial);
-        turretData["Turret Tesla"] = (1, 0, initial);
-        turretData["Turret Sniper"] = (1, 0, initial);
+        turretData["Tesla Turret"] = (1, 0, initial);
+        turretData["Sniper Turret"] = (1, 0, initial);
     }
 
     private void HandleDupeChanged(TurretDataSO turret)

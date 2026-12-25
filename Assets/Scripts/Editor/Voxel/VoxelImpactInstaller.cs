@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -52,7 +53,7 @@ namespace ShadowRealms.Editor.Voxel
             int abilities = FillAbilityAsset();
             int turrets = Sets.Count(set => WireTurret(set.Key, set.Value));
             AssetDatabase.SaveAssets();
-            Debug.Log($"[VoxelImpacts] Clips={clips} | Impactos={impacts}/23 | Habilidades={abilities}/20 | Torretas={turrets}/{Sets.Count}");
+            Debug.Log($"[VoxelImpacts] Clips={clips} | Impactos={impacts}/23 | Habilidades={abilities}/{Enum.GetNames(typeof(AbilityVfx)).Length} | Torretas={turrets}/{Sets.Count}");
         }
 
         private static int RefreshClips()
@@ -84,8 +85,9 @@ namespace ShadowRealms.Editor.Voxel
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (model == null) { Debug.LogError($"[VoxelImpacts] No se pudo importar {path}"); continue; }
                 var clips = VoxelUnityInstaller.ExtractGenericClips(id, path, looping);
+                var controller = clips.ContainsKey("Play") && clips.ContainsKey("Loop") ? BuildCastController(id, clips) : null;
                 if (clips.ContainsKey("Loop")) clips.Remove("End"); // the shield has its own break effect
-                var controller = VoxelUnityInstaller.BuildSimpleLoopController(id, clips);
+                if (controller == null) controller = VoxelUnityInstaller.BuildSimpleLoopController(id, clips);
 
                 var root = new GameObject(id);
                 try
@@ -107,6 +109,27 @@ namespace ShadowRealms.Editor.Voxel
                 finally { UnityEngine.Object.DestroyImmediate(root); }
             }
             return count;
+        }
+
+        /// <summary>Effects that a cast keeps: Play, Loop while it lasts, and End when the ability asks for it.</summary>
+        private static AnimatorController BuildCastController(string id, Dictionary<string, AnimationClip> clips)
+        {
+            string path = $"Assets/Animations/Voxel/{id}_Controller.controller";
+            if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
+            var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            var machine = controller.layers[0].stateMachine;
+            var play = machine.AddState("Play");
+            play.motion = clips["Play"];
+            machine.defaultState = play;
+            var loop = machine.AddState("Loop");
+            loop.motion = clips["Loop"];
+            var next = play.AddTransition(loop);
+            next.hasExitTime = true;
+            next.exitTime = 1f;
+            next.duration = 0f;
+            if (clips.TryGetValue("End", out var end)) machine.AddState("End").motion = end;
+            EditorUtility.SetDirty(controller);
+            return controller;
         }
 
         private static int FillAbilityAsset()

@@ -38,7 +38,7 @@ public class EliteSpawnRules : ScriptableObject
         return Mathf.Clamp01(baseChance + bonusChance);
     }
 
-    public bool CanBeElite(EnemyType type) => excludedTypes == null || !excludedTypes.Contains(type);
+    public bool CanBeElite(EnemyType type) => !EnemyTypes.IsBig(type) && (excludedTypes == null || !excludedTypes.Contains(type));
 
     public bool TryRoll(int wave, EnemyType type, out EliteAffix affix)
     {

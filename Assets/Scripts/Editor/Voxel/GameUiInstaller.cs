@@ -144,7 +144,7 @@ namespace ShadowRealms.Editor.Voxel
         private static readonly Dictionary<string, (string number, string label, string more, string cost, bool turrets)> ModifierCards = new()
         {
             ["N01"] = (Percent, "Tile bar speed", null, null, false),
-            ["N02"] = (Whole, "Tile option per choice", null, null, false),
+            ["N02"] = (Whole, "Tile card to choose from", null, null, false),
             ["N03"] = ("{0:0}x", "Reroll per tile choice", null, null, false),
             ["N04"] = (Percent, "Damage tile power", null, null, false),
             ["N05"] = (Percent, "Slow tile power", null, null, false),
@@ -159,7 +159,7 @@ namespace ShadowRealms.Editor.Voxel
             ["N14"] = ("{1:+0%;-0%}", "Tile bar speed", null, "{0:+0;-0} tile option", false),
             ["N15"] = (Whole, "Tile bar when entering Mortal", null, null, false),
             ["O01"] = (Percent, "Turret bar speed", null, null, false),
-            ["O02"] = (Whole, "Turret option per choice", null, null, false),
+            ["O02"] = (Whole, "Turret card to choose from", null, null, false),
             ["O03"] = (Percent, "Turret damage", null, null, true),
             ["O04"] = (Percent, "Turret fire rate", null, null, true),
             ["O05"] = (Percent, "Turret range", null, null, true),
@@ -294,7 +294,7 @@ namespace ShadowRealms.Editor.Voxel
             var waveRow = Line(panel, "Wave", 9f, TextAnchor.LowerLeft);
             var wave = UiKit.Title(waveRow, "WaveText", "Wave 0", 45f, TextAlignmentOptions.Left, UiKit.Ink);
             wave.textWrappingMode = TextWrappingModes.NoWrap;
-            var total = Label(waveRow, "Total", "of 30", 19f, UiKit.Ink2);
+            var total = Label(waveRow, "Total", "of 51", 19f, UiKit.Ink2);
 
             var preview = UiKit.Fill(panel, "Preview");
             UiKit.Column(preview, 8f);
@@ -1067,7 +1067,7 @@ namespace ShadowRealms.Editor.Voxel
             Dim(pause);
             var oldBox = pause.Find("Box");
             if (oldBox != null) UnityEngine.Object.DestroyImmediate(oldBox.gameObject);
-            StylePanels(ui.Find("PausePanel"), ui.Find("EnemyInfoPanel"), ui.Find("TutorialPanel"), canvas.Find("UI-Tutorial"));
+            StylePanels(ui.Find("PausePanel"), ui.Find("EnemyInfoPanel"), ui.Find("TutorialPanel"));
             StyleOptionPanels(canvas);
 
             var box = Anchored(pause, "Box", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 50f), new Vector2(630f, 570f));

@@ -53,6 +53,8 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
 
     private const int CoreTileIndex = -1; // it is not part of the chain
     private Vector3 coreMin, coreMax;
+    private readonly List<(int id, Vector3 min, Vector3 max)> reserved = new(); // places taken by something that is not a tile
+    private int lastReserved = CoreTileIndex; // it goes down: never the number of a tile, nor one already used
 
     private readonly List<Vector3> _permanentSpawnPoints = new();
     private readonly List<GameObject> _spawnPrefabsInScene = new();
@@ -166,6 +168,7 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
             chain.Clear();
             links.Clear();
             overlap.Clear();
+            reserved.Clear();
             core?.ClearCore();
         }
 
@@ -351,7 +354,7 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
             var newOrigin = placement.ComputeNewOrigin(candidate, r, o.entryOriented, dirOut, prevTile.aabbMin, prevTile.aabbMax, exitWorld);
             placement.ComputeAABB(newOrigin, o.w, o.h, candidate.cellSize, out var mn, out var mx);
 
-            if (overlap.OverlapsAny(mn, mx))
+            if (overlap.OverlapsAny(mn, mx) || !KeepsALane(candidate, r, f, newOrigin))
             {
                 if (shuffle && ++attempts >= connectionTries) break;
                 continue;
@@ -366,6 +369,49 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
             return true;
         }
 
+        return false;
+    }
+
+    /// <summary>Takes a place of the map: no tile can go there and the paths that reach it end.</summary>
+    /// <returns>Its number, for <see cref="ReleaseArea"/>.</returns>
+    public int ReserveArea(Vector3 min, Vector3 max)
+    {
+        int id = --lastReserved;
+        reserved.Add((id, min, max));
+        overlap.Add(new PlacedTile { aabbMin = min, aabbMax = max }, id);
+        return id;
+    }
+
+    /// <summary>What was there is gone: tiles can go on it again.</summary>
+    public void ReleaseArea(int id)
+    {
+        if (reserved.RemoveAll(r => r.id == id) > 0) overlap.Remove(id);
+    }
+
+    public bool IsAreaFree(Vector3 min, Vector3 max) => !overlap.OverlapsAny(min, max);
+
+    private bool IsReserved(Vector3 point)
+    {
+        foreach (var (_, min, max) in reserved)
+            if (PointInAABB(point, min, max)) return true;
+        return false;
+    }
+
+    /// <summary>The last open lane cannot end against something: there would be nowhere to build.</summary>
+    private bool KeepsALane(TileLayout layout, int rot, bool flip, Vector3 origin)
+    {
+        if (reserved.Count == 0 || layout.IsDeadEnd || OpenExitCount > 1) return true;
+        float cs = layout.cellSize;
+        foreach (var exit in layout.exits)
+        {
+            if (exit == layout.entry) continue;
+            var neighbor = FindSinglePathNeighbor(layout, exit);
+            if (!neighbor.HasValue) continue;
+            var dir = ClampToOrtho(orient.ApplyToDir(exit - neighbor.Value, rot, flip));
+            Vector3 next = origin + orient.CellToWorldLocal(exit, layout, rot, flip) + new Vector3(dir.x, 0f, dir.y) * (cs + tileGap);
+            var half = new Vector3(cs * 0.4f, 0f, cs * 0.4f);
+            if (!overlap.OverlapsAny(next - half, next + half)) return true;
+        }
         return false;
     }
 
@@ -460,6 +506,7 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
 
         // The tile of the core blocks the way, but its only entrance is the first tile
         if (TryGetCoreBounds(out var cMin, out var cMax) && PointInAABB(nextCell, cMin, cMax)) blocked = true;
+        if (IsReserved(nextCell)) blocked = true;
 
         for (int i = 0; i < chain.Count; i++)
         {
@@ -580,7 +627,7 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
         if (tilePoolManager) { for (int i = tilesRoot.childCount - 1; i >= 0; i--) Destroy(tilesRoot.GetChild(i).gameObject); }
         else { for (int i = tilesRoot.childCount - 1; i >= 0; i--) DestroyImmediate(tilesRoot.GetChild(i).gameObject); }
 
-        chain.Clear(); links.Clear(); exits.Clear(); overlap.Clear(); core.ClearCore();
+        chain.Clear(); links.Clear(); exits.Clear(); overlap.Clear(); reserved.Clear(); core.ClearCore();
 
         for (int i = _spawnPrefabsInScene.Count - 1; i >= 0; i--)
         {

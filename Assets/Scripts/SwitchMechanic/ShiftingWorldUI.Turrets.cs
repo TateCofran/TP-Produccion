@@ -20,6 +20,7 @@ public partial class ShiftingWorldUI
         BuildOtherOptions();
 
         if (turretPanelRoot) turretPanelRoot.SetActive(true);
+        TutorialEventHub.RaiseChoiceOpened(World.Other);
     }
 
     private void BuildOtherOptions()

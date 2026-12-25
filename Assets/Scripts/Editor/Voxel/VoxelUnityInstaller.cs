@@ -29,6 +29,10 @@ namespace ShadowRealms.Editor.Voxel
             public string PrefabPath;
             public float TargetHeight;
             public float ColliderRadius;
+            /// <summary>Escala exacta del modelo; 0 la calcula de TargetHeight.</summary>
+            public float Scale;
+            /// <summary>Clip que usa el estado Ability, si no es el que se llama así.</summary>
+            public string AbilityClip;
         }
 
         private struct TurretSpec
@@ -394,6 +398,10 @@ namespace ShadowRealms.Editor.Voxel
         // =====================================================================
         // CABLEADO DE ENEMIGOS (15 PREFABS)
         // =====================================================================
+        /// <summary>Un enemigo de las zonas que instala ZoneInstaller: usa la escala tal cual y la muerte completa.</summary>
+        internal static bool WireEnemy(string id, string glb, string prefab, float scale, float radius, string abilityClip) =>
+            WireEnemyPrefab(new EnemySpec { Id = id, GlbPath = glb, PrefabPath = prefab, Scale = scale, ColliderRadius = radius, AbilityClip = abilityClip });
+
         private static bool WireEnemyPrefab(EnemySpec spec)
         {
             var glbAsset = AssetDatabase.LoadAssetAtPath<GameObject>(spec.GlbPath);
@@ -409,10 +417,16 @@ namespace ShadowRealms.Editor.Voxel
             }
 
             var clips = ExtractGenericClips(spec.Id, spec.GlbPath, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Idle", "Walk", "Run" });
+            if (spec.AbilityClip != null) clips["Ability"] = clips[spec.AbilityClip];
             var ctrl = BuildEnemyAnimatorController(spec.Id, clips);
 
             Bounds glbBounds = MeasureHierarchyBounds(glbAsset);
             float scale = glbBounds.size.y > 0.05f ? Mathf.Clamp(spec.TargetHeight / glbBounds.size.y, 0.35f, 1.35f) : 0.72f;
+            if (spec.Scale > 0f)
+            {
+                scale = spec.Scale;
+                spec.TargetHeight = glbBounds.size.y * scale;
+            }
 
             var root = PrefabUtility.LoadPrefabContents(spec.PrefabPath);
             try
@@ -477,7 +491,8 @@ namespace ShadowRealms.Editor.Voxel
                     if (animProp != null) animProp.objectReferenceValue = animator;
                     var deathDur = so.FindProperty("deathExitDuration");
                     if (deathDur != null && clips.TryGetValue("Death", out var dClip))
-                        deathDur.floatValue = Mathf.Clamp(dClip.length, 0.55f, 1.5f);
+                        deathDur.floatValue = Mathf.Clamp(dClip.length, 0.55f, spec.Scale > 0f ? 4f : 1.5f);
+                    if (spec.Scale > 0f && clips.TryGetValue("Attack", out var aClip)) so.FindProperty("attackExitDuration").floatValue = aClip.length;
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
 

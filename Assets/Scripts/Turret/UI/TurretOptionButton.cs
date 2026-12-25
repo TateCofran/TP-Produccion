@@ -118,30 +118,10 @@ public class TurretOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerE
         }
     }
 
-    public static string BuildTooltip(TurretDataSO so, TurretLevelData data)
-    {
-        if (so == null) return string.Empty;
-        ComputeStats(so, data, out float damage, out float range, out float fireRate);
-
-        string affinity = so.affinity switch
-        {
-            WorldAffinity.Normal => $"Stronger in {WorldNames.Mortal} (+{so.affinityBonus * 100f:0}%)",
-            WorldAffinity.Other => $"Stronger in {WorldNames.Shadow} (+{so.affinityBonus * 100f:0}%)",
-            _ => "Neutral"
-        };
-
-        string levelText = data != null ? $"Lv {data.currentLevel} ({data.currentDupes}/{data.dupesRequiredForNextLevel})" : "Lv 1";
-        string text = $"{GetDisplayName(so)}  {levelText}\nDamage {damage:0.#}\nRange {range:0.#}\nFire rate {fireRate:0.##}\n{affinity}";
-        var table = SynergyService.Instance != null ? SynergyService.Instance.Table : null;
-        if (table == null && ProgressionSettingsSO.Instance != null) table = ProgressionSettingsSO.Instance.synergyTable;
-        string synergy = table != null ? table.DescribeFor(so.turretType) : string.Empty;
-        return string.IsNullOrEmpty(synergy) ? text : text + "\n" + synergy;
-    }
-
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (turret == null) return;
-        OptionTooltip.Show(BuildTooltip(turret, level), transform as RectTransform);
+        OptionTooltip.Show(rows => PieceFacts.Build(rows, turret, level), transform as RectTransform, GetDisplayName(turret));
     }
 
     public void OnPointerExit(PointerEventData eventData)

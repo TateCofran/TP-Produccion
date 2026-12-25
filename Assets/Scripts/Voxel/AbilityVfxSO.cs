@@ -23,6 +23,20 @@ public enum AbilityVfx
     Sprint,
     SpeedAuraPulse,
     SpeedBuff,
+
+    // Zones 4 and 5 and the final boss
+    EmberLeap,
+    PackHowl,
+    MagmaShell,
+    ExecutionerWhirl,
+    AnvilQuake,
+    RiftStep,
+    VoidBloom,
+    CrystalBulwark,
+    RiftGate,
+    VoidMaw,
+    RangeDrained,
+    SunderedCrown,
 }
 
 /// <summary>One prefab per ability effect (Assets/Resources/AbilityVfx.asset, filled by VoxelImpactInstaller).</summary>
@@ -64,6 +78,32 @@ public sealed class AbilityVfxSO : ScriptableObject
         var prefab = PrefabOf(id);
         if (prefab != null) VoxelVfx.Spawn(prefab, routePoint + Vector3.up * VoxelVfx.RoadSurface, Vector3.forward, 1f, VoxelVfx.DurationOf(prefab), null);
     }
+
+    /// <summary>Effect of a cast, with the scale of the body that makes it. It stays until <see cref="EndCast"/> or, without a loop, until it ends.</summary>
+    public static GameObject PlayCast(AbilityVfx id, Vector3 feet, Vector3 forward, float scale, bool keep, Transform follow)
+    {
+        var prefab = PrefabOf(id);
+        return prefab != null ? VoxelVfx.Spawn(prefab, feet, forward, scale, keep ? 0f : VoxelVfx.DurationOf(prefab), follow) : null;
+    }
+
+    /// <summary>First clip of a kept effect, before its loop.</summary>
+    public static float PlaySeconds(GameObject vfx) => vfx != null ? VoxelVfx.DurationOf(vfx.GetComponent<PooledVfx>().Prefab) : 0f;
+
+    /// <summary>Plays the last clip of an effect that was kept, and gives it back.</summary>
+    public static void EndCast(GameObject vfx)
+    {
+        if (vfx == null || !vfx.activeSelf) return;
+        var animator = vfx.GetComponentInChildren<Animator>();
+        if (animator == null || !animator.HasState(0, EndState))
+        {
+            VfxPool.Release(vfx);
+            return;
+        }
+        animator.CrossFadeInFixedTime(EndState, 0.1f, 0);
+        vfx.GetComponent<PooledVfx>().ReleaseIn(VoxelVfx.ClipSeconds(animator, "End"));
+    }
+
+    private static readonly int EndState = Animator.StringToHash("End");
 
     /// <summary>Pulse whose outer ring ends exactly at the radius of the ability.</summary>
     public static void PlayArea(AbilityVfx id, Vector3 routePoint, float radius)

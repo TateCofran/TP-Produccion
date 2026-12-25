@@ -34,9 +34,20 @@ public static class VoxelVfx
         var animator = prefab.GetComponentInChildren<Animator>(true);
         if (animator != null && animator.runtimeAnimatorController != null)
             foreach (var clip in animator.runtimeAnimatorController.animationClips)
-                if (clip != null) seconds = clip.length;
+                if (clip != null)
+                {
+                    seconds = clip.length;
+                    if (clip.name.EndsWith("_Play")) break; // the ones with several clips
+                }
         Durations[prefab] = seconds;
         return seconds;
+    }
+
+    public static float ClipSeconds(Animator animator, string clipName)
+    {
+        foreach (var clip in animator.runtimeAnimatorController.animationClips)
+            if (clip != null && clip.name.EndsWith("_" + clipName)) return clip.length;
+        return 0.5f;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

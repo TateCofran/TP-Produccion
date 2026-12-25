@@ -28,7 +28,7 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
     private Enemy enemy;
     private EnemyHealth health;
     private float offset;
-    private bool suppressed;
+    private bool suppressed, hidden;
     private float target = 1f, fill = 1f, trail = 1f, shield;
     private float trailWait, flash, shake, pop, dying, hideAt;
     private float width = 16f, height = 4f;
@@ -62,6 +62,7 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
         health = GetComponent<EnemyHealth>();
         offset = (useColliderHeight && parent.TryGetComponent<Collider>(out var body) ? body.bounds.extents.y : healthBarHeight) + extraHeight;
         suppressed = enemy != null && enemy.IsBoss; // bosses have theirs in the HUD
+        hidden = false;
         Remove();
         target = fill = trail = 1f;
     }
@@ -69,7 +70,7 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
     /// <summary>Bigger enemies have wider bars.</summary>
     private void Dress()
     {
-        int kind = enemy != null ? (int)enemy.Type % 5 : 0; // Minion, Sprint, Big, MiniBoss and Boss repeat in each zone
+        int kind = enemy != null && !EnemyTypes.IsFinal(enemy.Type) ? (int)enemy.Type % 5 : 0; // Minion, Sprint, Big, MiniBoss and Boss repeat in each zone
         (width, height) = kind switch { 1 => (13f, 3f), 2 => (22f, 4f), 3 => (31f, 5f), _ => (16f, 3f) };
         bool elite = enemy != null && enemy.IsElite;
         studs = kind == 3 || elite;
@@ -95,6 +96,9 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
         if (value < 0.999f) Show(-1f);
         else if (IsShown && hideAt < 0f) hideAt = Time.time + hideDelayWhenFull;
     }
+
+    /// <summary>The body went somewhere else for a moment.</summary>
+    public void SetHidden(bool value) => hidden = value;
 
     /// <summary>A hit that did nothing because of a shield.</summary>
     public void ShowBlocked()
@@ -162,7 +166,7 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
         }
 
         bool blocked = health != null && health.IsInvulnerable();
-        bool safe = blocked || enemy != null && !enemy.IsTargetable();
+        bool safe = blocked || enemy != null && !enemy.IsInRealm();
         if (safe && !blocked) alpha = 0.6f; // it belongs to the other realm
         var color = target > 0.5f ? Healthy : target > 0.25f ? Hurt : Critical;
         if (target <= 0.25f && dying <= 0f) color = Color.Lerp(color, Color.white, 0.18f + 0.18f * Mathf.Sin(now * 11f));
@@ -171,7 +175,7 @@ public class EnemyHealthBar : MonoBehaviour, IHealthDisplay
         look.scale = scale;
         look.shift = Mathf.Round(Mathf.Sin(now * 75f) * shake * shake * 2.6f);
         look.value = new Vector4(fill, trail, shield, flash * Mathf.Lerp(0.5f, 1f, FeedbackSettings.Current.FlashMultiplier));
-        look.shape = new Vector4(width, height, 4f, alpha);
+        look.shape = new Vector4(width, height, 4f, hidden ? 0f : alpha);
         look.color = color.linear;
         look.color.w = safe ? 1f : 0f;
         look.frame = (blocked ? ShieldFrame : frame).linear;

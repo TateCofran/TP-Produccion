@@ -13,6 +13,9 @@ public class ProgressionAndWaveTests
         "Progress_XP_Normal", "Progress_XP_Other", "Progress_Migrated", "Progress_MaxCollapse", "Progress_ClampedToTable",
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone1,
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone2,
+        "Progress_Milestone_" + ProgressionStore.MilestoneBossZone3,
+        "Progress_Milestone_" + ProgressionStore.MilestoneBossZone4,
+        "Progress_Milestone_" + ProgressionStore.MilestoneBossZone5,
         "Progress_Milestone_" + ProgressionStore.MilestoneVictory,
         "TotalBlueEssences", "TotalRedEssences", "Collection_TilesOff", "Collection_TurretsOff"
     };

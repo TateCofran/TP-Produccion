@@ -97,7 +97,6 @@ public class BountySpawner : MonoBehaviour
 
     private EnemyType SprintForZone(int wave)
     {
-        int zone = WaveManager.GetZone(wave);
-        return zone >= 3 ? EnemyType.Sprint3 : zone == 2 ? EnemyType.Sprint2 : EnemyType.Sprint;
+        return EnemyTypes.SprintOf(WaveManager.GetZone(wave));
     }
 }
