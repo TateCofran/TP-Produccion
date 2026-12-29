@@ -10,7 +10,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
     public bool IsStunned => _stunUntil > Time.time;
     public bool IsExposed => _exposedUntil > Time.time;
     public bool IsHealBlocked => _healBlockedUntil > Time.time;
-    public float SlowAmount => _slowUntil > Time.time ? _currentSlow : 0f;
+    public float SlowAmount => _slows.At(Time.time);
 
     private float _exposedUntil;
     private float _healBlockedUntil;
@@ -71,8 +71,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
         _nextChain = 0f;
         if (_steamFx != null) _steamFx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         _stunUntil = 0f;
-        _slowUntil = 0f;
-        _currentSlow = 0f;
+        _slows.Clear();
         if (_healBlockFx != null) _healBlockFx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
@@ -122,7 +121,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
                 mult *= Mathf.Max(0f, kv.Value.value);
 
             // Cap the buffs before the slow: otherwise a big buff absorbs it
-            return Mathf.Min(mult, MaxSpeedBuff) * Mathf.Clamp01(1f - _currentSlow);
+            return Mathf.Min(mult, MaxSpeedBuff) * (1f - SlowAmount);
         }
     }
 
@@ -130,7 +129,8 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
     private readonly Dictionary<object, TimedValue<float>> _speedMults = new();
     private static readonly List<object> _toRemove = new();
 
-    private float _currentSlow, _slowUntil, _stunUntil;
+    private readonly SlowStack _slows = new();
+    private float _stunUntil;
     private Coroutine _dotCo;
 
     private void Awake()
@@ -140,7 +140,6 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
 
     private void Update()
     {
-        if (Time.time > _slowUntil) _currentSlow = 0f;
         if (_steamFx != null && _steamFx.isPlaying && !IsSteamed) _steamFx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         if (_healBlockFx != null && _healBlockFx.isPlaying && !IsHealBlocked) _healBlockFx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
@@ -215,8 +214,7 @@ public class EnemyEffects : MonoBehaviour, IPathAffectable, ISlowable
     public void ApplySlow(float slowPercent, float duration)
     {
         if (slowPercent <= 0f || duration <= 0f) return;
-        _currentSlow = Mathf.Max(_currentSlow, Mathf.Clamp01(slowPercent));
-        _slowUntil = Mathf.Max(_slowUntil, Time.time + duration);
+        _slows.Add(Mathf.Clamp01(slowPercent), Time.time + duration, Time.time);
     }
     public void ApplyStun(float stunSeconds)
     {

@@ -254,7 +254,7 @@ public class TeslaTurret : MonoBehaviour, IShootingBehavior
         else SpawnImpactVfx(hit, fallbackDir);
 
         if (enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot) && !enemyAtShot.Health.IsDead())
-            enemyAtShot.Health.TakeDamage(TurretDamageCalculator.ComputeInt(stats.Damage, enemyAtShot, Turret.SynergyOf(hostTurret)), this);
+            enemyAtShot.Health.TakeDamage(TurretDamageCalculator.Compute(stats.Damage, enemyAtShot, Turret.SynergyOf(hostTurret)), this);
 
         if (impactClip) SfxLimiter.Play(impactClip, transform.position, impactVolume, audioSource);
     }

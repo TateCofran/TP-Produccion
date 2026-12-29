@@ -17,7 +17,7 @@ MonoBehaviour:
   defense: 0
   moveSpeed: 0.9
   damageToCore: 5
-  essenceReward: 15
+  essenceReward: 20
   abilityDescription: When its health drops to 35%, it throws a slash that destroys
     the nearest turret.
   icon: {fileID: 21300000, guid: 800874d2f77f05c4f9ca07759436bf79, type: 3}

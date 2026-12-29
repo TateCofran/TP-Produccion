@@ -24,6 +24,36 @@ public class EnemyAbilityTests
         Assert.AreEqual(1f, effects.CurrentSpeedMultiplier, 0.001f);
     }
 
+    [Test]
+    public void AWeakSlowDoesNotExtendAStrongOne()
+    {
+        var slows = new SlowStack();
+        slows.Add(0.7f, 0.3f, 0f);
+        slows.Add(0.2f, 5f, 0f);
+        Assert.AreEqual(0.7f, slows.At(0.2f));
+        Assert.AreEqual(0.2f, slows.At(1f));
+        Assert.AreEqual(0f, slows.At(6f));
+        for (int i = 0; i < 50; i++) slows.Add(0.35f, 10f + i, 7f);
+        Assert.AreEqual(1, slows.Count);
+    }
+
+    // One hit burns its damage. A hit per second ends up doing its damage per second.
+    [TestCase(1, 4f, 4f)]
+    [TestCase(30, 100f, 120f)]
+    public void BurnGrowsWithTheHits(int hits, float min, float max)
+    {
+        float left = 0f, total = 0f;
+        for (int second = 0; second < (hits == 1 ? 10 : hits); second++)
+        {
+            if (second < hits) left += 4f;
+            float tick = FireTurret.TickDamage(left, 4f, 0.33f);
+            left -= tick;
+            total += tick;
+        }
+        Assert.GreaterOrEqual(total, min - 0.01f);
+        Assert.LessOrEqual(total, max + 0.01f);
+    }
+
     [TestCase(0f, false)]
     [TestCase(20f, true)]
     [TestCase(30f, false)]

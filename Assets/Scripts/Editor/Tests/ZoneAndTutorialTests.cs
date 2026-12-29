@@ -60,6 +60,35 @@ public class ZoneAndTutorialTests
         }
     }
 
+    // Each zone has to be harder and pay more than the one before, and its boss wave has to be its hardest.
+    [Test]
+    public void Zones_GrowInHealthAndEssences()
+    {
+        var data = new Dictionary<EnemyType, EnemyData>();
+        foreach (var enemy in AllEnemies()) data[enemy.type] = enemy;
+        float lastHealth = 0f, lastEssence = 0f;
+        for (int zone = 1; zone <= 5; zone++)
+        {
+            float health = 0f, essence = 0f, hardest = 0f, boss = 0f;
+            for (int wave = zone * 10 - 9; wave <= zone * 10; wave++)
+            {
+                boss = 0f;
+                foreach (var step in Waves().waveRecipes.Find(w => w.waveNumber == wave).steps)
+                {
+                    boss += data[step.enemyType].maxHealth * step.count;
+                    essence += data[step.enemyType].essenceReward * step.count;
+                }
+                health += boss;
+                hardest = Mathf.Max(hardest, boss);
+            }
+            Assert.Greater(health, lastHealth * 1.3f, $"health of zone {zone}");
+            Assert.Greater(essence, lastEssence, $"essences of zone {zone}");
+            Assert.AreEqual(hardest, boss, $"boss wave of zone {zone}");
+            lastHealth = health;
+            lastEssence = essence;
+        }
+    }
+
     [TestCase("ShrineForge")]
     [TestCase("ShrineWatchtower")]
     [TestCase("ShrineGraveyard")]

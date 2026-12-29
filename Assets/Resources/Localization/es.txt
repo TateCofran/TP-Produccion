@@ -90,6 +90,11 @@ Paused => En pausa
 Resume => Continuar
 Restart => Reiniciar
 Exit to Menu => Salir al menú
+Leave the run? => ¿Salir de la partida?
+The run cannot be continued later. => La partida no se puede continuar después.
+You keep the essences you earned: {0} Mortal and {1} Shadow. => Te quedás con tus esencias: {0} de Mortal y {1} de Sombras.
+Keep playing => Seguir jugando
+Leave => Salir
 
 # --- Partida ---
 Wave => Oleada

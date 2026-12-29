@@ -6,13 +6,13 @@ fuente: Assets/Scriptable Object/Wave/WaveList.asset
 
 # Oleadas
 
-Detalle oleada por oleada de las 51 oleadas, generado desde `WaveList.asset`: las 30 primeras el 2026-11-16 (MD 15) y las 31 a 51 el 2026-12-25 (primera propuesta, falta balance). Complementa [[GDD#2.6.5 Rounds System]]. La lista vieja de 45 oleadas quedó como `WaveList_45.asset`.
+Detalle oleada por oleada de las 51 oleadas, generado desde `WaveList.asset`: las 30 primeras el 2026-11-16 (MD 15) y las 31 a 51 rebalanceadas el 2026-12-29. Complementa [[GDD#2.6.5 Rounds System]]. La lista vieja de 45 oleadas quedó como `WaveList_45.asset`.
 
 > [!info] Cómo leer la lista
 > - **Esencias base**: suma de `essenceReward` de los enemigos de la oleada, sin modificadores, élites, bounty ni Collapse. Las de MiniBoss y Boss están incluidas.
 > - **Duración de spawn**: tiempo aproximado desde que aparece el primer enemigo hasta el último (`count × interval + waitAfterStep` por paso). No incluye lo que tardan en recorrer el camino.
 > - Los enemigos que el Boss invoca durante la pelea y el pack de una zona Cursed no están contados.
-> - Cinco zonas de 10 oleadas y la batalla final en la 51: MiniBoss en la 5 y la 9 de cada zona (también en la 7 en las zonas 4 y 5), Boss en la 10 (`WaveManager.WavesPerZone`).
+> - Cinco zonas de 10 oleadas y la batalla final en la 51: MiniBoss en la 5 y la 9 de cada zona (en la zona 4 también en la 38, en la 5 también en la 48), Boss en la 10 (`WaveManager.WavesPerZone`).
 
 ## Zona 1 — oleadas 1–10
 
@@ -61,33 +61,33 @@ Total zona 3: **1170 enemigos**, **1985 esencias base**, unos **548 s** de spawn
 
 ## Zona 4 — oleadas 31–40 (The Cinder Forge)
 
-- **Oleada 31**: 40× Ember Imp, 6× Magma Brute. 46 enemigos, 58 esencias base, spawn de 33 s.
-- **Oleada 32**: 33× Ember Imp, 14× Ember Hound, 8× Magma Brute. 55 enemigos, 71 esencias base, spawn de 33 s.
-- **Oleada 33**: 54× Ember Hound, 20× Ember Imp. 74 enemigos, 74 esencias base, spawn de 35 s.
-- **Oleada 34**: 22× Magma Brute, 48× Ember Imp. 70 enemigos, 114 esencias base, spawn de 35 s.
-- **Oleada 35**: 25× Ember Imp, 10× Magma Brute, 2× Iron Executioner, 24× Ember Hound. 61 enemigos, 109 esencias base, spawn de 39 s. MiniBoss: Iron Executioner.
-- **Oleada 36**: 60× Ember Imp, 16× Magma Brute, 24× Ember Hound. 100 enemigos, 132 esencias base, spawn de 44 s.
-- **Oleada 37**: 16× Magma Brute, 34× Ember Imp, 2× Iron Executioner, 30× Ember Hound. 82 enemigos, 142 esencias base, spawn de 38 s. MiniBoss: Iron Executioner.
-- **Oleada 38**: 85× Ember Imp, 22× Magma Brute. 107 enemigos, 151 esencias base, spawn de 44 s.
-- **Oleada 39**: 36× Ember Imp, 22× Magma Brute, 3× Iron Executioner, 34× Ember Hound. 95 enemigos, 181 esencias base, spawn de 45 s. MiniBoss: Iron Executioner.
-- **Oleada 40**: 52× Ember Imp, 18× Magma Brute, 2× Iron Executioner, 1× Forge Tyrant. 73 enemigos, 186 esencias base, spawn de 45 s. MiniBoss: Iron Executioner, **Boss**: Forge Tyrant.
+- **Oleada 31**: 60× Ember Imp, 14× Magma Brute. 74 enemigos, 116 esencias base, spawn de 45 s.
+- **Oleada 32**: 55× Ember Imp, 20× Ember Hound, 18× Magma Brute. 93 enemigos, 147 esencias base, spawn de 50 s.
+- **Oleada 33**: 130× Ember Hound, 60× Ember Imp. 190 enemigos, 190 esencias base, spawn de 64 s.
+- **Oleada 34**: 42× Magma Brute, 30× Ember Imp. 72 enemigos, 198 esencias base, spawn de 41 s.
+- **Oleada 35**: 40× Ember Imp, 18× Magma Brute, 3× Iron Executioner, 35× Ember Hound. 96 enemigos, 207 esencias base, spawn de 51 s. MiniBoss: Iron Executioner.
+- **Oleada 36**: 100× Ember Imp, 24× Magma Brute, 40× Ember Hound. 164 enemigos, 236 esencias base, spawn de 57 s.
+- **Oleada 37**: 90× Ember Hound, 110× Ember Imp. 200 enemigos, 200 esencias base, spawn de 46 s.
+- **Oleada 38**: 44× Magma Brute, 2× Iron Executioner, 35× Ember Imp. 81 enemigos, 251 esencias base, spawn de 43 s. MiniBoss: Iron Executioner.
+- **Oleada 39**: 45× Ember Imp, 24× Magma Brute, 4× Iron Executioner, 45× Ember Hound. 118 enemigos, 266 esencias base, spawn de 51 s. MiniBoss: Iron Executioner.
+- **Oleada 40**: 70× Ember Imp, 22× Magma Brute, 4× Iron Executioner, 30× Ember Hound, 1× Forge Tyrant. 127 enemigos, 318 esencias base, spawn de 59 s. MiniBoss: Iron Executioner, **Boss**: Forge Tyrant.
 
-Total zona 4: **763 enemigos**, **1218 esencias base**, unos **391 s** de spawn.
+Total zona 4: **1215 enemigos**, **2129 esencias base**, unos **506 s** de spawn.
 
 ## Zona 5 — oleadas 41–50 (The Rift)
 
-- **Oleada 41**: 40× Rift Stalker, 6× Crystal Sentinel. 46 enemigos, 58 esencias base, spawn de 33 s.
-- **Oleada 42**: 33× Rift Stalker, 14× Void Medusa, 8× Crystal Sentinel. 55 enemigos, 71 esencias base, spawn de 33 s.
-- **Oleada 43**: 54× Void Medusa, 20× Rift Stalker. 74 enemigos, 74 esencias base, spawn de 35 s.
-- **Oleada 44**: 22× Crystal Sentinel, 48× Rift Stalker. 70 enemigos, 114 esencias base, spawn de 35 s.
-- **Oleada 45**: 25× Rift Stalker, 10× Crystal Sentinel, 2× Rift Herald, 24× Void Medusa. 61 enemigos, 109 esencias base, spawn de 39 s. MiniBoss: Rift Herald.
-- **Oleada 46**: 60× Rift Stalker, 16× Crystal Sentinel, 24× Void Medusa. 100 enemigos, 132 esencias base, spawn de 44 s.
-- **Oleada 47**: 16× Crystal Sentinel, 34× Rift Stalker, 2× Rift Herald, 30× Void Medusa. 82 enemigos, 142 esencias base, spawn de 38 s. MiniBoss: Rift Herald.
-- **Oleada 48**: 85× Rift Stalker, 22× Crystal Sentinel. 107 enemigos, 151 esencias base, spawn de 44 s.
-- **Oleada 49**: 36× Rift Stalker, 22× Crystal Sentinel, 3× Rift Herald, 34× Void Medusa. 95 enemigos, 181 esencias base, spawn de 45 s. MiniBoss: Rift Herald.
-- **Oleada 50**: 52× Rift Stalker, 18× Crystal Sentinel, 2× Rift Herald, 1× The Devourer. 73 enemigos, 186 esencias base, spawn de 45 s. MiniBoss: Rift Herald, **Boss**: The Devourer.
+- **Oleada 41**: 70× Rift Stalker, 12× Crystal Sentinel. 82 enemigos, 142 esencias base, spawn de 48 s.
+- **Oleada 42**: 24× Void Medusa, 60× Rift Stalker, 14× Crystal Sentinel. 98 enemigos, 168 esencias base, spawn de 53 s.
+- **Oleada 43**: 36× Crystal Sentinel, 28× Void Medusa. 64 enemigos, 244 esencias base, spawn de 41 s.
+- **Oleada 44**: 150× Rift Stalker. 150 enemigos, 150 esencias base, spawn de 40 s.
+- **Oleada 45**: 4× Rift Herald, 40× Rift Stalker, 15× Void Medusa, 8× Crystal Sentinel. 67 enemigos, 183 esencias base, spawn de 50 s. MiniBoss: Rift Herald.
+- **Oleada 46**: 100× Rift Stalker, 22× Crystal Sentinel, 20× Void Medusa. 142 enemigos, 252 esencias base, spawn de 50 s.
+- **Oleada 47**: 60× Void Medusa, 95× Rift Stalker. 155 enemigos, 155 esencias base, spawn de 47 s.
+- **Oleada 48**: 48× Crystal Sentinel, 2× Rift Herald, 16× Void Medusa. 66 enemigos, 344 esencias base, spawn de 44 s. MiniBoss: Rift Herald.
+- **Oleada 49**: 5× Rift Herald, 45× Rift Stalker, 22× Crystal Sentinel, 24× Void Medusa. 96 enemigos, 301 esencias base, spawn de 53 s. MiniBoss: Rift Herald.
+- **Oleada 50**: 70× Rift Stalker, 22× Crystal Sentinel, 3× Rift Herald, 16× Void Medusa, 1× The Devourer. 112 enemigos, 328 esencias base, spawn de 56 s. MiniBoss: Rift Herald, **Boss**: The Devourer.
 
-Total zona 5: **763 enemigos**, **1218 esencias base**, unos **391 s** de spawn.
+Total zona 5: **1032 enemigos**, **2267 esencias base**, unos **484 s** de spawn.
 
 ## Batalla final — oleada 51
 
@@ -98,10 +98,10 @@ Total zona 5: **763 enemigos**, **1218 esencias base**, unos **391 s** de spawn.
 - **Zona 1** — Enemigos: 173; Esencias base: 296; Spawn: 224 s
 - **Zona 2** — Enemigos: 627; Esencias base: 980; Spawn: 272 s
 - **Zona 3** — Enemigos: 1170; Esencias base: 1985; Spawn: 548 s
-- **Zona 4** — Enemigos: 763; Esencias base: 1218; Spawn: 391 s
-- **Zona 5** — Enemigos: 763; Esencias base: 1218; Spawn: 391 s
+- **Zona 4** — Enemigos: 1215; Esencias base: 2129; Spawn: 506 s
+- **Zona 5** — Enemigos: 1032; Esencias base: 2267; Spawn: 484 s
 - **Batalla final** — Enemigos: 25; Esencias base: 24; Spawn: 19 s
-- **Total** — Enemigos: **3521**; Esencias base: **5721**; Spawn: **1845 s**
+- **Total** — Enemigos: **4242**; Esencias base: **7681**; Spawn: **2053 s**
 
 Las esencias de una partida se reparten entre las dos barras de XP según el modo en que se mata a cada enemigo, y además cargan la barra de construcción del modo activo (0,4 por esencia, ver [[GDD#2.2.1 Essences]]).
 

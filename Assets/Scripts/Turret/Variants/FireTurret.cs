@@ -48,13 +48,21 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
     private AudioSource audioSource;
     private readonly List<GameObject> activeFireballs = new();
 
-    private float tickCountdown;
-    private Enemy burningTarget;
-    private int burningSpawnId;
+    /// <summary>One enemy on fire. Each hit adds a whole burn to what is left.</summary>
+    private class Burn
+    {
+        public Enemy enemy;
+        public int spawnId;
+        public float left;
+        public float nextTick;
+        public GameObject flames;
+    }
+    private readonly List<Burn> burns = new();
+    public int BurningCount => burns.Count;
+
     private TurretAttackSync attackSync;
     private TurretImpactVfx impactFx;
     private bool HasVoxelShot => attackSync != null && attackSync.HasShotVisual;
-    private float totalDamageApplied;
 
     private void Awake()
     {
@@ -63,7 +71,6 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         attackSync = GetComponent<TurretAttackSync>();
         impactFx = GetComponent<TurretImpactVfx>();
         if (!firePoint) Debug.LogWarning("[FireTurret] firePoint is not assigned");
-        tickCountdown = 0f;
 
         if (ensureAudioSource)
         {
@@ -87,17 +94,19 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         for (int i = 0; i < activeFireballs.Count; i++)
             VfxPool.Release(activeFireballs[i]);
         activeFireballs.Clear();
+        while (burns.Count > 0) End(burns[burns.Count - 1]);
     }
 
     private void Update()
     {
-        if (burningTarget == null) return;
-
-        tickCountdown -= Time.deltaTime;
-        if (tickCountdown <= 0f)
+        for (int i = burns.Count - 1; i >= 0; i--)
         {
-            ApplyBurnDamage();
-            tickCountdown = 1f / Mathf.Max(0.01f, tickRate);
+            var burn = burns[i];
+            if (!TurretAttackSync.StillAlive(burn.enemy, burn.spawnId)) { End(burn); continue; }
+            burn.nextTick -= Time.deltaTime;
+            if (burn.nextTick > 0f) continue;
+            burn.nextTick += 1f / Mathf.Max(0.01f, tickRate);
+            Tick(burn);
         }
     }
 
@@ -162,7 +171,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         else
         {
             SpawnImpactVfx(hit, shotDir, shotDir, enemy);
-            if (enemy != null) StartOrRefreshBurn(enemy, spawnId);
+            if (enemy != null) AddBurn(enemy, spawnId);
         }
 
         if (debugDraw) Debug.DrawLine(origin, hit.point, Color.red, 0.15f);
@@ -217,73 +226,58 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
         SpawnImpactVfx(hit, fallbackDir, -fallbackDir, enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot) ? enemyAtShot : null);
 
         if (enemyAtShot != null && enemyAtShot.IsSameSpawn(spawnIdAtShot))
-            StartOrRefreshBurn(enemyAtShot, spawnIdAtShot);
+            AddBurn(enemyAtShot, spawnIdAtShot);
     }
 
-    private void StartOrRefreshBurn(Enemy enemy, int spawnId)
+    /// <summary>Damage of the next tick: a single burn is even, and several on the same enemy burn faster, so more hits are more damage.</summary>
+    public static float TickDamage(float left, float hitDamage, float fractionPerTick) =>
+        Mathf.Min(left, Mathf.Max(left, hitDamage) * fractionPerTick);
+
+    private void AddBurn(Enemy enemy, int spawnId)
     {
-        if (enemy == null || enemy.Health == null || enemy.Health.IsDead()) return;
-        if (burningTarget == enemy && burningSpawnId == spawnId) return;
-
-        burningTarget = enemy;
-        burningSpawnId = spawnId;
-        totalDamageApplied = 0f;
-        tickCountdown = 0f;
-        if (impactFx != null) impactFx.HoldLoop(enemy, float.PositiveInfinity);
-    }
-
-    private void ClearBurn()
-    {
-        if (impactFx != null) impactFx.StopLoop();
-        burningTarget = null;
-        totalDamageApplied = 0f;
-    }
-
-    private void ApplyBurnDamage()
-    {
-        if (burningTarget == null || burningTarget.Health == null) return;
-
-        if (burningTarget.Health.IsDead() || !burningTarget.IsSameSpawn(burningSpawnId))
-        {
-            ClearBurn();
-            return;
-        }
-
+        if (!TurretAttackSync.StillAlive(enemy, spawnId)) return;
         var synergy = Turret.SynergyOf(hostTurret);
-        float burnCap = stats.Damage * (1f + (synergy != null ? synergy.Get(SynergyStat.BurnDuration) : 0f));
-        if (totalDamageApplied >= burnCap)
+        float damage = stats.Damage * (1f + (synergy != null ? synergy.Get(SynergyStat.BurnDuration) : 0f));
+
+        var burn = burns.Find(b => b.enemy == enemy && b.spawnId == spawnId);
+        if (burn == null)
         {
-            ClearBurn();
+            burn = new Burn { enemy = enemy, spawnId = spawnId, flames = impactFx != null ? impactFx.SpawnLoop(enemy) : null };
+            burns.Add(burn);
+        }
+        burn.left += damage;
+    }
+
+    private void End(Burn burn)
+    {
+        burns.Remove(burn);
+        if (burn.flames != null) VfxPool.Release(burn.flames);
+        burn.flames = null;
+    }
+
+    private void Tick(Burn burn)
+    {
+        float damage = TickDamage(burn.left, stats.Damage, damageFractionPerSecond / Mathf.Max(0.01f, tickRate));
+        burn.left -= damage;
+
+        var enemy = burn.enemy;
+        Vector3 position = enemy.transform.position;
+        enemy.Health.TakeDamage(TurretDamageCalculator.Compute(damage, enemy), this);
+        if (!TurretAttackSync.StillAlive(enemy, burn.spawnId))
+        {
+            End(burn);
+            TrySpreadBurn(position, enemy);
             return;
         }
-
-        float remaining = burnCap - totalDamageApplied;
-        float dps = Mathf.Max(0f, stats.Damage * damageFractionPerSecond);
-        float damageThisTick = Mathf.Min(dps, remaining);
-
-        int damage = TurretDamageCalculator.ComputeInt(damageThisTick, burningTarget);
-        float before = burningTarget.Health.GetCurrentHealth();
-        Vector3 burnPosition = burningTarget.transform.position;
-        Enemy burnedEnemy = burningTarget;
-        burningTarget.Health.TakeDamage(damage, this);
-        float after = burningTarget != null && burningTarget.Health != null ? burningTarget.Health.GetCurrentHealth() : 0f;
-
-        totalDamageApplied += Mathf.Max(0f, before - after);
-
-        if (burnedEnemy.Health == null || burnedEnemy.Health.IsDead() || !burnedEnemy.IsSameSpawn(burningSpawnId))
+        if (burn.left <= 0.01f)
         {
-            ClearBurn();
-            TrySpreadBurn(burnPosition, burnedEnemy);
+            End(burn);
             return;
         }
 
         bool voxelBurn = impactFx != null && impactFx.HasLoop;
         if (vfxOnEachTick && impactVfxPrefab && !voxelBurn)
-        {
-            Vector3 pos = burningTarget.transform.position + Vector3.up * 0.35f;
-            Transform follow = parentVfxToHit ? burningTarget.transform : null;
-            VfxPool.Spawn(impactVfxPrefab, pos, Quaternion.identity, impactVfxLifetime, follow);
-        }
+            VfxPool.Spawn(impactVfxPrefab, position + Vector3.up * 0.35f, Quaternion.identity, impactVfxLifetime, parentVfxToHit ? enemy.transform : null);
     }
 
     private void TrySpreadBurn(Vector3 from, Enemy dead)
@@ -308,7 +302,7 @@ public class FireTurret : MonoBehaviour, IShootingBehavior
             }
         }
 
-        if (closest != null) StartOrRefreshBurn(closest, closest.SpawnId);
+        if (closest != null) AddBurn(closest, closest.SpawnId);
     }
 
     private void SpawnImpactVfx(RaycastHit hit, Vector3 fallbackDir, Vector3 shotDir, Enemy enemy)

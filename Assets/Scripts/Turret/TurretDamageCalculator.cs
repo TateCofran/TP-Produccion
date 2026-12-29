@@ -21,11 +21,6 @@ public static class TurretDamageCalculator
         return Compute(damage, target);
     }
 
-    public static int ComputeInt(float baseDamage, Enemy target, TurretSynergy source)
-    {
-        return Mathf.Max(1, Mathf.RoundToInt(Compute(baseDamage, target, source)));
-    }
-
     public static float Compute(float baseDamage, Enemy target)
     {
         if (target == null || GameModifiersManager.Instance == null) return baseDamage;
@@ -45,11 +40,6 @@ public static class TurretDamageCalculator
             damage *= 1f + bossBonus;
 
         return Mathf.Max(0f, damage);
-    }
-
-    public static int ComputeInt(float baseDamage, Enemy target)
-    {
-        return Mathf.Max(1, Mathf.RoundToInt(Compute(baseDamage, target)));
     }
 
     public static bool IsBossType(EnemyType type) => EnemyTypes.IsBig(type);

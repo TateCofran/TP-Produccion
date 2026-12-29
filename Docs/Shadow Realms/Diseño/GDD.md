@@ -233,7 +233,7 @@ Design rule: **tiles control, turrets deal damage.** No turret applies slow or s
 
 Turret sheets with the stats from the assets: [[Contenido.base#Torretas]].
 
-Damage per second at level 1, measured from the code (no affinity, no synergy): Basic 7, Fire 2 (burn of 4 per enemy), Tesla 4 per target (up to 3 targets), Sniper 6.8, Energy 2 plus 2 energy/s, Mortar 4.9 in area, Ballista 5 piercing, Rift Cannon 6 to 18, Purifier 8 (x3 against shields), Guillotine 2% of max health per second against common enemies, War Banner 0.
+Damage per second at level 1, measured from the code (no affinity, no synergy): Basic 7, Fire 4 (each hit adds a burn of 4, and it can burn several enemies), Tesla 4 per target (up to 3 targets), Sniper 6.8, Energy 2 plus 2 energy/s, Mortar 4.9 in area, Ballista 5 piercing, Rift Cannon 6 to 18, Purifier 8 (x3 against shields), Guillotine 2% of max health per second against common enemies, War Banner 0.
 
 ### 2.4.1 Turret levels (duplicates)
 
@@ -353,7 +353,7 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 - **Shadow Realm bar**: unlocks turrets and Other World modifiers, including legendary ones.
 - XP to next level = baseXp × level ^ exponent, with **baseXp 20** and **exponent 2** (`XpCurve.asset`): 20, 80, 180, 320, 500 … XP. Each bar has **10 levels**; reaching level 10 takes 5,700 XP. Extra XP at level 10 is discarded. See [[Curva de XP de la meta-progresión]].
 - **Milestones**: the first time the player beats the zone 1 Boss, the zone 2 Boss and wins a run, both bars get +300 XP once, shown in ResultScene with its own line.
-- A perfect 30-wave run gives 3,261 base essences (about 1,630 per bar if both realms are used evenly) plus up to 900 XP per bar in milestones the first time. Estimated runs to reach level 10 on both bars: about 3 winning runs, about 9 runs dying on wave 20, 40 to 60 runs dying on wave 10 (without elites, bounty or modifiers).
+- A perfect 51-wave run gives 7,681 base essences (3,261 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,840 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win can take a bar from 0 to level 9 or 10, so the XP curve is still open (without elites, bounty or modifiers).
 
 **Starting content**: tiles Straight Basic, Curve Basic and Straight DPS; turrets Basic, Fire and Tesla; modifiers N01, N02, N04, N09, N13 and O01, O02, O03, O04, O10.
 
@@ -495,7 +495,7 @@ Detailed wave by wave breakdown (generated from `WaveList.asset`): [[Oleadas]].
 
 **2.6.5.1 Progressive Tension Curve**
 
-The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves.
+The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves. Each zone opens with a short rest after the Boss and closes with its hardest wave. Base health per zone: 7,995, 53,400, 207,990, 316,650 and 470,600, and 83,960 in the final battle. Zones 4 and 5 have recipes of their own: zone 4 presses with hordes of Imps and Hounds, zone 5 with walls of Sentinels healed by Medusas. A test checks that every zone has more health and pays more essences than the one before (`ZoneAndTutorialTests`).
 
 ### 2.6.6 Replayability Systems
 
@@ -693,3 +693,4 @@ Dates, order and risks in the [[Roadmap]].
 - **2026-12-25**: Zones 4 and 5, final battle on wave 51, shrines and boss lair, a look per zone, and a new tutorial with first time tips. The release ships with the 51 waves.
 - **2026-12-25**: Every change of zone brings down the unused shrines and lair, each with its own collapse, and new ones appear near the open ends of the road.
 - **2026-12-25**: Spanish added. Options panel with language, window mode, resolution, quality and keys. Tile cards no longer show the number of path cells.
+- **2026-12-29**: Zones 4 and 5 rebalanced: recipes of their own, no drop after wave 30, and more essences than zone 3 (Magma Brute 4, Crystal Sentinel 6, Iron Executioner and Rift Herald 20).

@@ -473,6 +473,7 @@ namespace ShadowRealms.Editor.Voxel
         private static void AddWaves()
         {
             var list = AssetDatabase.LoadAssetAtPath<WaveRecipeList>(WaveListPath);
+            // Solo se usa si la oleada no existe. El balance vigente está en WaveList.asset, no acá.
             // Tipo dentro de la zona (0 minion a 4 jefe), cantidad, intervalo y espera
             var zone = new (int kind, int count, float interval, float wait)[][]
             {

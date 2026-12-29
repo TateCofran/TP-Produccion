@@ -125,7 +125,7 @@ public class GameManager : MonoBehaviour
         if (OptionsPanelUI.HasEscape) return;
         if (isPaused)
         {
-            ResumeGame();
+            if (!PauseMenuAutoWire.CloseConfirm()) ResumeGame();
             return;
         }
 
@@ -212,6 +212,17 @@ public class GameManager : MonoBehaviour
     private void EndRun()
     {
         if (runEnded) return;
+        SaveProgress();
+
+        isPaused = false;
+        GameTime.ResetAll();
+        SceneManager.LoadScene(resultScene);
+    }
+
+    /// <summary>Records the essences and milestones of the run, once: at the end or when the player leaves it.</summary>
+    private void SaveProgress()
+    {
+        if (runEnded) return;
         runEnded = true;
 
         if (WaveManager.Instance != null)
@@ -232,10 +243,16 @@ public class GameManager : MonoBehaviour
             totalRedEssences = 0;
             Debug.LogWarning("[GameManager] WorldSwitchPoints not found. The run ends without essences.");
         }
+    }
 
-        isPaused = false;
-        GameTime.ResetAll();
-        SceneManager.LoadScene(resultScene);
+    /// <summary>From the pause: the run is lost, but what it earned is not.</summary>
+    public void LeaveRun()
+    {
+        if (!IsGameplayScene) return;
+        PlayerHasWon = false;
+        SaveProgress();
+        OnMainMenuButton();
+        runEnded = true; // the scene changes on the next frame: a lost core must not record it again
     }
 
     #endregion

@@ -68,7 +68,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
 
         Vector3 dir = toTarget / distance;
         float nthShot = GetNthShotMultiplier();
-        float damage = Mathf.Max(1, (int)stats.Damage) * nthShot;
+        float damage = stats.Damage * nthShot;
         var impactKind = rift != null ? rift.ImpactKind : nthShot > 1f ? TurretImpactVfx.Kind.Strong : TurretImpactVfx.Kind.Hit;
         if (damageMultiplier != null) damage *= damageMultiplier.GetDamageMultiplier(target.GetComponentInParent<Enemy>());
 
@@ -160,7 +160,7 @@ public class BasicRaycastShooter : MonoBehaviour, IShootingBehavior
         if (!hitTf) return false;
 
         var enemy = hitTf.GetComponentInParent<Enemy>();
-        int finalDamage = TurretDamageCalculator.ComputeInt(damage, enemy, Turret.SynergyOf(hostTurret));
+        float finalDamage = TurretDamageCalculator.Compute(damage, enemy, Turret.SynergyOf(hostTurret));
 
         var enemyHealth = enemy != null && enemy.Health != null ? enemy.Health : hitTf.GetComponentInParent<EnemyHealth>();
         if (enemyHealth != null) { enemyHealth.TakeDamage(finalDamage, this); return true; }

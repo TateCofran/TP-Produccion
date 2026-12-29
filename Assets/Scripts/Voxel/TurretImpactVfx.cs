@@ -67,6 +67,10 @@ public sealed class TurretImpactVfx : MonoBehaviour
         VoxelVfx.Spawn(loop, VoxelVfx.Feet(enemy), Vector3.forward, loopScale * VoxelVfx.BodyHeight(enemy), VoxelVfx.DurationOf(loop), enemy.transform);
     }
 
+    /// <summary>A loop on an enemy that the caller releases with VfxPool.Release. For turrets with several enemies at once (fire).</summary>
+    public GameObject SpawnLoop(Enemy enemy) =>
+        loop != null && enemy != null ? VoxelVfx.Spawn(loop, VoxelVfx.Feet(enemy), Vector3.forward, loopScale * VoxelVfx.BodyHeight(enemy), 0f, enemy.transform) : null;
+
     /// <summary>Keeps the loop on an enemy for these seconds. Call again to extend it; it ends early if the enemy dies.</summary>
     public void HoldLoop(Enemy enemy, float seconds)
     {

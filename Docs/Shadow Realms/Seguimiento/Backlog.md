@@ -11,6 +11,9 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 
 ## Resumen (estado al 2026-12-22)
 
+- [[Balance de las zonas 4 y 5]] — Estado: Hecho, falta partida real; Probado: Parcial; Fecha: 2026-12-29
+- [[Correcciones de la auditoría]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-29
+- [[Auditoría 2026-12-29]] — Estado: Correcciones 1 a 4 aplicadas; Probado: Parcial; Fecha: 2026-12-29
 - [[Opciones, teclas y español]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
 - [[Santuarios que caen y se renuevan, y núcleo del hub]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
 - [[Pantalla de resultado y fichas con íconos]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-25
