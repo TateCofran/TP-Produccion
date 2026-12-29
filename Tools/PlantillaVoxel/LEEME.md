@@ -10,6 +10,8 @@ Lleva a otro proyecto de Unity la forma de trabajo de Shadow Realms: modelos vox
 
 ## Instalar
 
+Para que Claude Code haga estos pasos con vos, usá [PROMPT_PROYECTO_NUEVO.md](PROMPT_PROYECTO_NUEVO.md). A mano son así:
+
 1. Creá el proyecto en Unity Hub con la plantilla *Universal 3D* y cerralo.
 2. Desde esta carpeta:
 
