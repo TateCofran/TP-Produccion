@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxel Studio — {{PROYECTO}}</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+  <aside id="panel">
+    <h1>{{PROYECTO}}</h1>
+    <label>Modelo <select id="model"></select></label>
+    <label>Animación <select id="clip"></select></label>
+    <label>Velocidad <input id="speed" type="range" min="0" max="2" step="0.1" value="1" /></label>
+    <div class="row">
+      <button data-view="game">Juego</button>
+      <button data-view="front">Frente</button>
+      <button data-view="side">Perfil</button>
+      <button data-view="top">Arriba</button>
+    </div>
+    <p id="info"></p>
+    <button id="export" class="main">Guardar en Unity</button>
+    <button id="export-all">Guardar todos</button>
+    <p id="status" role="status"></p>
+  </aside>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

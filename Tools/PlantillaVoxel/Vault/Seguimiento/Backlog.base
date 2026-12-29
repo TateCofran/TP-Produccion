@@ -1,0 +1,34 @@
+filters:
+  and:
+    - file.inFolder("Seguimiento/Backlog")
+properties:
+  note.estado:
+    displayName: Estado
+  note.probado_en_play_mode:
+    displayName: Probado en Play Mode
+  note.fecha:
+    displayName: Fecha
+  note.commit:
+    displayName: Commit
+views:
+  - type: list
+    name: Todas
+    order:
+      - file.name
+      - note.estado
+      - note.probado_en_play_mode
+      - note.fecha
+      - note.commit
+    sort:
+      - property: note.fecha
+        direction: DESC
+  - type: list
+    name: Pendientes
+    filters:
+      and:
+        - 'note.estado != "Hecho"'
+    order:
+      - file.name
+      - note.estado
+      - note.probado_en_play_mode
+      - note.fecha
