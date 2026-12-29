@@ -600,7 +600,7 @@ The concept art shapes the visual and thematic essence of the game: art style, c
 - The logo and the key art use the same split: red for Shadow, blue for Realms.
 - Yellow is only for rewards and red only for threats.
 - Titles use Jersey 15 and the rest of the text uses Inter.
-- The models are built in Enemy Studio (`Tools/EnemyStudio`) and exported to Unity as GLB.
+- The models are built in Enemy Studio (`Tools/EnemyStudio`) and exported to Unity as GLB. Workflow and asset paths: [[Dirección de arte]].
 
 ## 4.2 Audio
 

@@ -25,6 +25,7 @@ Documentación de diseño y técnica del proyecto **Shadow Realms** (Tower Defen
 - [[High Concept]]
 - [[Game Treatment]]
 - [[3 W]]
+- [[Dirección de arte]] — estilo voxel, reglas visuales y cómo se hace un asset
 - [[Oleadas]] — detalle oleada por oleada (desde WaveList.asset)
 
 ## Contenido del juego
@@ -44,7 +45,7 @@ Documentación de diseño y técnica del proyecto **Shadow Realms** (Tower Defen
 
 ## Implementación
 
-- [[Implementación]] — índice de los MD 00–13 y del reporte de Claude Code (fuente única: Claude Code los lee desde acá)
+- [[Implementación]] — índice de los MD 00–15 y del reporte de Claude Code (fuente única: Claude Code los lee desde acá)
 
 ## Plantillas
 

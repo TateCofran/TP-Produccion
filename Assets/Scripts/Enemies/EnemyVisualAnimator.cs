@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Drives the 4 Toon Mid-Poly enemy animations (Walk, Attack, Ability, Die)
+/// Drives the 4 voxel enemy animations (Walk, Attack, Ability, Die)
 /// via standard Animator parameters while staying compatible with EnemyPool reuse
 /// and EnemyStatusVisuals speed scaling.
 /// </summary>

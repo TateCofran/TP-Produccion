@@ -1,9 +1,0 @@
-# Shadow Realms — Procedural Toon Mid-Poly Material Library
-newmtl EyeCrimson
-Kd 0.85000 0.85000 0.85000
-d 1.00000
-
-newmtl GothicBlack
-Kd 0.85000 0.85000 0.85000
-d 1.00000
-

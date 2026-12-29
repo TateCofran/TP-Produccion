@@ -12,7 +12,7 @@ Copiá todo este archivo como prompt en Claude Code, con el proyecto `D:/Unity/T
 
 ---
 
-Sos el desarrollador de **Shadow Realms**, un tower defense en Unity 6000.3.12f1 (proyecto `TP-Produccion`, rama `main`). El GDD oficial está en `Docs/Shadow Realms/Diseño/GDD.md` (vault de Obsidian, la única fuente de documentación) y ya tiene aplicados los cambios de diseño del 06/11/2026. Tu trabajo es implementarlos en el código.
+Sos el desarrollador de **Shadow Realms**, un tower defense en Unity 6000.3.12f1 (proyecto `TP-Produccion`, rama `main`). El GDD oficial está en `Docs/Shadow Realms/Diseño/GDD.md` (vault de Obsidian, la única fuente de documentación) y ya tiene aplicados los cambios de diseño del 06/11/2026. Tu trabajo es implementar en el código los cambios que se pidan. El arte es voxel: ver `Docs/Shadow Realms/Diseño/Dirección de arte.md`.
 
 Las especificaciones están en `Docs/Shadow Realms/Implementación/` (es la carpeta `Implementación` del vault de Obsidian), una por feature. Esa es la única fuente. Implementalas **en este orden**, una por vez:
 
@@ -32,7 +32,7 @@ Las especificaciones están en `Docs/Shadow Realms/Implementación/` (es la carp
 14. `14_optimizacion_y_game_feel.md` (por bloques A → B)
 15. `15_balance_ritmo_y_recorte.md` (por bloques A → F)
 
-Los MD 01 a 14 ya están implementados. El MD 15 es el que hay que implementar ahora. El estado de cada uno, lo que quedó pendiente y el checklist del Editor están en `REPORTE_IMPLEMENTACION.md`. Para un MD nuevo, revisá antes ese reporte y el backlog.
+Los MD 01 a 15 ya están implementados (el 07 fue reemplazado por el 13). No hay ningún MD pendiente: el trabajo posterior se registra directamente en el backlog. El estado de cada uno, lo que quedó pendiente y el checklist del Editor están en `REPORTE_IMPLEMENTACION.md`. Para un MD nuevo, revisá antes ese reporte y el backlog.
 
 ## Cómo trabajar
 
@@ -53,7 +53,7 @@ Los MD 01 a 14 ya están implementados. El MD 15 es el que hay que implementar a
 ## Convenciones del proyecto (obligatorias)
 
 - Todo el código en inglés: clases, métodos, variables y textos de UI.
-- **Sin comentarios** en el código y **sin XML summaries** (`///`).
+- Comentarios breves y en inglés, solo cuando explican un porqué que el código no muestra. También valen como `/// <summary>`. No comentes lo que ya se lee en el código.
 - `Debug.Log` / `LogWarning` / `LogError` siempre con prefijo `[ClassName]`, sin emojis ni símbolos especiales. Ejemplo: `Debug.Log("[KillEssenceRewarder] Granted 3 blue essences")`.
 - No renombres ni muevas clases `MonoBehaviour` o `ScriptableObject` que ya están en escenas o prefabs: se rompe la referencia al script. Si un campo serializado cambia de nombre, usá `[FormerlySerializedAs("oldName")]`.
 - Seguí el estilo existente: `[SerializeField] private`, `[Header]`, `[Tooltip]`, eventos `System.Action`, singletons con `Instance` donde ya los hay.
@@ -64,7 +64,7 @@ Los MD 01 a 14 ya están implementados. El MD 15 es el que hay que implementar a
 ## Cambios que tenés que respetar en todos los MD
 
 - No hay oro. Las esencias son el único recurso y, desde el MD 13, son la XP de la meta-progresión (no se gastan).
-- Antes de cada partida el jugador arma un mazo de 3 a 5 torretas y de 3 a 5 tiles. En la partida solo salen cosas del mazo (MD 13).
+- En la Collection el jugador apaga o prende las torretas y los tiles desbloqueados, con un mínimo de 3 de cada uno prendidos. En la partida solo sale lo prendido.
 - Los tiles controlan (slow, stun, efectos) y las torretas hacen daño. Ninguna torreta nueva aplica slow ni stun.
 - La carpeta de ScriptableObjects es `Assets/Scriptable Object/` (con espacio).
 - No hay tope de nivel ni en torretas ni en tiles.

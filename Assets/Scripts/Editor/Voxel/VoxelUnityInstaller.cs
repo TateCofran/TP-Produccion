@@ -115,13 +115,12 @@ namespace ShadowRealms.Editor.Voxel
 
             GrassVariantInstaller.Run();
             TerrainInstaller.ApplyToPrefabs();
-            ConfigureVoxelFogMaterial();
             CleanRemovedHudFromGameScene();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-            Debug.Log($"[VoxelInstaller] RESUMEN: Enemigos={enemiesOk}/15 | Torretas={turretsOk}/13 | Tiles/Core/Portal={tilesOk}/9 | FogVoxel=OK | UIOriginal=RESTAURADA");
+            Debug.Log($"[VoxelInstaller] RESUMEN: Enemigos={enemiesOk}/15 | Torretas={turretsOk}/13 | Tiles/Core/Portal={tilesOk}/9 | UIOriginal=RESTAURADA");
         }
 
         // =====================================================================
@@ -704,15 +703,12 @@ namespace ShadowRealms.Editor.Voxel
 
                 if (spec.IsCore)
                 {
-                    DestroyChildIfExists(root.transform, "CoreCrystal_Toon");
                     DestroyChildIfExists(root.transform, "coreTubeBlue");
                     DestroyChildIfExists(root.transform, "coreTubeRed");
                 }
                 else if (spec.IsPortal)
                 {
                     DestroyChildIfExists(root.transform, "PortalMonstruos");
-                    DestroyChildIfExists(root.transform, "PortalArch_Toon");
-                    DestroyChildIfExists(root.transform, "PortalVortex_Toon");
                 }
 
                 // Instanciar el Voxel Tile (2m x 2m en Three.js -> escala 0.5 = 1m x 1m exacto en Unity;
@@ -778,40 +774,8 @@ namespace ShadowRealms.Editor.Voxel
         }
 
         // =====================================================================
-        // FOG OF WAR VOXEL + LIMPIEZA DE UI ORIGINAL EN GAMESCENE.UNITY
+        // LIMPIEZA DE UI ORIGINAL EN GAMESCENE.UNITY
         // =====================================================================
-        private static void ConfigureVoxelFogMaterial()
-        {
-            string[] fogMats =
-            {
-                "Assets/Materials/ToonMidPoly/VFX/M_Toon_DynamicFogOfWar.mat",
-                "Assets/Material/M_Fog.mat"
-            };
-            Shader voxelFogShader = Shader.Find("Shadow Realms/Toon Dynamic FogOfWar");
-            if (voxelFogShader == null) return;
-
-            foreach (var matPath in fogMats)
-            {
-                var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-                if (mat == null) continue;
-                if (matPath.EndsWith("M_Fog.mat") && mat.shader != voxelFogShader) continue;
-
-                mat.shader = voxelFogShader;
-                mat.SetColor("_NormalDeepColor", new Color(0.08f, 0.12f, 0.20f, 0.97f));
-                mat.SetColor("_NormalMidColor",  new Color(0.13f, 0.19f, 0.31f, 0.96f));
-                mat.SetColor("_NormalHighlight", new Color(0.22f, 0.34f, 0.50f, 1.00f));
-                mat.SetColor("_OtherDeepColor",  new Color(0.11f, 0.05f, 0.14f, 0.98f));
-                mat.SetColor("_OtherMidColor",   new Color(0.20f, 0.08f, 0.21f, 0.97f));
-                mat.SetColor("_OtherHighlight",  new Color(0.36f, 0.13f, 0.29f, 1.00f));
-                mat.SetFloat("_CloudScale", 2.0f);
-                mat.SetFloat("_FlowSpeed", 0.35f);
-                mat.SetFloat("_WaveHeight", 0.14f);
-                mat.SetFloat("_SparkIntensity", 0.60f);
-                EditorUtility.SetDirty(mat);
-                Debug.Log($"[VoxelInstaller] Fog Voxel actualizado en {matPath}");
-            }
-        }
-
         private static void CleanRemovedHudFromGameScene()
         {
             if (!File.Exists(GameScenePath)) return;

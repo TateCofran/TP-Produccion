@@ -1,9 +1,0 @@
-# Shadow Realms — Procedural Toon Mid-Poly Material Library
-newmtl GoblinLime
-Kd 0.85000 0.85000 0.85000
-d 1.00000
-
-newmtl Bandage
-Kd 0.85000 0.85000 0.85000
-d 1.00000
-

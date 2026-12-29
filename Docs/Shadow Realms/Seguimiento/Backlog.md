@@ -9,8 +9,9 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 > [!tip] Vista filtrable
 > Abrí [[Backlog.base]] para ver las tareas filtradas y ordenadas por sus propiedades. Necesita el plugin core **Bases** activado.
 
-## Resumen (estado al 2026-12-22)
+## Resumen (estado al 2026-12-29)
 
+- [[Arte solo voxel y documentos al día]] — Estado: Hecho, quedan efectos viejos sin uso; Probado: Parcial; Fecha: 2026-12-29
 - [[Progresión más larga]] — Estado: Hecho, falta partida real; Probado: No; Fecha: 2026-12-29
 - [[Botón para borrar el progreso]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
 - [[Muertes por tipo de ataque en Enemy Studio]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29

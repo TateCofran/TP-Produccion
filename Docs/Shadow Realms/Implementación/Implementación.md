@@ -25,4 +25,4 @@ Especificaciones de implementación (MD) que se le pasan a Claude Code, en orden
 - **MD 13** — Título: [[13_meta_progresion_y_loadout|13 — Meta-progresión por XP y mazo (loadout)]]; Seguimiento: [[MD13 Meta-progresión y loadout]]
 - **MD 14** — Título: [[14_optimizacion_y_game_feel|14 — Optimización y game feel]]; Seguimiento: [[MD14 Optimización y game feel]]
 - **MD 15** — Título: [[15_balance_ritmo_y_recorte|15 — Balance, ritmo de partida y recorte]]; Seguimiento: [[MD15 Balance, ritmo y recorte]]
-- **Reporte** — [[REPORTE_IMPLEMENTACION|Reporte de implementación — MD 01 a 13]]
+- **Reporte** — [[REPORTE_IMPLEMENTACION|Reporte de implementación — MD 01 a 15]]
