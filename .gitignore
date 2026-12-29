@@ -101,3 +101,5 @@ InitTestScene*.unity*
 # Obsidian (estado de la ventana, cambia en cada uso)
 Docs/Shadow Realms/.obsidian/workspace*.json
 Docs/.obsidian/workspace*.json
+Docs/Shadow Realms/.obsidian/graph.json
+Docs/.obsidian/graph.json
