@@ -3,7 +3,7 @@ tags: [shadow-realms, backlog]
 estado: "Hecho"
 fecha: 2026-12-29
 probado_en_play_mode: "Sí"
-commit: ""
+commit: "f39141d"
 ---
 
 # Plantilla del pipeline voxel
