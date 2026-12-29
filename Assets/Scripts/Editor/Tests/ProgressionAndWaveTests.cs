@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using World = ShiftingWorldMechanic.World;
@@ -8,7 +9,7 @@ using World = ShiftingWorldMechanic.World;
 public class ProgressionAndWaveTests
 {
     // Keys ProgressionStore and LoadoutStore write. Backed up and restored so the tests never touch the real save.
-    private static readonly string[] Keys =
+    private static readonly string[] Keys = new[]
     {
         "Progress_XP_Normal", "Progress_XP_Other", "Progress_Migrated", "Progress_MaxCollapse", "Progress_ClampedToTable",
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone1,
@@ -17,8 +18,8 @@ public class ProgressionAndWaveTests
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone4,
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone5,
         "Progress_Milestone_" + ProgressionStore.MilestoneVictory,
-        "TotalBlueEssences", "TotalRedEssences", "Collection_TilesOff", "Collection_TurretsOff"
-    };
+        "TotalBlueEssences", "TotalRedEssences", "Collection_TilesOff", "Collection_TurretsOff", LoadoutPanelUI.CollapseKey, "Tutorial_Completed", "Tips_Off"
+    }.Concat(System.Enum.GetNames(typeof(FirstTimeTips.Tip)).Select(tip => "Tip_" + tip)).ToArray();
 
     private readonly Dictionary<string, object> backup = new Dictionary<string, object>();
 
@@ -127,6 +128,33 @@ public class ProgressionAndWaveTests
         PlayerPrefs.SetString("Collection_TurretsOff", string.Join(",", ProgressionStore.GetUnlockedTurrets().ConvertAll(LoadoutStore.TurretId)));
         LoadoutStore.Load(out _, out var on);
         Assert.AreEqual(LoadoutStore.MinPerColumn, on.Count);
+    }
+
+    [Test]
+    public void ResetAll_LeavesANewPlayer_AndKeepsTheOptions()
+    {
+        PlayerPrefs.SetInt("Progress_XP_Normal", 4000);
+        PlayerPrefs.SetInt("Progress_XP_Other", 4000);
+        PlayerPrefs.SetInt("Progress_MaxCollapse", 3);
+        PlayerPrefs.SetInt("Progress_Milestone_" + ProgressionStore.MilestoneVictory, 1);
+        PlayerPrefs.SetInt(LoadoutPanelUI.CollapseKey, 2);
+        PlayerPrefs.SetInt("Tip_Boss", 1);
+        TutorialProgress.MarkCompleted();
+        RunLoadout.CollapseLevel = 2;
+        var language = Loc.Current;
+
+        ProgressionStore.ResetAll();
+
+        Assert.AreEqual(0, ProgressionStore.GetXp(World.Normal));
+        Assert.AreEqual(0, ProgressionStore.GetXp(World.Other));
+        Assert.AreEqual(1, ProgressionStore.GetLevel(World.Normal));
+        Assert.AreEqual(0, ProgressionStore.MaxCollapseUnlocked);
+        Assert.AreEqual(0, RunLoadout.CollapseLevel);
+        Assert.IsFalse(PlayerPrefs.HasKey("Progress_Milestone_" + ProgressionStore.MilestoneVictory));
+        Assert.IsFalse(PlayerPrefs.HasKey(LoadoutPanelUI.CollapseKey));
+        Assert.IsFalse(TutorialProgress.IsCompleted);
+        Assert.IsFalse(FirstTimeTips.Seen(FirstTimeTips.Tip.Boss));
+        Assert.AreEqual(language, Loc.Current);
     }
 
     [TestCase(10, 1f, 10)]

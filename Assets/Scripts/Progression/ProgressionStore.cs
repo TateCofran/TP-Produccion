@@ -351,6 +351,7 @@ public static class ProgressionStore
         return result;
     }
 
+    /// <summary>A new player: levels, unlocks, Collapse, collection, tutorial and tips. The options stay.</summary>
     public static void ResetAll()
     {
         PlayerPrefs.DeleteKey(NormalXpKey);
@@ -361,6 +362,11 @@ public static class ProgressionStore
         PlayerPrefs.SetInt(MigratedKey, 1);
         prefsChecked = false;
         LoadoutStore.Clear();
+        RunLoadout.Reset();
+        RunLoadout.CollapseLevel = 0;
+        PlayerPrefs.DeleteKey(LoadoutPanelUI.CollapseKey);
+        TutorialProgress.Clear();
+        FirstTimeTips.ResetSeen();
         PlayerPrefs.Save();
         LastRun = null;
     }

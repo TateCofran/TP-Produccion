@@ -139,6 +139,14 @@ public sealed class CellSlot : MonoBehaviour
         return true;
     }
 
+    /// <summary>Takes a turret away whoever does it, so its cell always gets its grass back.</summary>
+    public static void Remove(Turret turret)
+    {
+        if (turret == null) return;
+        var slot = turret.Slot;
+        if (slot == null || slot.currentTurret != turret.gameObject || !slot.TryRemove()) Destroy(turret.gameObject);
+    }
+
     public bool IsOccupied => occupied && currentTurret != null;
     public GameObject GetCurrentTurret() => currentTurret;
 }

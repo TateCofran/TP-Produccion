@@ -26,6 +26,9 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
     public static event System.Action<Enemy> OnAnyEnemySpawned;
 
     public Component LastHitSource { get; set; }
+    /// <summary>What dealt the last hit, or null when nobody in particular did.</summary>
+    public Component KilledBy { get; set; }
+    public EnemyDissolve Dissolve { get; private set; }
 
     public List<Vector3> RemainingRoute()
     {
@@ -87,6 +90,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         Elite = GetComponent<EliteController>();
         if (Elite == null) Elite = gameObject.AddComponent<EliteController>();
         StatusVfx = gameObject.AddComponent<EnemyStatusVfx>();
+        Dissolve = gameObject.AddComponent<EnemyDissolve>();
 
         if (data == null)
             Debug.LogError($"[Enemy] {name} has no EnemyData assigned");
@@ -110,7 +114,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         _removedFromWave = false;
         hasHitCore = false;
         IsSummoned = false;
-        LastHitSource = null;
+        LastHitSource = KilledBy = null;
         if (_exitCoroutine != null)
         {
             StopCoroutine(_exitCoroutine);
@@ -499,7 +503,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
             else
             {
                 _visualAnimator.PlayDeath();
-                wait = _visualAnimator.DeathExitDuration;
+                wait = Dissolve.Play(DeathLook.StyleOf(KilledBy), KilledBy) ? Dissolve.Seconds : _visualAnimator.DeathExitDuration;
             }
 
             if (_exitCoroutine != null) StopCoroutine(_exitCoroutine);
@@ -514,6 +518,7 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
     private System.Collections.IEnumerator DelayedPoolReturn(float seconds)
     {
         yield return new WaitForSeconds(seconds);
+        while (Dissolve.Playing && !Dissolve.Done) yield return null;
         _exitCoroutine = null;
         ReturnToPoolOrDisable();
     }

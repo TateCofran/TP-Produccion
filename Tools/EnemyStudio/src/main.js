@@ -11,6 +11,7 @@ import { createHubEntranceSimulator } from './hubPreview.js';
 import { createVfxEditorController } from './vfxEditorUI.js';
 import { createSynergyLab } from './synergyLab.js';
 import { createZonesLab } from './zonesLab.js';
+import { createDeathLab } from './deathLab.js';
 import { createIntro } from './intro/intro.js';
 import { POWERS, powerClip } from './powers.js';
 import { createCast } from './powerCast.js';
@@ -25,6 +26,7 @@ const btnModeHub = document.getElementById('btn-mode-hub');
 const btnModeVfx = document.getElementById('btn-mode-vfx');
 const btnModeSynergy = document.getElementById('btn-mode-synergy');
 const btnModeZones = document.getElementById('btn-mode-zones');
+const btnModeDeaths = document.getElementById('btn-mode-deaths');
 const btnModeIntro = document.getElementById('btn-mode-intro');
 const gridFiltersEl = document.getElementById('grid-filters');
 
@@ -232,6 +234,8 @@ const vfxEditor = createVfxEditorController({
 const synergyLab = createSynergyLab({ scene, camera, controls, canvas: renderer.domElement, disposeObject });
 const zonesLab = createZonesLab({ scene, camera, controls, canvas: renderer.domElement, lights: { hemiLight, sunLight, rimLight } });
 window.zonesLab = zonesLab;
+const deathLab = createDeathLab({ scene, camera, controls, canvas: renderer.domElement, disposeObject });
+window.deathLab = deathLab;
 const intro = createIntro({ scene, camera, controls, renderer, lights: { hemiLight, sunLight, rimLight } });
 window.intro = intro;
 
@@ -1192,14 +1196,14 @@ function refreshRealm() {
   btnRealm.textContent = `Reino: ${shadowRealm ? 'Shadow' : 'Mortal'}`;
   btnRealm.classList.toggle('active', shadowRealm);
   btnRealm.setAttribute('aria-pressed', shadowRealm);
-  if (viewMode === 'game' || viewMode === 'synergy' || viewMode === 'zones' || viewMode === 'intro') return;
+  if (viewMode === 'game' || viewMode === 'synergy' || viewMode === 'zones' || viewMode === 'deaths' || viewMode === 'intro') return;
   realmGround.uShadow.value = has && shadowRealm ? 1 : 0;
   // Una celda sola queda sobre un tramo del mapa que tiene grietas
   realmGround.uOrigin.value.set(single ? -5 : 0, single ? 4 : 0);
 }
 
 function setViewMode(mode, focusModelId = null) {
-  if (!['grid', 'single', 'game', 'hub', 'vfx', 'synergy', 'zones', 'intro'].includes(mode)) mode = 'grid';
+  if (!['grid', 'single', 'game', 'hub', 'vfx', 'synergy', 'zones', 'deaths', 'intro'].includes(mode)) mode = 'grid';
   if (viewMode === 'game' && mode !== 'game') {
     gameSim.exit();
   }
@@ -1215,6 +1219,9 @@ function setViewMode(mode, focusModelId = null) {
   if (viewMode === 'zones' && mode !== 'zones') {
     zonesLab.exit();
   }
+  if (viewMode === 'deaths' && mode !== 'deaths') {
+    deathLab.exit();
+  }
   if (viewMode === 'intro' && mode !== 'intro') {
     intro.exit();
   }
@@ -1229,8 +1236,9 @@ function setViewMode(mode, focusModelId = null) {
   const isVfx = mode === 'vfx';
   const isSynergy = mode === 'synergy';
   const isZones = mode === 'zones';
+  const isDeaths = mode === 'deaths';
   const isIntro = mode === 'intro';
-  const isFullSim = isGame || isHub || isVfx || isSynergy || isZones || isIntro;
+  const isFullSim = isGame || isHub || isVfx || isSynergy || isZones || isDeaths || isIntro;
 
   singleStage.visible = isSingle;
   gridStage.visible = isGrid;
@@ -1242,6 +1250,7 @@ function setViewMode(mode, focusModelId = null) {
   btnModeVfx.classList.toggle('active', isVfx);
   btnModeSynergy.classList.toggle('active', isSynergy);
   btnModeZones.classList.toggle('active', isZones);
+  btnModeDeaths.classList.toggle('active', isDeaths);
   btnModeIntro.classList.toggle('active', isIntro);
   gridFiltersEl.classList.toggle('hidden', !isGrid);
 
@@ -1256,6 +1265,8 @@ function setViewMode(mode, focusModelId = null) {
 
   if (isIntro) {
     intro.enter();
+  } else if (isDeaths) {
+    deathLab.enter();
   } else if (isZones) {
     zonesLab.enter();
   } else if (isSynergy) {
@@ -1409,7 +1420,7 @@ btnNext.addEventListener('click', () => stepModel(1));
 
 window.addEventListener('keydown', (ev) => {
   if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return;
-  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub' || viewMode === 'synergy' || viewMode === 'zones' || viewMode === 'intro')) {
+  if (ev.key.toLowerCase() === 'h' && (viewMode === 'game' || viewMode === 'hub' || viewMode === 'synergy' || viewMode === 'zones' || viewMode === 'deaths' || viewMode === 'intro')) {
     document.body.classList.toggle('clean-ui');
     return;
   }
@@ -1433,6 +1444,7 @@ btnModeHub.addEventListener('click', () => setViewMode('hub'));
 btnModeVfx.addEventListener('click', () => setViewMode('vfx'));
 btnModeSynergy.addEventListener('click', () => setViewMode('synergy'));
 btnModeZones.addEventListener('click', () => setViewMode('zones'));
+btnModeDeaths.addEventListener('click', () => setViewMode('deaths'));
 btnModeIntro.addEventListener('click', () => setViewMode('intro'));
 
 document.querySelectorAll('#grid-filters .pill').forEach((pill) => {
@@ -1503,6 +1515,8 @@ function animate() {
 
   if (viewMode === 'intro') {
     intro.update(dt);
+  } else if (viewMode === 'deaths') {
+    deathLab.update(dt);
   } else if (viewMode === 'zones') {
     zonesLab.update(dt);
   } else if (viewMode === 'synergy') {

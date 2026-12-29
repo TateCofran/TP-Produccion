@@ -224,7 +224,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         OnAnyDamageTaken?.Invoke(this, applied, source);
 
         if (currentHealth <= 0f)
+        {
+            if (enemyReference != null) enemyReference.KilledBy = source;
             Die();
+        }
     }
 
     public bool TryApplyShieldAuraBoost(float multiplier)

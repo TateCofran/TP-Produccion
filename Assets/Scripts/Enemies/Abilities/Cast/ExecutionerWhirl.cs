@@ -45,6 +45,6 @@ public class Ability_ExecutionerWhirl : CastAbility
         yield return new WaitForSeconds(seconds);
         if (!CanTouch(turret)) yield break;
         AbilityVfxSO.PlayTurret(AbilityVfx.TurretDestroyed, turret.transform);
-        Destroy(turret.gameObject);
+        CellSlot.Remove(turret);
     }
 }

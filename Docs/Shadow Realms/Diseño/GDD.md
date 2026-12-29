@@ -197,9 +197,11 @@ Balance notes (MD 15): MiniBosses are slower than the minions of their zone (Gob
 
 Enemies increase in complexity not only in strength and number but in their relationship with the game's systems. Some require specific actions to be defeated, forcing the player to adapt. Enemies can have a mode in which they are more vulnerable (world affinity).
 
+**Deaths:** a killed enemy falls apart voxel by voxel, in a way that tells which attack did it: the Mortar blows it up, the Guillotine cuts it in two, the Tesla turns it into sparks, the Rift Cannon swallows it, the Purifier turns it into light and the Reaper takes the pieces. Damage with no turret behind it uses the death of the Basic Turret; lava uses the one of the Fire Turret.
+
 ### 2.3.1 Elite enemies
 
-From zone 2, common enemies (not MiniBosses or Bosses) can spawn as elites: 6% chance in zone 2 (waves 11–20) and 12% in zone 3 (waves 21–30). Collapse levels 3, 6 and 9 add 3 points in every zone, zone 1 included. An elite has one random affix, a colored aura and a name prefix, and gives x3 essences.
+From zone 2, common enemies (not MiniBosses or Bosses) can spawn as elites: 6% chance in zone 2 (waves 11–20) and 12% from zone 3 on (waves 21–51). Collapse levels 3, 6 and 9 add 3 points in every zone, zone 1 included. An elite has one random affix, a colored aura and a name prefix, and gives x3 essences.
 
 - **Hasted**: +35% speed
 - **Armored**: Takes 30% less damage
@@ -352,8 +354,8 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 - **Mortal Realm bar**: unlocks tiles (shapes and effects) and Normal modifiers, including legendary ones.
 - **Shadow Realm bar**: unlocks turrets and Other World modifiers, including legendary ones.
 - XP to next level = baseXp × level ^ exponent, with **baseXp 20** and **exponent 2** (`XpCurve.asset`): 20, 80, 180, 320, 500 … XP. Each bar has **10 levels**; reaching level 10 takes 5,700 XP. Extra XP at level 10 is discarded. See [[Curva de XP de la meta-progresión]].
-- **Milestones**: the first time the player beats the zone 1 Boss, the zone 2 Boss and wins a run, both bars get +300 XP once, shown in ResultScene with its own line.
-- A perfect 51-wave run gives 7,681 base essences (3,261 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,840 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win can take a bar from 0 to level 9 or 10, so the XP curve is still open (without elites, bounty or modifiers).
+- **Milestones**: the first time the player beats the Boss of each of the 5 zones and wins a run, both bars get +300 XP once each (1,800 XP per bar in total), shown in ResultScene with its own line.
+- A perfect 51-wave run gives 7,814 base essences (3,394 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,900 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win can take a bar from 0 to level 9 or 10, so the XP curve is still open (without elites, bounty or modifiers).
 
 **Starting content**: tiles Straight Basic, Curve Basic and Straight DPS; turrets Basic, Fire and Tesla; modifiers N01, N02, N04, N09, N13 and O01, O02, O03, O04, O10.
 
@@ -385,11 +387,11 @@ Unlocks by level, generated from `UnlockTable.asset`: [[Contenido.base#Desbloque
 
 ### 2.6.2 Mode Switching
 
-The player can switch modes during waves. Switching has a cooldown of 10 s. Each mode has its own progress bar: the one of the active mode fills at full speed and the other one at a quarter. Switching modes does not give essences.
+The player can switch modes during waves. Switching has a cooldown of 10 s. Each mode has its own progress bar: the one of the active mode fills at full speed and the other one at a quarter. Bar speed modifiers count in both cases. Switching modes does not give essences.
 
 ### 2.6.3 Modifiers
 
-- Every 5 waves (after waves 5, 10, 15, 20 and 25) the game pauses and shows **3 modifiers** of the **realm the player is currently in**. The player picks one. That makes 5 picks per run.
+- Every 5 waves (from wave 5 to wave 50) the game pauses and shows **3 modifiers** of the **realm the player is currently in**. The player picks one. That makes 10 picks per run.
 - If the active realm has fewer than 3 available modifiers, the panel is filled with random ones from the other realm. If there are none at all, the panel does not open.
 - Modifiers that need a turret are only offered when it is on the board, and the ones that need a tile when it is on in the collection: O06 (Fire), O07 (Tesla), O08 (Sniper), O09 (Energy), N04 (a DPS tile), N05 (a Slow tile), N06 (a Stun tile), N08 (a Slow or Stun tile), N07 (a tile without effect).
 - There are **19 Mortal modifiers** and **18 Shadow modifiers**, plus 4 legendary ones per mode.
@@ -495,7 +497,7 @@ Detailed wave by wave breakdown (generated from `WaveList.asset`): [[Oleadas]].
 
 **2.6.5.1 Progressive Tension Curve**
 
-The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves. Each zone opens with a short rest after the Boss and closes with its hardest wave. Base health per zone: 7,995, 53,400, 207,990, 316,650 and 470,600, and 83,960 in the final battle. Zones 4 and 5 have recipes of their own: zone 4 presses with hordes of Imps and Hounds, zone 5 with walls of Sentinels healed by Medusas. A test checks that every zone has more health and pays more essences than the one before (`ZoneAndTutorialTests`).
+The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves. Each zone opens with a short rest after the Boss and closes with its hardest wave. Base health per zone: 7,995, 56,000, 217,590, 316,650 and 470,600, and 83,960 in the final battle. Zones 4 and 5 have recipes of their own: zone 4 presses with hordes of Imps and Hounds, zone 5 with walls of Sentinels healed by Medusas. A test checks that every zone has more health and pays more essences than the one before (`ZoneAndTutorialTests`).
 
 ### 2.6.6 Replayability Systems
 
@@ -574,6 +576,7 @@ Keyboard and mouse only. The keys to move, zoom, switch realm, look at the board
 - Window mode (borderless, fullscreen or windowed), resolution and quality (Low, Medium or High).
 - Keys, with a button to restore them.
 - Reduce flashes: lowers the flash when the core is hit and removes the shake.
+- Reset progress (only in the menu): asks first, then goes back to level 1 in both realms. The options stay.
 - Effects are told apart by color and also by the shape of the tile (lava, ice, rails, poison).
 - Pending for the release: text size.
 
@@ -694,3 +697,5 @@ Dates, order and risks in the [[Roadmap]].
 - **2026-12-25**: Every change of zone brings down the unused shrines and lair, each with its own collapse, and new ones appear near the open ends of the road.
 - **2026-12-25**: Spanish added. Options panel with language, window mode, resolution, quality and keys. Tile cards no longer show the number of path cells.
 - **2026-12-29**: Zones 4 and 5 rebalanced: recipes of their own, no drop after wave 30, and more essences than zone 3 (Magma Brute 4, Crystal Sentinel 6, Iron Executioner and Rift Herald 20).
+- **2026-12-29**: Removing a turret with Shift + click or the middle button asks for a second click. Bar speed modifiers also count for the bar of the other realm. Waves 14 and 23 are no longer much easier than the ones around them.
+- **2026-12-29**: Killed enemies fall apart according to the attack that killed them. Reset progress in the options.

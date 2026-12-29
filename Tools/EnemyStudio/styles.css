@@ -850,7 +850,7 @@ button.btn-ghost:hover {
 }
 
 /* Vista Sinergias */
-:is(#synergy-lab, #zones-lab) {
+:is(#synergy-lab, #zones-lab, #deaths-lab) {
   position: absolute;
   z-index: 6;
   top: 64px;
@@ -865,14 +865,14 @@ button.btn-ghost:hover {
   color: #dbe2ee;
   font-size: 13px;
 }
-:is(#synergy-lab, #zones-lab) { scrollbar-width: thin; scrollbar-color: #465066 transparent; }
-:is(#synergy-lab, #zones-lab).hidden { display: none; }
-:is(#synergy-lab, #zones-lab) h2 { margin: 0 0 8px; font-size: 16px; }
-:is(#synergy-lab, #zones-lab) h3 { margin: 12px 0 5px; font-size: 12px; font-weight: 600; color: #a9b5c9; }
-:is(#synergy-lab, #zones-lab) p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #a9b5c9; }
-:is(#synergy-lab, #zones-lab) .sl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-:is(#synergy-lab, #zones-lab) .sl-list { display: grid; gap: 4px; }
-:is(#synergy-lab, #zones-lab) :is(button, select) {
+:is(#synergy-lab, #zones-lab, #deaths-lab) { scrollbar-width: thin; scrollbar-color: #465066 transparent; }
+:is(#synergy-lab, #zones-lab, #deaths-lab).hidden { display: none; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) h2 { margin: 0 0 8px; font-size: 16px; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) h3 { margin: 12px 0 5px; font-size: 12px; font-weight: 600; color: #a9b5c9; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #a9b5c9; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) .sl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) .sl-list { display: grid; gap: 4px; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) :is(button, select) {
   min-height: 30px;
   padding: 4px 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -884,20 +884,20 @@ button.btn-ghost:hover {
   text-align: left;
   cursor: pointer;
 }
-:is(#synergy-lab, #zones-lab) select { width: 100%; }
-:is(#synergy-lab, #zones-lab) button:hover { background: #303a4d; }
-:is(#synergy-lab, #zones-lab) :is(button, select):focus-visible { outline: 2px solid #8db7ff; outline-offset: 1px; }
-:is(#synergy-lab, #zones-lab) :is(button, select).active { background: #2f6fe0; border-color: #8db7ff; color: #fff; }
-:is(#synergy-lab, #zones-lab) i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: #4c6644; }
-:is(#synergy-lab, #zones-lab) ul { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.4; color: #a9b5c9; }
-:is(#synergy-lab, #zones-lab) li + li { margin-top: 4px; }
-:is(#synergy-lab, #zones-lab) li b { color: #dbe2ee; }
-body.clean-ui :is(#synergy-lab, #zones-lab) { display: none; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) select { width: 100%; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) button:hover { background: #303a4d; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) :is(button, select):focus-visible { outline: 2px solid #8db7ff; outline-offset: 1px; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) :is(button, select).active { background: #2f6fe0; border-color: #8db7ff; color: #fff; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: #4c6644; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) ul { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.4; color: #a9b5c9; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) li + li { margin-top: 4px; }
+:is(#synergy-lab, #zones-lab, #deaths-lab) li b { color: #dbe2ee; }
+body.clean-ui :is(#synergy-lab, #zones-lab, #deaths-lab) { display: none; }
 
 /* Carteles sobre el tablero */
-:is(#synergy-tags, #zones-tags) { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
-:is(#synergy-tags, #zones-tags).hidden, body.clean-ui :is(#synergy-tags, #zones-tags) { display: none; }
-:is(#synergy-tags, #zones-tags) span {
+:is(#synergy-tags, #zones-tags, #deaths-tags) { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+:is(#synergy-tags, #zones-tags, #deaths-tags).hidden, body.clean-ui :is(#synergy-tags, #zones-tags, #deaths-tags) { display: none; }
+:is(#synergy-tags, #zones-tags, #deaths-tags) span {
   position: absolute;
   padding: 2px 7px;
   border-radius: 3px;
@@ -907,11 +907,11 @@ body.clean-ui :is(#synergy-lab, #zones-lab) { display: none; }
   font-weight: 600;
   white-space: nowrap;
 }
-:is(#synergy-tags, #zones-tags) .clash { font-weight: 400; }
-:is(#synergy-tags, #zones-tags) .dim { opacity: 0.6; }
-:is(#synergy-tags, #zones-tags) .zone { background: #2f6fe0; color: #fff; z-index: 1; }
-:is(#synergy-tags, #zones-tags) .gain { background: #fff; color: #11151d; z-index: 2; }
-:is(#synergy-tags, #zones-tags) .loss { background: #59626f; color: #fff; z-index: 2; }
+:is(#synergy-tags, #zones-tags, #deaths-tags) .clash { font-weight: 400; }
+:is(#synergy-tags, #zones-tags, #deaths-tags) .dim { opacity: 0.6; }
+:is(#synergy-tags, #zones-tags, #deaths-tags) .zone { background: #2f6fe0; color: #fff; z-index: 1; }
+:is(#synergy-tags, #zones-tags, #deaths-tags) .gain { background: #fff; color: #11151d; z-index: 2; }
+:is(#synergy-tags, #zones-tags, #deaths-tags) .loss { background: #59626f; color: #fff; z-index: 2; }
 
 /* Zonas y santuarios */
 #zones-lab .zl-note { margin: 4px 0 8px; }

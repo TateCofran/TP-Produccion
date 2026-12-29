@@ -233,6 +233,22 @@ public static class UiKit
         return b;
     }
 
+    /// <summary>A question over everything else. The safe answer is the highlighted one. Destroy what it returns to close it.</summary>
+    public static GameObject Ask(Transform parent, string title, string text, string no, Action onNo, string yes, Action onYes)
+    {
+        var shade = Fill(parent, title);
+        shade.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        Image(shade, new Color(0f, 0f, 0f, 0.7f), true);
+
+        var box = Sized(shade, "Box", new Vector2(900f, 420f));
+        Slab(box, "Slab", true);
+        Title(box, "Title", title, 48f, TextAlignmentOptions.Top, Ink).margin = new Vector4(0f, 36f, 0f, 0f);
+        Text(box, "Text", text, 28f, TextAlignmentOptions.Center, Ink2).margin = new Vector4(48f, 90f, 48f, 130f);
+        ((RectTransform)Button(box, "No", no, new Vector2(360f, 84f), onNo, true).transform).anchoredPosition = new Vector2(-200f, -136f);
+        ((RectTransform)Button(box, "Yes", yes, new Vector2(360f, 84f), onYes).transform).anchoredPosition = new Vector2(200f, -136f);
+        return shade.gameObject;
+    }
+
     /// <summary>Bar that fills with whole cubes: CubeMortal, CubeShadow, CubeThreat, CubeGold, CubeInk...</summary>
     public static UiCubes Bar(RectTransform holder, string cubes)
     {

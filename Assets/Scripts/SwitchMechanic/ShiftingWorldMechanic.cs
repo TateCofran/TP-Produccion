@@ -190,7 +190,6 @@ public class ShiftingWorldMechanic : MonoBehaviour
         float activeDelta = speedPerSecond * laneMultiplier * dt;
         float normalActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TileBarSpeed));
         float otherActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TurretBarSpeed));
-        float passiveDelta = speedPerSecond * passiveMultiplier * laneMultiplier * dt;
 
         float extraEnergyPerSecond = WorldEnergyRegistry.GetTotalChargePerSecond();
         float extraDelta = extraEnergyPerSecond * dt;
@@ -200,14 +199,14 @@ public class ShiftingWorldMechanic : MonoBehaviour
             if (!normalWaitingChoice)
                 normalProgress = Mathf.Min(100f, normalProgress + normalActiveDelta + extraDelta);
             if (!otherWaitingChoice)
-                otherProgress = Mathf.Min(100f, otherProgress + passiveDelta);
+                otherProgress = Mathf.Min(100f, otherProgress + otherActiveDelta * passiveMultiplier);
         }
         else
         {
             if (!otherWaitingChoice)
                 otherProgress = Mathf.Min(100f, otherProgress + otherActiveDelta + extraDelta);
             if (!normalWaitingChoice)
-                normalProgress = Mathf.Min(100f, normalProgress + passiveDelta);
+                normalProgress = Mathf.Min(100f, normalProgress + normalActiveDelta * passiveMultiplier);
         }
 
         if (ui != null)

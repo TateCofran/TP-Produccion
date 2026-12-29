@@ -89,6 +89,22 @@ public class ZoneAndTutorialTests
         }
     }
 
+    // Boss waves apart, no wave may be a hole next to the one before.
+    [Test]
+    public void NoWave_IsAHoleAfterTheOneBefore()
+    {
+        var data = new Dictionary<EnemyType, EnemyData>();
+        foreach (var enemy in AllEnemies()) data[enemy.type] = enemy;
+        float last = 0f;
+        for (int wave = 11; wave < LastWave; wave++)
+        {
+            float health = 0f;
+            foreach (var step in Waves().waveRecipes.Find(w => w.waveNumber == wave).steps) health += data[step.enemyType].maxHealth * step.count;
+            if (wave % 10 != 1) Assert.Greater(health, last * 0.55f, $"wave {wave}");
+            last = health;
+        }
+    }
+
     [TestCase("ShrineForge")]
     [TestCase("ShrineWatchtower")]
     [TestCase("ShrineGraveyard")]

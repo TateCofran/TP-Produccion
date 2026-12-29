@@ -30,4 +30,4 @@ Tablero automático en Play a x6, con 1,8 torretas por oleada (6 tipos), hasta 4
 - Rendimiento con 200 enemigos en la 37.
 - Más esencias adelantan el final de la progresión: una primera victoria da cerca de 3.840 XP por barra más hasta 1.800 de hitos.
 - La oleada dura entre 75 y 170 s a x1, así que una partida a x1 pasa de los 45 a 60 minutos que estima el GDD.
-- Error visto en la simulación, sin corregir: si la zona cambia dos veces en pocos segundos, un santuario puede caer dos veces (`ShrineSystem.Fall`, `ArgumentOutOfRangeException`). Aparece al saltar oleadas; en una partida normal hay 10 oleadas entre cambios.
+- Error visto en la simulación, corregido en [[Correcciones chicas de la auditoría]]: si la zona cambia dos veces en pocos segundos, un santuario puede caer dos veces (`ShrineSystem.Fall`, `ArgumentOutOfRangeException`). Aparece al saltar oleadas; en una partida normal hay 10 oleadas entre cambios.

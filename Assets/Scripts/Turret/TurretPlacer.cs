@@ -16,6 +16,13 @@ public class TurretPlacer : MonoBehaviour
 
     [SerializeField] private bool removeWithMiddleClick = true;
 
+    [Tooltip("Seconds to click the same turret again. The first click only asks.")]
+    [SerializeField, Min(0f)] private float removeConfirmSeconds = 2.5f;
+
+    private CellSlot removeAsked;
+    private float removeAskedUntil;
+    private RewardZoneSystem rewards;
+
     private TurretDataSO selectedTurret;
     private bool placing;
     private ITurretDupeSystem dupeSystem;
@@ -130,8 +137,22 @@ public class TurretPlacer : MonoBehaviour
         if (!Physics.Raycast(ray, out var hit, 500f, cellLayers)) return;
 
         var slot = hit.collider.GetComponentInParent<CellSlot>();
-        if (slot != null && slot.IsOccupied)
-            slot.TryRemove();
+        if (slot != null && slot.IsOccupied) AskOrRemove(slot);
+    }
+
+    /// <summary>Nothing is given back for a turret, so the first click asks and the second one removes. True if it was removed.</summary>
+    public bool AskOrRemove(CellSlot slot)
+    {
+        if (removeAsked == slot && Time.unscaledTime <= removeAskedUntil)
+        {
+            removeAsked = null;
+            return slot.TryRemove();
+        }
+        removeAsked = slot;
+        removeAskedUntil = Time.unscaledTime + removeConfirmSeconds;
+        if (rewards == null) rewards = FindFirstObjectByType<RewardZoneSystem>();
+        if (rewards != null) rewards.Toast("Click again to remove the turret");
+        return false;
     }
 
     private void TryPlaceOn(CellSlot slot)

@@ -284,7 +284,14 @@ public class ShrineSystem : MonoBehaviour
 
     // --- A new zone ---
 
-    private void HandleZone(int zone) => StartCoroutine(Renew(zone));
+    private Coroutine renewing;
+
+    private void HandleZone(int zone)
+    {
+        // A second change of zone takes over from the first: together they would bring down the same shrine twice
+        if (renewing != null) StopCoroutine(renewing);
+        renewing = StartCoroutine(Renew(zone));
+    }
 
     /// <summary>What nobody used comes down as the new land reaches it, and others appear close to the open ends of the road.</summary>
     private IEnumerator Renew(int zone)

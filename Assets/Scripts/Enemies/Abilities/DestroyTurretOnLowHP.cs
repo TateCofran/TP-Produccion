@@ -111,7 +111,7 @@ public class Ability_DestroyRandomTurretOnLowHP : MonoBehaviour, IEnemyAbility
 
         Log.Info("Ability_DestroyRandomTurretOnLowHP", "Destroying turret: " + target.name);
 
-        Object.Destroy(target.gameObject);
+        CellSlot.Remove(target);
 
         return true;
     }

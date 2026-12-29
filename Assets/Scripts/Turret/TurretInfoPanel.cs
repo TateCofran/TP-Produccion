@@ -115,19 +115,8 @@ public class TurretInfoPanel : MonoBehaviour
             removeButton.onClick.AddListener(() =>
             {
                 if (!_current) return;
-
-                var slot = _current.GetComponentInParent<CellSlot>();
-                bool removed = false;
-
-                if (slot && slot.IsOccupied && slot.GetCurrentTurret() == _current.gameObject)
-                    removed = slot.TryRemove();
-                else
-                {
-                    Destroy(_current.gameObject);
-                    removed = true;
-                }
-
-                if (removed) Hide();
+                CellSlot.Remove(_current);
+                Hide();
             });
         }
     }

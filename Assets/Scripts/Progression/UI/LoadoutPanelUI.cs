@@ -8,7 +8,7 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public class LoadoutPanelUI : MonoBehaviour
 {
-    private const string CollapseKey = "Loadout_Collapse";
+    public const string CollapseKey = "Loadout_Collapse";
     private const float SideWidth = 315f;
     private const int BeltSlots = 7;
 

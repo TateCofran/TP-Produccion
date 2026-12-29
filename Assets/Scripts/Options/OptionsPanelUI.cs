@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>Options of the menu and of the pause: one box with four tabs. It builds itself the first time it opens.</summary>
@@ -27,6 +28,7 @@ public class OptionsPanelUI : MonoBehaviour
     private readonly Dictionary<GameKey, (Button button, TMP_Text label)> keyButtons = new();
     private TMP_Text keyNote;
     private Button apply;
+    private GameObject question;
     private GameKey? waiting;
     private List<Vector2Int> sizes;
     private int mode, size;
@@ -45,6 +47,7 @@ public class OptionsPanelUI : MonoBehaviour
     private void OnDisable()
     {
         StopWaiting();
+        CloseQuestion();
         if (open != this) return;
         open = null;
         closedAt = Time.frameCount;
@@ -63,7 +66,7 @@ public class OptionsPanelUI : MonoBehaviour
             ListenKey();
             return;
         }
-        if (Input.GetKeyDown(KeyCode.Escape)) Close();
+        if (Input.GetKeyDown(KeyCode.Escape) && !CloseQuestion()) Close();
     }
 
     // --- Build ---
@@ -107,6 +110,34 @@ public class OptionsPanelUI : MonoBehaviour
         Stepper(page, "Language", () => Loc.Current == Loc.Language.Spanish ? "Español" : "English",
             step => Loc.Current = Loc.Current == Loc.Language.Spanish ? Loc.Language.English : Loc.Language.Spanish);
         Check(page, "Reduce flashes", () => FeedbackSettings.ReduceFlashesOption, on => FeedbackSettings.ReduceFlashesOption = on);
+
+        // Only in the menu: a run in progress would save its own essences afterwards
+        if (returnTo != null) return;
+        var reset = UiKit.Button(Row(page, "Progress", 264f), "ResetProgress", "Reset progress", new Vector2(264f, 54f), AskToReset);
+        reset.GetComponentInChildren<TMP_Text>().color = UiKit.Error;
+    }
+
+    private void AskToReset()
+    {
+        CloseQuestion();
+        question = UiKit.Ask(transform, "Reset progress?",
+            "You go back to level 1 in both realms and lose everything you unlocked.\nYour options stay as they are. This cannot be undone.",
+            "Cancel", () => CloseQuestion(), "Erase everything", ResetProgress);
+    }
+
+    private bool CloseQuestion()
+    {
+        if (question == null) return false;
+        Destroy(question);
+        question = null;
+        return true;
+    }
+
+    private static void ResetProgress()
+    {
+        ProgressionStore.ResetAll();
+        // Everything in the menu that shows the progress is built again
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private void BuildSound(RectTransform page)

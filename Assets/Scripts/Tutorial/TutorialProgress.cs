@@ -14,5 +14,8 @@ public static class TutorialProgress
         PlayerPrefs.SetInt(KeyCompleted, 1);
         PlayerPrefs.Save();
     }
+
+    public static void Clear() => PlayerPrefs.DeleteKey(KeyCompleted);
+
     public static bool ForceTutorialThisRun { get; set; } = false;
 }

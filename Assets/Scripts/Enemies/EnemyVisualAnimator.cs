@@ -19,6 +19,8 @@ public sealed class EnemyVisualAnimator : MonoBehaviour
     [SerializeField, Min(0.1f)] private float deathExitDuration = 0.65f;
 
     public bool IsPlayingExitAnimation { get; private set; }
+    /// <summary>Speed of the death animation. 0 holds the pose while the body falls apart.</summary>
+    public float ExitSpeed { get; set; } = 1f;
     public float AttackExitDuration => attackExitDuration;
     public float DeathExitDuration => deathExitDuration;
 
@@ -75,6 +77,7 @@ public sealed class EnemyVisualAnimator : MonoBehaviour
     {
         ResolveAnimator();
         IsPlayingExitAnimation = false;
+        ExitSpeed = 1f;
         if (animator == null) return;
         animator.speed = 1f;
         if (animator.isActiveAndEnabled)

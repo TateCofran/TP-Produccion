@@ -497,6 +497,10 @@ MonoBehaviour:
       count: 2
       interval: 0.2
       waitAfterStep: 0.3
+    - enemyType: 5
+      count: 20
+      interval: 0.2
+      waitAfterStep: 0.7
     - enemyType: 6
       count: 4
       interval: 0.1
@@ -521,6 +525,14 @@ MonoBehaviour:
       count: 4
       interval: 0.1
       waitAfterStep: 0.3
+    - enemyType: 7
+      count: 3
+      interval: 0.5
+      waitAfterStep: 0.5
+    - enemyType: 5
+      count: 20
+      interval: 0.2
+      waitAfterStep: 0.7
     - enemyType: 6
       count: 13
       interval: 0.1
@@ -771,6 +783,14 @@ MonoBehaviour:
       count: 15
       interval: 0.5
       waitAfterStep: 1
+    - enemyType: 10
+      count: 15
+      interval: 0.2
+      waitAfterStep: 0.5
+    - enemyType: 12
+      count: 9
+      interval: 0.4
+      waitAfterStep: 1
     - enemyType: 11
       count: 15
       interval: 0.7
@@ -783,6 +803,14 @@ MonoBehaviour:
       count: 15
       interval: 0.5
       waitAfterStep: 0.5
+    - enemyType: 10
+      count: 15
+      interval: 0.2
+      waitAfterStep: 0.5
+    - enemyType: 12
+      count: 9
+      interval: 0.4
+      waitAfterStep: 1
     - enemyType: 11
       count: 10
       interval: 0.1

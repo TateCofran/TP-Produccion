@@ -85,7 +85,7 @@ public class EnemyPhaseVisual : MonoBehaviour
 
     public void Refresh()
     {
-        if (enemy == null) return;
+        if (enemy == null || enemy.Dissolve != null && enemy.Dissolve.Playing) return;
         SetPhased(!enemy.IsInRealm());
     }
 

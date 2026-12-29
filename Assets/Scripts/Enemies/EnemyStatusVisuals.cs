@@ -121,7 +121,7 @@ public class EnemyStatusVisuals : MonoBehaviour
             bool exiting = visualAnimator != null && visualAnimator.IsPlayingExitAnimation;
             // A cast keeps its own rhythm: its effects do not slow down
             bool casting = enemy != null && enemy.IsCasting && !effects.IsStunned;
-            animator.speed = exiting ? 1f : casting ? enemy.CastSpeed : effects.CurrentSpeedMultiplier;
+            animator.speed = exiting ? visualAnimator.ExitSpeed : casting ? enemy.CastSpeed : effects.CurrentSpeedMultiplier;
         }
 
         bool stunned = effects.IsStunned;

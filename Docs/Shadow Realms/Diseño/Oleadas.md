@@ -34,7 +34,7 @@ Total zona 1: **173 enemigos**, **296 esencias base**, unos **224 s** de spawn.
 - **Oleada 11**: 28× [[Skeleton]], 12× [[Skull]]. 40 enemigos, 40 esencias base, spawn de 24 s.
 - **Oleada 12**: 21× [[Skeleton Mage]], 8× [[Skull]], 7× [[Skeleton]]. 36 enemigos, 78 esencias base, spawn de 15 s.
 - **Oleada 13**: 10× [[Skeleton Mage]], 25× [[Skeleton]], 15× [[Skull]]. 50 enemigos, 70 esencias base, spawn de 18 s.
-- **Oleada 14**: 53× [[Skull]]. 53 enemigos, 53 esencias base, spawn de 16 s.
+- **Oleada 14**: 53× [[Skull]], 40× [[Skeleton]], 3× [[Skeleton Mage]]. 96 enemigos, 102 esencias base, spawn de 27 s.
 - **Oleada 15**: 2× [[Black Knight]], 12× [[Skull]], 45× [[Skeleton]]. 59 enemigos, 87 esencias base, spawn de 27 s. MiniBoss: [[Black Knight]].
 - **Oleada 16**: 48× [[Skeleton]], 8× [[Skeleton Mage]]. 56 enemigos, 72 esencias base, spawn de 13 s.
 - **Oleada 17**: 55× [[Skeleton]], 20× [[Skeleton Mage]]. 75 enemigos, 115 esencias base, spawn de 50 s.
@@ -42,13 +42,13 @@ Total zona 1: **173 enemigos**, **296 esencias base**, unos **224 s** de spawn.
 - **Oleada 19**: 62× [[Skeleton]], 7× [[Skeleton Mage]], 2× [[Black Knight]]. 71 enemigos, 113 esencias base, spawn de 19 s. MiniBoss: [[Black Knight]].
 - **Oleada 20**: 30× [[Skeleton Mage]], 52× [[Skeleton]], 4× [[Black Knight]], 1× [[Necromancer]]. 87 enemigos, 252 esencias base, spawn de 49 s. MiniBoss: [[Black Knight]], **Boss**: [[Necromancer]].
 
-Total zona 2: **627 enemigos**, **980 esencias base**, unos **272 s** de spawn.
+Total zona 2: **670 enemigos**, **1029 esencias base**, unos **283 s** de spawn.
 
 ## Zona 3 — oleadas 21–30
 
 - **Oleada 21**: 35× [[Evil Eye]], 15× [[Vampire]], 35× [[Nightmare]]. 85 enemigos, 155 esencias base, spawn de 50 s.
 - **Oleada 22**: 24× [[Evil Eye]], 98× [[Vampire]]. 122 enemigos, 170 esencias base, spawn de 20 s.
-- **Oleada 23**: 125× [[Nightmare]]. 125 enemigos, 125 esencias base, spawn de 58 s.
+- **Oleada 23**: 125× [[Nightmare]], 30× [[Vampire]], 18× [[Evil Eye]]. 173 enemigos, 209 esencias base, spawn de 74 s.
 - **Oleada 24**: 35× [[Evil Eye]], 45× [[Vampire]]. 80 enemigos, 150 esencias base, spawn de 20 s.
 - **Oleada 25**: 10× [[Evil Eye]], 55× [[Vampire]], 30× [[Nightmare]], 3× [[Progenitor]]. 98 enemigos, 160 esencias base, spawn de 103 s. MiniBoss: [[Progenitor]].
 - **Oleada 26**: 75× [[Vampire]], 40× [[Evil Eye]], 30× [[Nightmare]]. 145 enemigos, 225 esencias base, spawn de 58 s.
@@ -57,7 +57,7 @@ Total zona 2: **627 enemigos**, **980 esencias base**, unos **272 s** de spawn.
 - **Oleada 29**: 45× [[Vampire]], 30× [[Evil Eye]], 4× [[Progenitor]]. 79 enemigos, 195 esencias base, spawn de 34 s. MiniBoss: [[Progenitor]].
 - **Oleada 30**: 60× [[Vampire]], 30× [[Evil Eye]], 10× [[Progenitor]], 1× [[Fallen Angel]]. 101 enemigos, 350 esencias base, spawn de 66 s. MiniBoss: [[Progenitor]], **Boss**: [[Fallen Angel]].
 
-Total zona 3: **1170 enemigos**, **1985 esencias base**, unos **548 s** de spawn.
+Total zona 3: **1218 enemigos**, **2069 esencias base**, unos **564 s** de spawn.
 
 ## Zona 4 — oleadas 31–40 (The Cinder Forge)
 
@@ -96,12 +96,12 @@ Total zona 5: **1032 enemigos**, **2267 esencias base**, unos **484 s** de spawn
 ## Resumen
 
 - **Zona 1** — Enemigos: 173; Esencias base: 296; Spawn: 224 s
-- **Zona 2** — Enemigos: 627; Esencias base: 980; Spawn: 272 s
-- **Zona 3** — Enemigos: 1170; Esencias base: 1985; Spawn: 548 s
+- **Zona 2** — Enemigos: 670; Esencias base: 1029; Spawn: 283 s
+- **Zona 3** — Enemigos: 1218; Esencias base: 2069; Spawn: 564 s
 - **Zona 4** — Enemigos: 1215; Esencias base: 2129; Spawn: 506 s
 - **Zona 5** — Enemigos: 1032; Esencias base: 2267; Spawn: 484 s
 - **Batalla final** — Enemigos: 25; Esencias base: 24; Spawn: 19 s
-- **Total** — Enemigos: **4242**; Esencias base: **7681**; Spawn: **2053 s**
+- **Total** — Enemigos: **4333**; Esencias base: **7814**; Spawn: **2080 s**
 
 Las esencias de una partida se reparten entre las dos barras de XP según el modo en que se mata a cada enemigo, y además cargan la barra de construcción del modo activo (0,4 por esencia, ver [[GDD#2.2.1 Essences]]).
 
