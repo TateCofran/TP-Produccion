@@ -11,6 +11,7 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 
 ## Resumen (estado al 2026-12-22)
 
+- [[Progresión más larga]] — Estado: Hecho, falta partida real; Probado: No; Fecha: 2026-12-29
 - [[Botón para borrar el progreso]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
 - [[Muertes por tipo de ataque en Enemy Studio]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
 - [[Correcciones chicas de la auditoría]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-29

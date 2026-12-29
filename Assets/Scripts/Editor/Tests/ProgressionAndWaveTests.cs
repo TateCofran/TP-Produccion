@@ -94,6 +94,19 @@ public class ProgressionAndWaveTests
     }
 
     [Test]
+    public void Progression_LastsSeveralVictories_AndStartsFast()
+    {
+        const int victory = 3900, halfZoneOne = 148; // essences of one realm, both used evenly, without elites or modifiers
+        var curve = ProgressionStore.Curve;
+        int milestones = 6 * ProgressionStore.MilestoneXp;
+        int LevelAfter(int wins) => curve.LevelForXp(milestones + victory * wins, out _, out _);
+
+        Assert.GreaterOrEqual(curve.LevelForXp(halfZoneOne, out _, out _), 3, "the first run already unlocks things");
+        Assert.Less(LevelAfter(3), ProgressionStore.MaxLevel(World.Normal), "three victories are not the end");
+        Assert.GreaterOrEqual(LevelAfter(5), ProgressionStore.MaxLevel(World.Normal), "five victories are enough");
+    }
+
+    [Test]
     public void Xp_IsCappedAtMaxLevel()
     {
         ProgressionStore.RecordRun(int.MaxValue / 2, 0, false, null, 0);

@@ -29,7 +29,7 @@ Each run opens something that changes how to play. The collection lets the playe
 ## Parameters
 
 - 10 levels per bar. XP for the next level: 20 x level^2 (20, 80, 180, 320, 500...).
-- 5,700 XP to reach level 10. The rest is lost.
+- 15,040 XP to reach level 10. The rest is lost.
 - Milestone: +300 XP in both bars.
 - Starting content: Straight Basic, Curve Basic and Straight DPS; Basic, Fire and Tesla; N01, N02, N04, N09, N13, O01, O02, O03, O04 and O10.
 - Unlocks per level in the GDD, section 2.6.1.

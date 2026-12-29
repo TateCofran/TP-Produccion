@@ -353,9 +353,9 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 
 - **Mortal Realm bar**: unlocks tiles (shapes and effects) and Normal modifiers, including legendary ones.
 - **Shadow Realm bar**: unlocks turrets and Other World modifiers, including legendary ones.
-- XP to next level = baseXp × level ^ exponent, with **baseXp 20** and **exponent 2** (`XpCurve.asset`): 20, 80, 180, 320, 500 … XP. Each bar has **10 levels**; reaching level 10 takes 5,700 XP. Extra XP at level 10 is discarded. See [[Curva de XP de la meta-progresión]].
+- XP to next level = baseXp × level ^ exponent, with **baseXp 20** and **exponent 2.5** (`XpCurve.asset`): 20, 113, 312, 640, 1,118 … XP. Each bar has **10 levels**; reaching level 10 takes 15,040 XP. Extra XP at level 10 is discarded. See [[Curva de XP de la meta-progresión]].
 - **Milestones**: the first time the player beats the Boss of each of the 5 zones and wins a run, both bars get +300 XP once each (1,800 XP per bar in total), shown in ResultScene with its own line.
-- A perfect 51-wave run gives 7,814 base essences (3,394 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,900 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win can take a bar from 0 to level 9 or 10, so the XP curve is still open (without elites, bounty or modifiers).
+- A perfect 51-wave run gives 7,814 base essences (3,394 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,900 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win takes a new bar to level 7, and each of the next three wins adds about one level: 10 is reached with the fourth (without elites, bounty or modifiers). The first levels stay fast: a run lost at wave 10 already reaches level 3 or 4.
 
 **Starting content**: tiles Straight Basic, Curve Basic and Straight DPS; turrets Basic, Fire and Tesla; modifiers N01, N02, N04, N09, N13 and O01, O02, O03, O04, O10.
 
@@ -699,3 +699,4 @@ Dates, order and risks in the [[Roadmap]].
 - **2026-12-29**: Zones 4 and 5 rebalanced: recipes of their own, no drop after wave 30, and more essences than zone 3 (Magma Brute 4, Crystal Sentinel 6, Iron Executioner and Rift Herald 20).
 - **2026-12-29**: Removing a turret with Shift + click or the middle button asks for a second click. Bar speed modifiers also count for the bar of the other realm. Waves 14 and 23 are no longer much easier than the ones around them.
 - **2026-12-29**: Killed enemies fall apart according to the attack that killed them. Reset progress in the options.
+- **2026-12-29**: XP curve exponent from 2 to 2.5. Level 10 takes 15,040 XP instead of 5,700: about four wins instead of one.

@@ -128,7 +128,7 @@ classDiagram
   }
   class XpCurveSO {
     baseXp = 20
-    exponent = 2
+    exponent = 2.5
     XpToNext(level)
   }
   class WaveRecipeList {

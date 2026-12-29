@@ -22,3 +22,7 @@ Origen: [[MD13 Meta-progresión y loadout]].
 ## Decisión
 
 Se mantiene la del código (a), aprobada en el MD13: nivel 10 en unas 8 partidas y todo desbloqueado en unas 20. El GDD se actualizó el 2026-11-09.
+
+## Cambio del 2026-12-29
+
+Con 51 oleadas, una sola victoria llenaba la progresión. El exponente pasa de 2 a **2,5** y el nivel 10 pide 15.040 XP (antes 5.700). Ver [[Progresión más larga]].
