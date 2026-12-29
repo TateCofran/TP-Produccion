@@ -153,23 +153,7 @@ namespace ShadowRealms.Editor.Voxel
                 list.GetArrayElementAtIndex(i).objectReferenceValue = prefab;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
-            HideOldSpeedAura();
             return count;
-        }
-
-        /// <summary>The fixed ring of the Big Goblin: SpeedAuraPulse replaces it.</summary>
-        private static void HideOldSpeedAura()
-        {
-            const string path = "Assets/Prefabs/Enemies/EnemyHeavyPrefab.prefab";
-            var root = PrefabUtility.LoadPrefabContents(path);
-            try
-            {
-                var old = root.transform.Find("Speed Aura");
-                if (old == null || !old.gameObject.activeSelf) return;
-                old.gameObject.SetActive(false);
-                PrefabUtility.SaveAsPrefabAsset(root, path);
-            }
-            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         private static bool WireTurret(string prefabName, string[] ids)

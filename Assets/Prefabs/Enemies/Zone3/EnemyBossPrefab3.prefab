@@ -190,7 +190,6 @@ MonoBehaviour:
   towerLayers:
     serializedVersion: 2
     m_Bits: 256
-  empVfxPrefab: {fileID: 8413844634365424037, guid: 6221bcf400f0d9e4899d6ea1386aee34, type: 3}
 --- !u!114 &4320420991730501823
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -209,7 +208,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   searchRadius: 200
-  destroyVfxPrefab: {fileID: 2764390919578903355, guid: 3838e9cfd6d931e4ca2d08f1297ae834, type: 3}
   vfxLifetime: 2
 --- !u!114 &-8631007942341539038
 MonoBehaviour:

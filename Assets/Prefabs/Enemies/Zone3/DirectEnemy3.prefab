@@ -218,7 +218,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   radius: 2.5
   healPercent: 0.15
-  healVfxPrefab: {fileID: 9025597136188406844, guid: 29e7420af76c48f4da77ca6970fd2b6c, type: 3}
   vfxLifetime: 1.5
 --- !u!114 &7832092064750552129
 MonoBehaviour:

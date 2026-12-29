@@ -185,7 +185,6 @@ MonoBehaviour:
   thresholdPercent: 0.25
   hpMultiplier: 2
   onlyOnce: 1
-  shieldVfxPrefab: {fileID: 7545125283789541297, guid: 6e731817035973c4580f6dcc716d645e, type: 3}
   vfxLifetime: 3
 --- !u!114 &5150305100308858527
 MonoBehaviour:

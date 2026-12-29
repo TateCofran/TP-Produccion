@@ -437,12 +437,11 @@ namespace ShadowRealms.Editor.Voxel
                 var rootMf = root.GetComponent<MeshFilter>();
                 if (rootMf != null) UnityEngine.Object.DestroyImmediate(rootMf);
 
-                // Limpiar visuales anteriores preservando Speed Aura si existe
+                // Limpiar visuales anteriores
                 var toRemove = new List<GameObject>();
                 for (int i = 0; i < root.transform.childCount; i++)
                 {
                     var child = root.transform.GetChild(i).gameObject;
-                    if (child.name.Equals("Speed Aura", StringComparison.OrdinalIgnoreCase)) continue;
                     toRemove.Add(child);
                 }
                 foreach (var go in toRemove) UnityEngine.Object.DestroyImmediate(go);

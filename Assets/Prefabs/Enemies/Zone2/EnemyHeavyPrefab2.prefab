@@ -186,7 +186,6 @@ MonoBehaviour:
   hpMultiplier: 1.5
   checkInterval: 1
   affectSelf: 1
-  shieldVfxPrefab: {fileID: 6596017580405235293, guid: 092c602940f77db45b4a61f069193996, type: 3}
   vfxLifetime: 2
 --- !u!114 &7121004927883928068
 MonoBehaviour:

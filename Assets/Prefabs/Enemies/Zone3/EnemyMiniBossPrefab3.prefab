@@ -187,7 +187,6 @@ MonoBehaviour:
   countOnDeath: 3
   spreadRadius: 0.75
   onlyOnce: 1
-  spawnVfxPrefab: {fileID: 5381419357482790964, guid: e9e918ffdb728b24a8b3c786bc89abd1, type: 3}
   vfxLifetime: 2
 --- !u!114 &-11714259353008517
 MonoBehaviour:
@@ -203,7 +202,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   healPercentOfMaxHP: 0.1
   intervalSeconds: 5
-  healVfxPrefab: {fileID: 9025597136188406844, guid: 29e7420af76c48f4da77ca6970fd2b6c, type: 3}
   vfxLifetime: 1.5
 --- !u!114 &4150961854469260842
 MonoBehaviour:

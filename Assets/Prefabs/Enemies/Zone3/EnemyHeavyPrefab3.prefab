@@ -187,7 +187,6 @@ MonoBehaviour:
   intervalSeconds: 5
   affectSelf: 1
   drawGizmos: 1
-  healPulseVfx: {fileID: 9025597136188406844, guid: 29e7420af76c48f4da77ca6970fd2b6c, type: 3}
   vfxLifetime: 1.5
 --- !u!114 &6212908476316693661
 MonoBehaviour:
