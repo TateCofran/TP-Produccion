@@ -65,6 +65,6 @@ El resto no se eligió por género o porque repite algo ya cubierto.
 
 1. ~~Cadencia según los FPS.~~ Hecho.
 2. ~~Guardar lo ganado en cada oleada.~~ Hecho.
-3. Forma propia para las zonas malditas.
+3. ~~Forma propia para las zonas malditas.~~ Hecho.
 4. Capturas y tráiler, después de los cambios visuales.
 5. Una prueba con alguien de afuera que cubra 002, 005 y 029 en la misma sesión.

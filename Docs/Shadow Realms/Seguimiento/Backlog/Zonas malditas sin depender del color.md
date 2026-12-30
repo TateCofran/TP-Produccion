@@ -21,14 +21,14 @@ Sale del check 028 de [[50 checks de desarrollo]].
 ## Qué cambió
 
 - Detrás del ícono de la recompensa hay una placa casi negra con borde claro y picos. La placa resalta sobre la niebla clara y el borde sobre la oscura.
-- La recompensa se sigue viendo adentro, en rojo. Las zonas doradas no cambian.
-- Código: `FogVoxelRenderer.AddCursedPlate`.
+- La recompensa se sigue viendo adentro, en rojo.
+- **Zonas doradas:** la misma placa, pero redonda y con borde dorado, como una moneda. Redondo es premio y con picos es riesgo.
+- Código: `FogVoxelRenderer.AddPlate`.
 
 ## Probado
 
-- Capturas en Play de lejos y de cerca, en los dos reinos, en color y en grises: la maldita se distingue siempre.
+- Capturas en Play de lejos y de cerca, en los dos reinos, en color y en grises: las dos se distinguen de la niebla y entre sí. Tests: 181 de 181.
 
 ## Falta
 
 - Mirarla con un simulador de daltonismo.
-- Las zonas doradas se pierden en grises sobre la niebla más clara.
