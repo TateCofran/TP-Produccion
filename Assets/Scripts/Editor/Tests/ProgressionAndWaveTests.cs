@@ -11,7 +11,7 @@ public class ProgressionAndWaveTests
     // Keys ProgressionStore and LoadoutStore write. Backed up and restored so the tests never touch the real save.
     private static readonly string[] Keys = new[]
     {
-        "Progress_XP_Normal", "Progress_XP_Other", "Progress_Migrated", "Progress_MaxCollapse", "Progress_ClampedToTable",
+        "Progress_XP_Normal", "Progress_XP_Other", "Progress_Migrated", "Progress_MaxCollapse", "Progress_ClampedToTable", ProgressionStore.PendingRunKey,
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone1,
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone2,
         "Progress_Milestone_" + ProgressionStore.MilestoneBossZone3,
@@ -76,6 +76,47 @@ public class ProgressionAndWaveTests
         Assert.AreEqual(0, second.milestones.Count, "a milestone pays only the first time");
         Assert.AreEqual(-1, second.collapseUnlocked, "winning a lower Collapse again unlocks nothing");
         Assert.AreEqual(Mathf.Min(normalBefore + 10, ProgressionStore.MaxXp(World.Normal)), ProgressionStore.GetXp(World.Normal));
+    }
+
+    [Test]
+    public void SavingEachWave_PaysTheSameAsSavingOnce()
+    {
+        var milestones = new HashSet<string>();
+        ProgressionStore.SavePendingRun(30, 10, milestones);
+        milestones.Add(ProgressionStore.MilestoneBossZone1);
+        ProgressionStore.SavePendingRun(70, 25, milestones);
+        Assert.AreEqual(0, ProgressionStore.GetXp(World.Normal), "nothing is paid during the run");
+
+        var result = ProgressionStore.RecordRun(90, 40, false, milestones, 0);
+
+        Assert.AreEqual(90 + ProgressionStore.MilestoneXp, ProgressionStore.GetXp(World.Normal));
+        Assert.AreEqual(40 + ProgressionStore.MilestoneXp, ProgressionStore.GetXp(World.Other));
+        Assert.AreEqual(0, result.normalXpBefore, "the result shows the whole run");
+        Assert.AreEqual(90, result.blueGained);
+        Assert.IsFalse(ProgressionStore.ClaimPendingRun(), "a finished run leaves nothing to pay");
+    }
+
+    [Test]
+    public void AnInterruptedRun_IsPaidOnce()
+    {
+        ProgressionStore.SavePendingRun(70, 25, new[] { ProgressionStore.MilestoneBossZone1 });
+
+        Assert.IsTrue(ProgressionStore.ClaimPendingRun());
+        Assert.IsFalse(ProgressionStore.ClaimPendingRun());
+
+        Assert.AreEqual(70 + ProgressionStore.MilestoneXp, ProgressionStore.GetXp(World.Normal));
+        Assert.AreEqual(25 + ProgressionStore.MilestoneXp, ProgressionStore.GetXp(World.Other));
+        Assert.IsTrue(ProgressionStore.IsMilestoneDone(ProgressionStore.MilestoneBossZone1));
+        Assert.AreEqual(0, ProgressionStore.MaxCollapseUnlocked);
+    }
+
+    [Test]
+    public void ResetAll_ForgetsTheInterruptedRun()
+    {
+        ProgressionStore.SavePendingRun(70, 25, new string[0]);
+        ProgressionStore.ResetAll();
+        Assert.IsFalse(ProgressionStore.ClaimPendingRun());
+        Assert.AreEqual(0, ProgressionStore.GetXp(World.Normal));
     }
 
     [Test]

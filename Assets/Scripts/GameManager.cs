@@ -80,7 +80,10 @@ public class GameManager : MonoBehaviour
     {
         TryBindPausePanel();
         if (scene.name == gameplayScene)
+        {
             ResetRunState(false);
+            ProgressionStore.ClaimPendingRun();
+        }
 
         cachedCore = null;
 
@@ -195,6 +198,19 @@ public class GameManager : MonoBehaviour
         wavesCompleted = wm.GetCurrentWave();
         if (wm.IsLastWave())
             WinGame();
+        else
+            StartCoroutine(SavePendingRun());
+    }
+
+    /// <summary>After each wave, so closing the game in the middle of a run does not lose it.</summary>
+    private IEnumerator SavePendingRun()
+    {
+        yield return null; // the wave can end before the last kill gives its essence
+        // The last enemy can break the core: that run is already recorded
+        if (runEnded || BenchmarkScenario.Running) yield break;
+        if (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning) yield break;
+        var essences = FindFirstObjectByType<WorldSwitchPoints>();
+        if (essences != null) ProgressionStore.SavePendingRun(essences.TotalBlue, essences.TotalRed, RunStats.Milestones);
     }
 
     public void GameOver()

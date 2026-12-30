@@ -66,6 +66,7 @@ public static class ProgressionStore
     private const string MilestonePrefix = "Progress_Milestone_";
     private const string MaxCollapseKey = "Progress_MaxCollapse";
     private const string ClampedKey = "Progress_ClampedToTable";
+    public const string PendingRunKey = "Progress_PendingRun";
 
     public const string MilestoneBossZone1 = "first_boss_zone1";
     public const string MilestoneBossZone2 = "first_boss_zone2";
@@ -95,6 +96,26 @@ public static class ProgressionStore
         EnsureMigrated();
         EnsureClampedToTable();
         prefsChecked = Table != null && Curve != null;
+        if (prefsChecked) ClaimPendingRun();
+    }
+
+    /// <summary>What the run has earned so far, in case the game closes before it ends. Totals, not what is new: each wave replaces the one before.</summary>
+    public static void SavePendingRun(int blue, int red, IEnumerable<string> reachedMilestones)
+    {
+        EnsurePrefsReady(); // a run that was cut before is paid first
+        PlayerPrefs.SetString(PendingRunKey, $"{Mathf.Max(0, blue)}|{Mathf.Max(0, red)}|{string.Join(",", reachedMilestones)}");
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>Pays a run that never got to its end. Not during a run: its levels would change what the run offers.</summary>
+    public static bool ClaimPendingRun()
+    {
+        EnsurePrefsReady();
+        var parts = PlayerPrefs.GetString(PendingRunKey, string.Empty).Split('|');
+        if (parts.Length != 3 || !int.TryParse(parts[0], out int blue) || !int.TryParse(parts[1], out int red)) return false;
+        RecordRun(blue, red, false, parts[2].Split(','), 0);
+        Log.Info(nameof(ProgressionStore), $"Paid an interrupted run: Normal {blue}, Other {red}");
+        return true;
     }
 
     public static void EnsureMigrated()
@@ -236,6 +257,8 @@ public static class ProgressionStore
 
     public static RunProgressResult RecordRun(int blue, int red, bool won, ICollection<string> reachedMilestones, int collapseLevel)
     {
+        EnsurePrefsReady();
+        PlayerPrefs.DeleteKey(PendingRunKey); // these totals already include it
         var result = new RunProgressResult
         {
             blueGained = Mathf.Max(0, blue),
@@ -266,6 +289,7 @@ public static class ProgressionStore
         }
 
         if (won) result.collapseUnlocked = UnlockNextCollapse(collapseLevel);
+        PlayerPrefs.Save();
 
         result.normalXpAfter = GetXp(World.Normal);
         result.otherXpAfter = GetXp(World.Other);
@@ -357,6 +381,7 @@ public static class ProgressionStore
         PlayerPrefs.DeleteKey(NormalXpKey);
         PlayerPrefs.DeleteKey(OtherXpKey);
         PlayerPrefs.DeleteKey(MaxCollapseKey);
+        PlayerPrefs.DeleteKey(PendingRunKey);
         foreach (string id in AllMilestones)
             PlayerPrefs.DeleteKey(MilestonePrefix + id);
         PlayerPrefs.SetInt(MigratedKey, 1);

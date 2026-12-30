@@ -1,8 +1,8 @@
 ---
 tags: [shadow-realms, backlog]
-estado: Pendiente
+estado: Hecho
 fecha: 2026-12-30
-probado_en_play_mode: "No"
+probado_en_play_mode: Sí
 commit:
 ---
 
@@ -10,15 +10,28 @@ commit:
 
 Sale del check 031 de [[50 checks de desarrollo]].
 
-## Notas
+## Qué pasaba
 
-- `GameManager.SaveProgress` corre al ganar, al perder y al salir desde la pausa.
-- Nada escucha el cierre de la aplicación. Cerrar la ventana, Alt+F4 o un cuelgue pierden las esencias y los hitos de toda la partida, que dura más de 35 minutos.
-- Se vio en el código; no se cerró el juego a mitad de una partida para probarlo.
+- Se guardaba solo al ganar, al perder o al salir desde la pausa. Cerrar la ventana, Alt+F4 o un cuelgue perdían las esencias y los hitos de toda la partida.
 
-## Falta implementar
+## Qué cambió
 
-- Registrar al terminar cada oleada solo lo nuevo, para que el final no lo pague otra vez.
-- La pantalla de resultado muestra la suba completa de la partida: tiene que seguir haciéndolo.
-- Un test: guardar en dos oleadas y al final da lo mismo que guardar una sola vez.
+- **Al terminar cada oleada** se anota el total ganado hasta ahí, con los hitos. No se suma todavía al progreso: subir de nivel a mitad de partida cambiaría los modificadores que se ofrecen.
+- **Si la partida termina bien,** la anotación se borra y se paga el total de siempre. La pantalla de resultado no cambia.
+- **Si se corta,** se paga la próxima vez que se abre el juego, o al empezar otra partida.
+- **No se anota** en el tutorial, en el benchmark ni cuando el último enemigo de la oleada rompe el núcleo, porque esa partida ya se pagó.
+- *Borrar todo* también borra lo pendiente.
+- Código: `GameManager.SavePendingRun`, `ProgressionStore.SavePendingRun` y `ClaimPendingRun`.
+
+## Probado
+
+- Tests: 177 de 177, con 3 nuevos.
+- En Play, desde el menú: dos oleadas ganadas (24 esencias) y el proceso matado en la tercera. Al abrir de nuevo se pagaron 24 una sola vez.
+- En Play: perder el núcleo con el último enemigo de una oleada paga una vez y no deja nada pendiente.
+
+## Falta
+
+- Lo ganado en la oleada que estaba en curso se pierde.
+- El pago es silencioso: al volver al menú no hay un aviso de que se recuperó la partida.
+- Las oleadas se jugaron por código, no a mano. Tampoco se probó en un build.
 - No reemplaza guardar la partida entera para continuarla después.

@@ -18,7 +18,7 @@ Lista de David Norman ([50 checks for game developers](https://davidnorman.dev/g
 - **011, el tráiler promete lo que hay.** Preparación: cuadros del tráiler y las 10 capturas contra los datos del juego. Observado: dicen 30 oleadas, 3 zonas y 3 jefes; son 51, 5 y 6. La acción del primer plano, colocar un camino, sí se puede hacer apenas empieza una partida sin tutorial. Siguiente paso: [[Tráiler y capturas dicen 30 oleadas]].
 - **028, reconocer sin color.** Preparación: capturas 01, 04 y 05 en grises. Observado: fuego, hielo y camino normal se distinguen; las zonas malditas casi no se ven. Siguiente paso: [[Zonas malditas sin depender del color]].
 - **024, repetir una partida con su semilla.** Preparación: búsqueda en el código. Observado: no hay semilla. Las ofertas, las zonas y los santuarios usan el mismo azar global que los efectos visuales, así que no se puede repetir una partida para reproducir un error. Siguiente paso: un `System.Random` propio para el juego, con la semilla en el registro. Es también la base del desafío diario, que el [[Roadmap]] deja para después de publicar.
-- **031, recuperarse de una interrupción.** Preparación: lectura del guardado. Observado: se guarda al ganar, perder o salir desde la pausa. Cerrar la ventana, Alt+F4 o un cuelgue pierden todo lo ganado. Siguiente paso: registrar las esencias al terminar cada oleada, cuidando de no pagarlas dos veces.
+- **031, recuperarse de una interrupción.** Preparación: lectura del guardado. Observado: se guarda al ganar, perder o salir desde la pausa. Cerrar la ventana, Alt+F4 o un cuelgue pierden todo lo ganado. Corregido el mismo día: [[Guardar lo ganado en cada oleada]].
 
 ## Pasan con observaciones
 
@@ -64,7 +64,7 @@ El resto no se eligió por género o porque repite algo ya cubierto.
 ## Orden recomendado
 
 1. ~~Cadencia según los FPS.~~ Hecho.
-2. Guardar lo ganado en cada oleada.
+2. ~~Guardar lo ganado en cada oleada.~~ Hecho.
 3. Forma propia para las zonas malditas.
 4. Capturas y tráiler, después de los cambios visuales.
 5. Una prueba con alguien de afuera que cubra 002, 005 y 029 en la misma sesión.
