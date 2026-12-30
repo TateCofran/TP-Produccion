@@ -3,7 +3,7 @@ tags: [shadow-realms, backlog]
 estado: Hecho
 fecha: 2026-12-30
 probado_en_play_mode: Sí
-commit:
+commit: "34ea396"
 ---
 
 # Decir por qué se perdió
