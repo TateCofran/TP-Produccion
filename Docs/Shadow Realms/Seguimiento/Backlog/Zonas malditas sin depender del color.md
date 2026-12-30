@@ -1,0 +1,24 @@
+---
+tags: [shadow-realms, backlog]
+estado: Pendiente
+fecha: 2026-12-30
+probado_en_play_mode: "No"
+commit:
+---
+
+# Zonas malditas sin depender del color
+
+Sale del check 028 de [[50 checks de desarrollo]].
+
+## Notas
+
+- En la captura 05 pasada a grises, las zonas doradas se siguen viendo y las rojas casi desaparecen en la niebla.
+- **Contraste del rojo `ff2f3d`** contra los tonos medios de la niebla: 1,2 en el Reino Mortal y 1,1 en el de las Sombras. Lo recomendado para un elemento de la interfaz es 3.
+- El dorado tiene más contraste con los tonos medios (1,9 y 2,6), pero cae a 1,0 sobre la niebla más clara.
+- La zona maldita usa el mismo ícono de recompensa, teñido de rojo. Es una decisión de riesgo (dos premios y un grupo de élite), así que confundirla cuesta caro.
+- **Lo que sí funciona sin color:** fuego, hielo y camino normal se distinguen por textura y por ícono en las cartas.
+
+## Falta implementar
+
+- Darle una forma propia: calavera o picos, y un borde oscuro o claro que no dependa del tono.
+- Volver a mirarlo en grises y con un simulador de daltonismo.
