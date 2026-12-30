@@ -12,6 +12,8 @@ public class TurretDataSO : ScriptableObject
 
     [Header("Stats")]
     public string displayName;
+    [Tooltip("What it does, in one or two short sentences. Shown in the Collection."), TextArea]
+    public string description;
     public Sprite icon;
 
     public float damage;

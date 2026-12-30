@@ -30,9 +30,9 @@ Goblins teach the basics, skeletons ask for burst and shield breaking, vampires 
 - [[Goblin Minion]]: 20 health, speed 1. [[Goblin Sprint]]: 15, speed 2. [[Big Goblin]]: 100, speed 0.5, +50% speed to nearby allies.
 - [[MiniBoss Goblin]]: 250, speed 0.8, shield of 100% of its health at 25%.
 - [[Boss Goblin]]: 2,500, speed 0.5, 3 goblins every 5 s.
-- [[Skeleton]]: 50, speed 1.25. [[Skull]]: 20, speed 5, only vulnerable in the Shadow Realm. [[Skeleton Mage]]: 200, speed 0.8, shields of 50%.
-- [[Black Knight]]: 750, speed 0.9, comes back once as a fast ghost with 50% health.
-- [[Necromancer]]: 6,000, speed 0.8, invulnerable until its 5 skeletons die.
+- [[Skeleton]]: 75, speed 1.25. [[Skull]]: 30, speed 5, only vulnerable in the Shadow Realm. [[Skeleton Mage]]: 350, speed 0.8, shields of 50%.
+- [[Black Knight]]: 1,350, speed 0.9, comes back once as a fast ghost with 50% health.
+- [[Necromancer]]: 9,000, speed 0.8, invulnerable until its 5 skeletons die.
 - [[Vampire]]: 80, speed 1.25, heals 15% when a nearby enemy dies. [[Nightmare]]: 50, speed 5, only vulnerable in the Mortal Realm. [[Evil Eye]]: 400, speed 1, heals 10% to allies every 5 s.
 - [[Progenitor]]: 1,500, speed 1, heals 10% every 5 s and leaves 3 vampires.
 - [[Fallen Angel]]: 15,000, speed 1, disables turrets for 10 s. At 25% health it destroys a random turret and doubles its speed.

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossSkeleton
   m_EditorClassIdentifier: 
   enemyName: Necromancer
-  maxHealth: 6000
+  maxHealth: 9000
   defense: 0
   moveSpeed: 0.8
   damageToCore: 100

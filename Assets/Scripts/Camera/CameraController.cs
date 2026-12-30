@@ -84,6 +84,7 @@ public class CameraController : MonoBehaviour
     {
         if (!initialized) return;
         HandleMovement();
+        HandleDrag();
         HandleZoom();
     }
 
@@ -112,17 +113,58 @@ public class CameraController : MonoBehaviour
         Vector3 direction = new Vector3(horizontal, 0f, vertical);
         transform.Translate(direction * speed * Time.deltaTime, Space.World);
 
-        if (direction.sqrMagnitude > 0.01f)
-        {
-            focus = null;
-            moved += Time.unscaledDeltaTime;
-            if (moved >= 0.4f)
-            {
-                moved = 0f;
-                TutorialEventHub.RaiseCameraMoved();
-            }
-        }
+        if (direction.sqrMagnitude > 0.01f) CountMovement(Time.unscaledDeltaTime);
         else if (focus.HasValue) MoveToFocus();
+    }
+
+    private void CountMovement(float seconds)
+    {
+        focus = null;
+        moved += seconds;
+        if (moved < 0.4f) return;
+        moved = 0f;
+        TutorialEventHub.RaiseCameraMoved();
+    }
+
+    private int grabbedWith; // 0: the ground is not grabbed
+    private Vector2 grabbedAt;
+
+    /// <summary>The ground follows the cursor while the right or the middle button is held.</summary>
+    private void HandleDrag()
+    {
+        Vector2 mouse = Input.mousePosition;
+        for (int button = MouseDrag.Right; button <= MouseDrag.Middle; button++)
+        {
+            if (!Input.GetMouseButtonDown(button) || grabbedWith != 0 || IsPointerOverUI()) continue;
+            grabbedWith = button;
+            grabbedAt = mouse;
+        }
+        if (grabbedWith == 0) return;
+        if (!Input.GetMouseButton(grabbedWith) || GameTime.IsPaused)
+        {
+            grabbedWith = 0;
+            return;
+        }
+        if (!MouseDrag.Dragging(grabbedWith) || mouse == grabbedAt) return;
+
+        var lens = cam != null ? cam : Camera.main;
+        if (lens != null && TryGround(lens, grabbedAt, out var before) && TryGround(lens, mouse, out var now))
+        {
+            var step = before - now;
+            step.y = 0f;
+            transform.position += step;
+            CountMovement(Time.unscaledDeltaTime);
+        }
+        grabbedAt = mouse;
+    }
+
+    private static bool TryGround(Camera lens, Vector2 pixel, out Vector3 point)
+    {
+        var ray = lens.ScreenPointToRay(pixel);
+        point = default;
+        if (ray.direction.y > -0.1f) return false; // near the horizon it would jump
+        point = ray.GetPoint(ray.origin.y / -ray.direction.y);
+        return true;
     }
 
     /// <summary>Glides until a point of the ground is in the middle of the screen. Moving the camera cancels it.</summary>

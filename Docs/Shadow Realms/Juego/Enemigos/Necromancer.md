@@ -5,7 +5,7 @@ asset: "BossSkeleton.asset"
 zona: 2
 rol: "Boss"
 enemy_type: 9
-vida: 6000
+vida: 9000
 defensa: 0
 velocidad: 0.8
 daño_core: 100

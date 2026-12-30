@@ -192,7 +192,7 @@ public partial class ShiftingWorldUI : MonoBehaviour
         if (placeWithUI && turretPlacingMode)
             HandleTurretPlacementMode();
 
-        if (tilePlacingMode && !GameTime.IsPaused && Input.GetMouseButtonDown(1))
+        if (tilePlacingMode && !GameTime.IsPaused && MouseDrag.Clicked(MouseDrag.Right))
             CancelTilePlacement();
 
         if (tilePlacingMode && !GameTime.IsPaused)
@@ -231,7 +231,9 @@ public partial class ShiftingWorldUI : MonoBehaviour
 
     /// <summary>What to do with the tile or turret already chosen. Null when nothing is being placed.</summary>
     public string PlacementHint =>
-        tilePlacingMode ? "Click an arrow to place the tile   <b>{key:NextPlace}</b> Next   <b>{key:PlaceTile}</b> Place   <b>Esc</b> Cancel"
+        tilePlacingMode ? CanTurnTile
+            ? "Click an arrow to place the tile   <b>{key:TurnTile}</b> Turn   <b>{key:NextPlace}</b> Next   <b>{key:PlaceTile}</b> Place   <b>Esc</b> Cancel"
+            : "Click an arrow to place the tile   <b>{key:NextPlace}</b> Next   <b>{key:PlaceTile}</b> Place   <b>Esc</b> Cancel"
         : onTurretClosed != null && selectedTurret != null ? "Click a free cell to place the turret   <b>Esc</b> Cancel"
         : null;
 

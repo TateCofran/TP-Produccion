@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-public enum GameKey { MoveUp, MoveDown, MoveLeft, MoveRight, ZoomIn, ZoomOut, SwitchRealm, SeeBoard, NextPlace, PlaceTile }
+public enum GameKey { MoveUp, MoveDown, MoveLeft, MoveRight, ZoomIn, ZoomOut, SwitchRealm, SeeBoard, NextPlace, PlaceTile, TurnTile }
 
 /// <summary>Keys the player can change in Options. Esc, the numbers, the arrows and the mouse are fixed.</summary>
 public static class GameKeys
@@ -16,7 +16,7 @@ public static class GameKeys
     {
         ("Move up", KeyCode.W), ("Move down", KeyCode.S), ("Move left", KeyCode.A), ("Move right", KeyCode.D),
         ("Zoom in", KeyCode.Q), ("Zoom out", KeyCode.R), ("Switch realm", KeyCode.J), ("See the board", KeyCode.V),
-        ("Next place", KeyCode.Tab), ("Place the tile", KeyCode.Return)
+        ("Next place", KeyCode.Tab), ("Place the tile", KeyCode.Return), ("Turn the tile", KeyCode.E)
     };
 
     private static KeyCode[] keys;

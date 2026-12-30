@@ -150,6 +150,31 @@ public class TileLayout : ScriptableObject
         return copy;
     }
 
+    [System.NonSerialized] private TileLayout enteredBySide;
+
+    /// <summary>This layout and, for a T, the same one entered by its side exit: that way it opens to both sides.</summary>
+    public IEnumerable<TileLayout> Entrances()
+    {
+        yield return this;
+        if (exits == null || exits.Count != 2 || isGraft) yield break;
+
+        // Only a T has an exit in front of the entry and another at a side
+        var facing = new Vector2Int(gridWidth - 1 - entry.x, gridHeight - 1 - entry.y);
+        int front = exits.IndexOf(facing);
+        if (front < 0) yield break;
+
+        if (enteredBySide == null)
+        {
+            enteredBySide = Instantiate(this);
+            enteredBySide.name = name;
+            enteredBySide.hideFlags = HideFlags.DontSave;
+            enteredBySide.mirrorOf = DupeKey;
+            enteredBySide.entry = exits[1 - front];
+            enteredBySide.exits = new List<Vector2Int> { entry, facing };
+        }
+        yield return enteredBySide;
+    }
+
     private Dictionary<Vector2Int, TileType> _tileMap;
 
     private HashSet<Vector2Int> _pathCells;

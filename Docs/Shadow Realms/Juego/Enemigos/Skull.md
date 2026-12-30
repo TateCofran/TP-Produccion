@@ -5,7 +5,7 @@ asset: "FastSkeleton.asset"
 zona: 2
 rol: "Fast"
 enemy_type: 6
-vida: 20
+vida: 30
 defensa: 0
 velocidad: 5
 daño_core: 1

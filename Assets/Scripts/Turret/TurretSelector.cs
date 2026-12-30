@@ -33,7 +33,7 @@ public class TurretSelector : MonoBehaviour
         if (Input.GetMouseButtonDown(0))
             HandleSelection();
 
-        if (Input.GetMouseButtonDown(1))
+        if (MouseDrag.Clicked(MouseDrag.Right))
             DeselectTurret();
     }
 

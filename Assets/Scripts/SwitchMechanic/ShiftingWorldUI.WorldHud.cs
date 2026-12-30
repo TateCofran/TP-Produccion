@@ -89,6 +89,24 @@ public partial class ShiftingWorldUI
         if (show) lanesLabel.text = $"Lanes: {lanes} (+{bonus * 100f:0}% build speed)";
     }
 
+    private TMP_Text turretPaceLabel;
+
+    /// <summary>Next to the lanes, only while the turrets placed slow their bar down.</summary>
+    public void SetTurretPace(int turrets, float pace)
+    {
+        bool show = pace < 0.995f;
+        if (turretPaceLabel == null && show && lanesLabel != null)
+        {
+            turretPaceLabel = Instantiate(lanesLabel, lanesLabel.transform.parent);
+            turretPaceLabel.name = "TurretPace";
+            turretPaceLabel.transform.SetSiblingIndex(lanesLabel.transform.GetSiblingIndex() + 1);
+            Loc.Attach(turretPaceLabel);
+        }
+        if (turretPaceLabel == null) return;
+        turretPaceLabel.gameObject.SetActive(show);
+        if (show) turretPaceLabel.text = $"Turrets: {turrets} (bar speed -{(1f - pace) * 100f:0}%)";
+    }
+
     private TMP_Text CreateLanesLabel()
     {
         var anchor = normalWorldFill != null ? normalWorldFill.rectTransform.parent as RectTransform : null;

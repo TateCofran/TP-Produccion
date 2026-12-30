@@ -120,7 +120,7 @@ public partial class ShiftingWorldUI
         if (EventSystem.current && EventSystem.current.IsPointerOverGameObject())
             return;
 
-        if (Input.GetMouseButtonDown(1))
+        if (MouseDrag.Clicked(MouseDrag.Right))
         {
             CancelTurretPlacement();
             return;

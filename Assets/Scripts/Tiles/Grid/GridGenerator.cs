@@ -306,7 +306,6 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
     }
 
     public void UI_SetExitIndex(int index) => selectedExitIndex = Mathf.Max(0, index);
-    public void UI_SetExitByLabel(string label) { int idx = exits.AvailableIndexByLabel(label); if (idx >= 0) selectedExitIndex = idx; }
     public void UI_GenerateFirst() => GenerateFirst();
     public void UI_AppendNext() => AppendNextUsingSelectedExit();
     public void UI_AppendNextAsync() => StartCoroutine(AppendNextAsync());
@@ -350,11 +349,7 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
         foreach (var (candidate, r, f) in options)
         {
             if (candidate.isGraft || WouldCloseLastLane(candidate)) continue;
-            var o = orient.GetOrientedData(candidate, r, f);
-            var newOrigin = placement.ComputeNewOrigin(candidate, r, o.entryOriented, dirOut, prevTile.aabbMin, prevTile.aabbMax, exitWorld);
-            placement.ComputeAABB(newOrigin, o.w, o.h, candidate.cellSize, out var mn, out var mx);
-
-            if (overlap.OverlapsAny(mn, mx) || !KeepsALane(candidate, r, f, newOrigin))
+            if (!TryFit(candidate, r, f, dirOut, exitWorld, prevTile, out var newOrigin, out var mn, out var mx))
             {
                 if (shuffle && ++attempts >= connectionTries) break;
                 continue;
@@ -370,6 +365,15 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
         }
 
         return false;
+    }
+
+    private bool TryFit(TileLayout layout, int rot, bool flip, Vector2Int dirOut, Vector3 exitWorld, in PlacedTile prevTile,
+        out Vector3 origin, out Vector3 min, out Vector3 max)
+    {
+        var o = orient.GetOrientedData(layout, rot, flip);
+        origin = placement.ComputeNewOrigin(layout, rot, o.entryOriented, dirOut, prevTile.aabbMin, prevTile.aabbMax, exitWorld);
+        placement.ComputeAABB(origin, o.w, o.h, layout.cellSize, out min, out max);
+        return !overlap.OverlapsAny(min, max) && KeepsALane(layout, rot, flip, origin);
     }
 
     /// <summary>Takes a place of the map: no tile can go there and the paths that reach it end.</summary>
@@ -1067,67 +1071,10 @@ public partial class GridGenerator : MonoBehaviour, ITileGenerator
         return runnerYOffset;
     }
 
-    public bool TryGetPlacementForExit(TileLayout layout, string exitLabel, out TilePlacementInfo info)
-    {
-        info = default;
-        if (layout == null || exits == null || string.IsNullOrEmpty(exitLabel)) return false;
-        if (layout.isGraft) return TryGetGraftPlacement(exitLabel, out info);
-
-        int available = exits.AvailableIndexByLabel(exitLabel);
-        if (available < 0) return false;
-
-        int global = exits.GlobalIndexFromAvailable(available);
-        if (global < 0) return false;
-
-        var rec = exits.Get(global);
-        if (rec.Used || rec.Closed) return false;
-
-        if (!TryFindPlacement(rec, new[] { layout }, false, out var found, out var rot, out var flip, out var origin, out var mn, out var mx))
-            return false;
-
-        TryGetExitFrame(rec, out var dirOut, out var exitWorld);
-
-        info = new TilePlacementInfo
-        {
-            layout = found,
-            rotSteps = rot,
-            flip = flip,
-            origin = origin,
-            aabbMin = mn,
-            aabbMax = mx,
-            exitLabel = rec.label,
-            exitWorld = exitWorld,
-            dirOut = dirOut
-        };
-        return true;
-    }
-
     public GhostLayoutInstantiator CreateGhostInstantiator()
     {
         if (prefabs == null || orient == null) return null;
         return new GhostLayoutInstantiator(prefabs, orient, grassCellOffset, pathCellOffset);
-    }
-
-    public bool AppendNextUsingSelectedExitWithLayout(TileLayout forced)
-    {
-        if (forced == null) return false;
-        if (WouldCloseLastLane(forced))
-        {
-            Debug.LogWarning($"[GridGenerator] {forced.name} would close the last open lane");
-            return false;
-        }
-
-        int global = exits.GlobalIndexFromAvailable(selectedExitIndex);
-        if (global < 0 || exits.Count == 0) return false;
-
-        var chosen = exits.Get(global);
-        if (chosen.Used || chosen.Closed) return false;
-
-        if (!TryFindPlacement(chosen, new[] { forced }, false, out var layout, out var rot, out var flip, out var origin, out var mn, out var mx))
-            return false;
-
-        PlaceTile(global, chosen, layout, rot, flip, origin, mn, mx);
-        return true;
     }
 
     private void AttachAndApplyDupe(Transform parent, TileLayout layout)

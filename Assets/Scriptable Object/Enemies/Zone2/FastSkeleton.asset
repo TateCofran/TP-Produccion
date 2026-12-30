@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FastSkeleton
   m_EditorClassIdentifier: 
   enemyName: Skull
-  maxHealth: 20
+  maxHealth: 30
   defense: 0
   moveSpeed: 5
   damageToCore: 1

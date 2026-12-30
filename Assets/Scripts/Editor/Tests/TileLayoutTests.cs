@@ -57,6 +57,45 @@ public class TileLayoutTests
         Object.DestroyImmediate(second);
     }
 
+    [TestCase("Tile-Up", 1)]
+    [TestCase("Tile-alldirections", 1)]
+    [TestCase("Tile-DeadEnd", 1)]
+    [TestCase("Tile-ForkY", 1)]
+    [TestCase("Tile-Ring", 1)]
+    [TestCase("Tile-Left", 2)]
+    [TestCase("Tile-RightDPS", 2)]
+    [TestCase("Tile-LeftAntiHeal", 2)]
+    [TestCase("Tile-Serpent", 2)]
+    [TestCase("Tile-ForkFireIce", 2)]
+    [TestCase("Tile-Up-Left", 3)]
+    [TestCase("Tile-Up-RightStun", 3)]
+    public void Turns_AreTheDifferentWaysToPlaceATile(string name, int expected)
+    {
+        var host = new GameObject("Orientation");
+        try
+        {
+            var orientation = new OrientationAdapter(host.AddComponent<TileOrientationCalculator>());
+            var tile = Tile(name);
+            foreach (var road in TileLayout.OrthoDirs)
+            {
+                var turns = GridGenerator.Turns(tile, road, new CandidateProvider(true), orientation);
+                Assert.AreEqual(expected, turns.Count, $"{name} on a road to {road}");
+                foreach (var (layout, rot, flip) in turns)
+                {
+                    Assert.AreSame(TileDupeSystem.KeyOf(tile), TileDupeSystem.KeyOf(layout), "turning it does not make another piece");
+                    Assert.AreEqual(tile.exits.Count, GridGenerator.LayoutExitDistances(layout).Count, "every exit is reached from the entry");
+                    // The entry looks back to the road it comes from
+                    var inside = TileLayout.OrthoDirs.Single(d => layout.IsPath(layout.entry + d));
+                    if (tile.exits.Count > 0) Assert.AreEqual(road, orientation.ApplyToDir(inside, rot, flip));
+                }
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(host);
+        }
+    }
+
     [Test]
     public void EndlessRoads_AlwaysOffersAFork()
     {

@@ -16,6 +16,7 @@ MonoBehaviour:
   type: attack
   turretType: 9
   displayName: Purifier
+  description: A constant beam that deals triple damage to shields.
   icon: {fileID: 21300000, guid: 65a8543de34c7434dbb1b6fbae0a9c45, type: 3}
   damage: 8
   range: 7

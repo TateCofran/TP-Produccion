@@ -16,9 +16,10 @@ public partial class ShiftingWorldUI
         public Vector3 worldPos;
         public RectTransform rect;
         public RectTransform arrow;
+        public RectTransform icon;
         public Vector2Int dirOut;
-        public bool hasPlacement;
-        public TilePlacementInfo placement;
+        public List<TilePlacementInfo> turns;
+        public int turn;
     }
 
     private readonly List<ExitBtn> exitBtnInfo = new();
@@ -219,14 +220,10 @@ public partial class ShiftingWorldUI
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             }
 
-            var info = new ExitBtn { label = label, worldPos = worldPos, rect = rect };
-            if (grid.TryGetPlacementForExit(selectedTileLayout, label, out var placement))
-            {
-                info.hasPlacement = true;
-                info.placement = placement;
-                info.dirOut = placement.dirOut;
-            }
-            info.arrow = BuildExitVisuals(rect, tileIcon);
+            var info = new ExitBtn { label = label, worldPos = worldPos, rect = rect, turns = grid.GetPlacementsForExit(selectedTileLayout, label) };
+            if (info.turns.Count > 0) info.dirOut = info.turns[0].dirOut;
+            info.arrow = BuildExitVisuals(rect, tileIcon, out info.icon);
+            TurnIcon(info);
             exitBtnInfo.Add(info);
 
             var hover = go.GetComponent<ExitButtonHover>();
@@ -251,8 +248,9 @@ public partial class ShiftingWorldUI
         exitButtonsCanvas.gameObject.SetActive(true);
     }
 
-    private RectTransform BuildExitVisuals(RectTransform button, Texture2D tileIcon)
+    private RectTransform BuildExitVisuals(RectTransform button, Texture2D tileIcon, out RectTransform icon)
     {
+        icon = null;
         var arrowGo = new GameObject("ExitArrow", typeof(RectTransform), typeof(Image));
         var arrow = (RectTransform)arrowGo.transform;
         arrow.SetParent(button, false);
@@ -267,7 +265,7 @@ public partial class ShiftingWorldUI
         if (tileIcon != null)
         {
             var iconGo = new GameObject("ExitTileIcon", typeof(RectTransform), typeof(RawImage));
-            var icon = (RectTransform)iconGo.transform;
+            icon = (RectTransform)iconGo.transform;
             icon.SetParent(button, false);
             icon.anchorMin = icon.anchorMax = new Vector2(0.5f, 0.5f);
             float aspect = selectedTileLayout != null ? (float)selectedTileLayout.gridWidth / Mathf.Max(1, selectedTileLayout.gridHeight) : 1f;
@@ -304,8 +302,34 @@ public partial class ShiftingWorldUI
             if (exitBtnInfo[i].rect) exitBtnInfo[i].rect.localScale = Vector3.one * (i == index ? exitSelectedScale : 1f);
 
         var e = exitBtnInfo[index];
-        if (e.hasPlacement) TileGhost.Show(e.placement);
+        if (e.turns.Count > 0) TileGhost.Show(e.turns[e.turn]);
         else TileGhost.Hide();
+    }
+
+    private bool CanTurnTile => exitBtnInfo.Exists(e => e.turns.Count > 1);
+
+    /// <summary>Next way to place the tile on the arrow that is being looked at. Without one, it shows the first arrow.</summary>
+    private void TurnTile()
+    {
+        if (keyboardExitIndex < 0)
+        {
+            SelectExit(0);
+            return;
+        }
+        var e = exitBtnInfo[keyboardExitIndex];
+        if (e.turns.Count < 2) return;
+        e.turn = (e.turn + 1) % e.turns.Count;
+        TurnIcon(e);
+        TileGhost.Show(e.turns[e.turn], true);
+    }
+
+    /// <summary>The drawing on the arrow looks the way the tile will be placed.</summary>
+    private static void TurnIcon(ExitBtn e)
+    {
+        if (e.icon == null || e.turns.Count == 0) return;
+        var info = e.turns[e.turn];
+        e.icon.localScale = new Vector3(info.flip ? -1f : 1f, 1f, 1f);
+        e.icon.localRotation = Quaternion.Euler(0f, 0f, -90f * info.rotSteps);
     }
 
     private void DeselectExit(int index)
@@ -321,7 +345,8 @@ public partial class ShiftingWorldUI
     {
         if (exitBtnInfo.Count == 0) return;
 
-        if (GameKeys.Down(GameKey.NextPlace))
+        if (GameKeys.Down(GameKey.TurnTile) && CanTurnTile) TurnTile();
+        else if (GameKeys.Down(GameKey.NextPlace))
         {
             int step = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) ? -1 : 1;
             int next = keyboardExitIndex < 0 ? (step > 0 ? 0 : exitBtnInfo.Count - 1)
@@ -388,8 +413,8 @@ public partial class ShiftingWorldUI
         if (selectedTileLayout.isGraft) ok = grid.PlaceGraft(exitLabel);
         else
         {
-            grid.UI_SetExitByLabel(exitLabel);
-            ok = grid.AppendNextUsingSelectedExitWithLayout(selectedTileLayout);
+            var exit = exitBtnInfo.Find(e => e.label == exitLabel);
+            ok = exit != null && exit.turns.Count > 0 && grid.PlaceTurned(selectedTileLayout, exit.turns[exit.turn]);
         }
 
         HideExitButtons();

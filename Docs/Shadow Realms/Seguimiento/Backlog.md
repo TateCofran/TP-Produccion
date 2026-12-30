@@ -13,6 +13,10 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 
 - [[Plantilla del pipeline voxel]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-29
 - [[Arte solo voxel y documentos al día]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
+- [[Freno por cantidad de torretas]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
+- [[Dificultad desde la oleada 11]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
+- [[Girar los caminos antes de colocarlos]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
+- [[Barras cargadas, cámara con el mouse y descripciones]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
 - [[Progresión más larga]] — Estado: Hecho, falta partida real; Probado: No; Fecha: 2026-12-29
 - [[Botón para borrar el progreso]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
 - [[Muertes por tipo de ataque en Enemy Studio]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29

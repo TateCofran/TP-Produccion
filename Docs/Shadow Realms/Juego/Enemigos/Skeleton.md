@@ -5,13 +5,13 @@ asset: "MinionSkeleton.asset"
 zona: 2
 rol: "Minion"
 enemy_type: 5
-vida: 50
+vida: 75
 defensa: 0
 velocidad: 1.25
 daño_core: 1
 esencias: 1
 primera_oleada: 11
-oleadas: 9
+oleadas: 10
 aliases: ["Skeleton", "Esqueleto"]
 vulnerable_en: "Neutral"
 ---

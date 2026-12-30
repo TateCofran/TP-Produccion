@@ -16,6 +16,7 @@ MonoBehaviour:
   type: attack
   turretType: 7
   displayName: Rift Cannon
+  description: Gets stronger the longer you stay in one realm. Switching resets it.
   icon: {fileID: 21300000, guid: 44dfe00ac8c5a874dbfed041de7d0c60, type: 3}
   damage: 6
   range: 7

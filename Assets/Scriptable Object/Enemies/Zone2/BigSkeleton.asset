@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BigSkeleton
   m_EditorClassIdentifier: 
   enemyName: Skeleton Mage
-  maxHealth: 200
+  maxHealth: 350
   defense: 0
   moveSpeed: 0.8
   damageToCore: 3

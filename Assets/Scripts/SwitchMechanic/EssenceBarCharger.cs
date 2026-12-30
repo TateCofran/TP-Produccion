@@ -75,6 +75,7 @@ public class EssenceBarCharger : MonoBehaviour
     {
         if (amount <= 0 || chargePerEssence <= 0f) return;
         float charge = amount * chargePerEssence;
+        if (bar == ShiftingWorldMechanic.World.Other) charge *= mechanic.TurretPace;
         TotalChargeGranted += charge;
         float overflow = mechanic.AddCharge(bar, charge);
         if (overflow > 0f) Bank(bar, overflow);

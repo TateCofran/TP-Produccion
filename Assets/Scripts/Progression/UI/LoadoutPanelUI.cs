@@ -105,7 +105,9 @@ public class LoadoutPanelUI : MonoBehaviour
         UiKit.Size(detail, -1f, -1f).flexibleHeight = 1f;
 
         BuildCollapseSelector(side);
-        UiKit.Text(side, "Status", warning ?? "Click a piece to turn it on or off. New unlocks start on.", 19f, TextAlignmentOptions.Center, warning != null ? UiKit.Error : UiKit.Ink2);
+        // Whoever has the Collapse selector already won: the hint leaves its place to it
+        if (warning != null || ProgressionStore.MaxCollapseUnlocked == 0)
+            UiKit.Text(side, "Status", warning ?? "Click a piece to turn it on or off. New unlocks start on.", 19f, TextAlignmentOptions.Center, warning != null ? UiKit.Error : UiKit.Ink2);
         if (onStart == null) return;
         UiKit.Size(UiKit.Button(side, "StartButton", "Start", new Vector2(SideWidth, 66f), Confirm, true), -1f, 66f);
         UiKit.Size(UiKit.Button(side, "BackButton", "Back", new Vector2(SideWidth, 60f), Back), -1f, 60f);
@@ -119,11 +121,13 @@ public class LoadoutPanelUI : MonoBehaviour
         for (int i = detail.childCount - 1; i >= 0; i--) Destroy(detail.GetChild(i).gameObject);
 
         var art = UiKit.Fill(detail, "Art");
-        UiKit.Size(art, -1f, 130f);
+        UiKit.Size(art, -1f, 118f);
         UiKit.Icon(art, "Icon", tile, turret, false);
         var name = UiKit.Title(detail, "Name", NameOf(tile, turret), 42f, TextAlignmentOptions.Center, UiKit.Ink);
         name.lineSpacing = -20f;
 
+        if (turret != null && !string.IsNullOrEmpty(turret.description))
+            UiKit.Text(detail, "Description", turret.description, 19f, TextAlignmentOptions.Center, UiKit.Ink2);
         if (tile != null) PieceFacts.Build(detail, tile, null);
         else PieceFacts.Build(detail, turret, null);
     }

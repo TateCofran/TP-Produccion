@@ -16,6 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 2
   displayName: Fire Turret
+  description: 'Sets enemies on fire: they keep burning after the hit.'
   icon: {fileID: 21300000, guid: 1b52c89c214f3314fbc99ad9591240b3, type: 3}
   damage: 4
   range: 3

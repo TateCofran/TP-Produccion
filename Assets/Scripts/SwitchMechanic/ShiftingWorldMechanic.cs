@@ -17,6 +17,9 @@ public class ShiftingWorldMechanic : MonoBehaviour
     [SerializeField, Range(0f, 100f)] private float normalProgress = 0f;
     [SerializeField, Range(0f, 100f)] private float otherProgress = 0f;
 
+    [Tooltip("The run starts with a tile and a turret to choose. The wave waits for the player anyway.")]
+    [SerializeField] private bool startCharged = true;
+
     [Header("Speed Settings")]
     [SerializeField] private float speedPerSecond = 10f;
     [SerializeField, Range(0f, 1f)] private float passiveMultiplier = 0.25f;
@@ -24,6 +27,12 @@ public class ShiftingWorldMechanic : MonoBehaviour
     [Header("Open Lanes")]
     [Tooltip("Bar speed bonus per open enemy lane beyond the first (0.1 = +10%).")]
     [SerializeField, Min(0f)] private float laneBonus = 0.10f;
+
+    [Header("Turret Count")]
+    [Tooltip("Placed turrets that do not slow the turret bar down.")]
+    [SerializeField, Min(0)] private int freeTurrets = 20;
+    [Tooltip("Each turret above that makes the next one cost this much more charge (0.08 = +8%).")]
+    [SerializeField, Min(0f)] private float extraTurretCost = 0.08f;
 
     [Header("World Switch")]
     [SerializeField, Tooltip("Cooldown in seconds before the world can be switched again")]
@@ -49,6 +58,21 @@ public class ShiftingWorldMechanic : MonoBehaviour
     public int OpenLanes => openLanes;
     public float LaneSpeedBonus => laneBonus * Mathf.Max(0, openLanes - 1);
     public float LaneSpeedMultiplier => 1f + LaneSpeedBonus;
+
+    private int turretCount = -1;
+    /// <summary>How fast the turret bar charges with the turrets placed now: 1 is full speed.</summary>
+    public float TurretPace { get; private set; } = 1f;
+
+    public static float PaceFor(int turrets, int free, float extraCost) => 1f / (1f + extraCost * Mathf.Max(0, turrets - free));
+
+    private void RefreshTurretPace()
+    {
+        int count = TurretManager.Existing != null ? TurretManager.Existing.GetAllTurrets().Count : 0;
+        if (count == turretCount) return;
+        turretCount = count;
+        TurretPace = PaceFor(count, freeTurrets, extraTurretCost);
+        if (ui != null) ui.SetTurretPace(count, TurretPace);
+    }
 
     public bool IsBarWaiting(World bar) => bar == World.Normal ? normalWaitingChoice : otherWaitingChoice;
     public float GetProgress(World bar) => bar == World.Normal ? normalProgress : otherProgress;
@@ -102,6 +126,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
     private void Start()
     {
         WorldState.Initialize(currentWorld);
+        if (startCharged) normalProgress = otherProgress = FullBar;
 
         if (grid == null) grid = FindFirstObjectByType<GridGenerator>();
         if (grid != null) grid.OnTilePlaced += HandleTilePlaced;
@@ -185,11 +210,12 @@ public class ShiftingWorldMechanic : MonoBehaviour
         }
         if (GameKeys.Down(GameKey.SwitchRealm)) TrySwitchWorld();
 
+        RefreshTurretPace();
         float dt = Time.deltaTime;
         float laneMultiplier = LaneSpeedMultiplier;
         float activeDelta = speedPerSecond * laneMultiplier * dt;
         float normalActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TileBarSpeed));
-        float otherActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TurretBarSpeed));
+        float otherActiveDelta = activeDelta * Mathf.Max(0f, GameModifiersManager.Multiplier(ModifierStat.TurretBarSpeed)) * TurretPace;
 
         float extraEnergyPerSecond = WorldEnergyRegistry.GetTotalChargePerSecond();
         float extraDelta = extraEnergyPerSecond * dt;
@@ -204,7 +230,7 @@ public class ShiftingWorldMechanic : MonoBehaviour
         else
         {
             if (!otherWaitingChoice)
-                otherProgress = Mathf.Min(100f, otherProgress + otherActiveDelta + extraDelta);
+                otherProgress = Mathf.Min(100f, otherProgress + otherActiveDelta + extraDelta * TurretPace);
             if (!normalWaitingChoice)
                 normalProgress = Mathf.Min(100f, normalProgress + normalActiveDelta * passiveMultiplier);
         }

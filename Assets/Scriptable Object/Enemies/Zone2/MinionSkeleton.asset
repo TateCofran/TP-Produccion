@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MinionSkeleton
   m_EditorClassIdentifier: 
   enemyName: Skeleton
-  maxHealth: 50
+  maxHealth: 75
   defense: 0
   moveSpeed: 1.25
   damageToCore: 1

@@ -16,6 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 0
   displayName: Tesla Turret
+  description: Its lightning hits up to 3 enemies at once.
   icon: {fileID: 21300000, guid: 3efa52a925175e142a613df2c3ff4009, type: 3}
   damage: 4
   range: 5

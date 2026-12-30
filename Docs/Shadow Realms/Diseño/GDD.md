@@ -104,7 +104,7 @@ There is no gold. Essences are the only resource.
 ### 2.1.1 Core Loop
 
 - **Collection** — Description: Everything unlocked is on and can be offered. The player can turn pieces off, keeping at least 3 turrets and 3 tiles.; Gameplay features: Deck building
-- **Prepare** — Description: Both build bars start empty and fill with time. The first wave starts with the Start wave button or when the first tile or turret is placed.; Gameplay features: Strategic planning
+- **Prepare** — Description: Both build bars start full, so the run opens with a tile and a turret to choose. After that they fill with time. The first wave starts with the Start wave button or when the first tile or turret is placed.; Gameplay features: Strategic planning
 - **Defend** — Description: Enemies walk the path. Turrets attack them and tile effects (DPS, Slow, Stun) apply. Each kill gives essences of the active realm, which also charge the build bar of that realm.; Gameplay features: Essences per kill
 - **Build** — Description: The bar of the active mode fills with time (about 10 s at base speed), with essences and faster with more open enemy lanes; the bar of the other mode fills at a quarter of the speed. When a bar is full, the player presses it to choose between options: tiles in the Mortal Realm, turrets in the Shadow Realm. Placing a copy of something already placed levels it up.; Gameplay features: Duplicate upgrades
 - **Explore** — Description: Each tile placed over fog reveals that area. Zooming out shows yellow-bordered reward zones and red-bordered cursed zones. Reaching one with the path gives its reward.; Gameplay features: Fog of war, reward zones
@@ -125,7 +125,7 @@ There is no gold. Essences are the only resource.
 
 **2.1.3.1 Starting Conditions and Early Game**
 
-The player starts with the core at full health, both build bars empty and no turrets or tiles placed beyond the starting path. The objective is to survive wave after wave while deciding which turrets and tiles to place and how to expand the path. Placing copies of the same turret or tile levels it up.
+The player starts with the core at full health, both build bars full and no turrets or tiles placed beyond the starting path. The objective is to survive wave after wave while deciding which turrets and tiles to place and how to expand the path. Placing copies of the same turret or tile levels it up.
 
 **2.1.3.2 In-run progression**
 
@@ -193,7 +193,7 @@ Essences are not spent: at the end of the run they become XP of their mode ([[#2
 
 Enemy sheets with the stats from the assets: [[Contenido.base#Enemigos]].
 
-Balance notes (MD 15): MiniBosses are slower than the minions of their zone (Goblin 0.8, Black Knight 0.9, Progenitor 1.0); the Black Knight ghost form keeps its old high speed. Boss health: Goblin King 2,500, Necromancer 6,000, Fallen Angel 15,000. Enemies have no base defense (see [[Defensa de los enemigos]]).
+Balance notes (MD 15): MiniBosses are slower than the minions of their zone (Goblin 0.8, Black Knight 0.9, Progenitor 1.0); the Black Knight ghost form keeps its old high speed. Boss health: Goblin King 2,500, Necromancer 9,000, Fallen Angel 15,000. Enemies have no base defense (see [[Defensa de los enemigos]]).
 
 Enemies increase in complexity not only in strength and number but in their relationship with the game's systems. Some require specific actions to be defeated, forcing the player to adapt. Enemies can have a mode in which they are more vulnerable (world affinity).
 
@@ -276,6 +276,8 @@ A turret placed on a grass cell next to a path cell with a specific effect gains
 
 When the tile bar (Normal Mode) is full, the player presses it to see 3 choices of pre-created tiles from their collection. Each tile has a fixed shape (size and layout of cells) and an effect. Mirrored shapes count as the same tile.
 
+Before placing it, the player can turn a tile with a key (E by default) and the preview shows the result. Only ways that fit are offered: a curve goes left or right, a T opens ahead and to one side or to both sides, the Serpent is mirrored, and in Fork Fire-Ice the two exits trade places. Straight tiles, the cross and the Dead End have a single way. A placed tile cannot be turned or removed.
+
 - **Basic**: No effect
 - **DPS**: Damage per second while on the tile. The game applies 85% of the value of the tile (`tileDpsScale`): crossing a Straight DPS deals 25.5
 - **Slow**: Reduces speed
@@ -328,7 +330,7 @@ This allows the player to:
 ### 2.5.4 Camera
 
 - The mouse wheel moves the camera along its view axis, between a minimum (10) and a maximum height (32, raised automatically so the whole fog grid fits when the camera is centered on the core). The field of view is fixed.
-- Camera movement keeps working with WASD at any zoom level, faster the higher the camera is.
+- Camera movement keeps working with WASD at any zoom level, faster the higher the camera is. Holding the right or the middle button and dragging moves it too: the ground follows the cursor.
 - Switching realms plays a screen ripple from the core in the color of the destination realm (a short fade when camera shake is off).
 
 ### 2.5.5 Shrines and the boss lair
@@ -355,11 +357,11 @@ There are no permanent stat upgrades. There is one XP bar per realm, filled with
 - **Shadow Realm bar**: unlocks turrets and Other World modifiers, including legendary ones.
 - XP to next level = baseXp × level ^ exponent, with **baseXp 20** and **exponent 2.5** (`XpCurve.asset`): 20, 113, 312, 640, 1,118 … XP. Each bar has **10 levels**; reaching level 10 takes 15,040 XP. Extra XP at level 10 is discarded. See [[Curva de XP de la meta-progresión]].
 - **Milestones**: the first time the player beats the Boss of each of the 5 zones and wins a run, both bars get +300 XP once each (1,800 XP per bar in total), shown in ResultScene with its own line.
-- A perfect 51-wave run gives 7,814 base essences (3,394 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,900 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win takes a new bar to level 7, and each of the next three wins adds about one level: 10 is reached with the fourth (without elites, bounty or modifiers). The first levels stay fast: a run lost at wave 10 already reaches level 3 or 4.
+- A perfect 51-wave run gives 7,916 base essences (3,496 in the first 30 waves, 2,129 in zone 4, 2,267 in zone 5 and 24 in the final battle), about 3,950 per bar if both realms are used evenly, plus up to 1,800 XP per bar in milestones the first time. A first win takes a new bar to level 7, and each of the next three wins adds about one level: 10 is reached with the fourth (without elites, bounty or modifiers). The first levels stay fast: a run lost at wave 10 already reaches level 3 or 4.
 
 **Starting content**: tiles Straight Basic, Curve Basic and Straight DPS; turrets Basic, Fire and Tesla; modifiers N01, N02, N04, N09, N13 and O01, O02, O03, O04, O10.
 
-**Collection**: every unlocked turret and tile starts on and can be offered from the next run. The player can turn pieces off, keeping at least 3 turrets and 3 tiles on; each change is saved at once and the panel shows how often each piece appears. All unlocked modifiers are available. Locked content is shown as a silhouette with the level that unlocks it. Content out of the release (Warden, Reaper, Straight DPS (Normal-locked), Straight Slow (Other-locked), Straight Exposure) is never shown.
+**Collection**: every unlocked turret and tile starts on and can be offered from the next run. The player can turn pieces off, keeping at least 3 turrets and 3 tiles on; each change is saved at once and the panel shows how often each piece appears and, for turrets, a short sentence with what they do. All unlocked modifiers are available. Locked content is shown as a silhouette with the level that unlocks it. Content out of the release (Warden, Reaper, Straight DPS (Normal-locked), Straight Slow (Other-locked), Straight Exposure) is never shown.
 
 - **Mortal level 2**: [[Tile Straight Slow|Straight Slow]], [[Tile T Basic|T Basic]], [[N05 Frozen Ground|N05]]
 - **Mortal level 3**: [[Tile Curve DPS|Curve DPS]], [[Tile Straight Stun|Straight Stun]], [[N06 Shock Stones|N06]], [[N16 Scorched Path|N16]]
@@ -387,7 +389,7 @@ Unlocks by level, generated from `UnlockTable.asset`: [[Contenido.base#Desbloque
 
 ### 2.6.2 Mode Switching
 
-The player can switch modes during waves. Switching has a cooldown of 10 s. Each mode has its own progress bar: the one of the active mode fills at full speed and the other one at a quarter. Bar speed modifiers count in both cases. Switching modes does not give essences.
+The player can switch modes during waves. Switching has a cooldown of 10 s. Each mode has its own progress bar: the one of the active mode fills at full speed and the other one at a quarter. Bar speed modifiers count in both cases. The first 20 turrets placed do not change the turret bar; each one above makes the next one cost 8% more charge (`ShiftingWorldMechanic.freeTurrets`, `extraTurretCost`): with 30 turrets it fills at 56% of its speed and with 60 at 24%. It counts for time, essences and energy, not for rewards that fill the bar, and the wave panel shows it. Switching modes does not give essences.
 
 ### 2.6.3 Modifiers
 
@@ -497,7 +499,7 @@ Detailed wave by wave breakdown (generated from `WaveList.asset`): [[Oleadas]].
 
 **2.6.5.1 Progressive Tension Curve**
 
-The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves. Each zone opens with a short rest after the Boss and closes with its hardest wave. Base health per zone: 7,995, 56,000, 217,590, 316,650 and 470,600, and 83,960 in the final battle. Zones 4 and 5 have recipes of their own: zone 4 presses with hordes of Imps and Hounds, zone 5 with walls of Sentinels healed by Medusas. A test checks that every zone has more health and pays more essences than the one before (`ZoneAndTutorialTests`).
+The difficulty curve rises steadily, with spikes on MiniBoss and Boss waves. Each zone opens with a short rest after the Boss and closes with its hardest wave. Base health per zone: 7,995, 104,300, 210,590, 316,650 and 470,600, and 83,960 in the final battle. Zones 4 and 5 have recipes of their own: zone 4 presses with hordes of Imps and Hounds, zone 5 with walls of Sentinels healed by Medusas. A test checks that every zone has more health and pays more essences than the one before (`ZoneAndTutorialTests`).
 
 ### 2.6.6 Replayability Systems
 
@@ -555,18 +557,19 @@ A practice run of 19 steps: the map (core, camera, fog, shrines, lair, reward zo
 
 ### 3.1.1 Controls
 
-- **WASD or arrows**: move the camera
+- **WASD, arrows, or drag with the right or middle button**: move the camera
 - **Mouse wheel**: zoom (Q and R do the same)
 - **J**: switch realm
 - **Left click**: choose, place, select
-- **Right click or Escape**: cancel a turret placement and keep the choice
+- **Right click (without dragging) or Escape**: cancel a turret placement and keep the choice
 - **Shift + left click or middle click**: remove the turret under the cursor
 - **Tab and Shift + Tab**: move between the exits when placing a tile. **Enter** confirms
+- **E**: turn the tile before placing it
 - **1 to 9**: pick a card, or select a turret type when no card is open
 - **V**: hide the modifier panel to look at the board
 - **Escape**: close the open panel, or pause
 
-Keyboard and mouse only. The keys to move, zoom, switch realm, look at the board and place a tile can be changed in Options. If a key is already in use, the two actions trade keys. Escape, the numbers, the arrows and the mouse are fixed.
+Keyboard and mouse only. The keys to move, zoom, switch realm, look at the board, turn and place a tile can be changed in Options. If a key is already in use, the two actions trade keys. Escape, the numbers, the arrows and the mouse are fixed.
 
 ### 3.1.2 Options and Accessibility
 
@@ -700,3 +703,7 @@ Dates, order and risks in the [[Roadmap]].
 - **2026-12-29**: Removing a turret with Shift + click or the middle button asks for a second click. Bar speed modifiers also count for the bar of the other realm. Waves 14 and 23 are no longer much easier than the ones around them.
 - **2026-12-29**: Killed enemies fall apart according to the attack that killed them. Reset progress in the options.
 - **2026-12-29**: XP curve exponent from 2 to 2.5. Level 10 takes 15,040 XP instead of 5,700: about four wins instead of one.
+- **2026-12-29**: From the first external test: both bars start full, the camera moves by dragging with the mouse, and the Collection says what each turret does.
+- **2026-12-29**: Tiles can be turned before placing them (E).
+- **2026-12-29**: Harder from wave 11: zone 2 enemies have 50% to 80% more health, waves 11, 14 to 16, 18 and 19 bring more Skeleton Mages, wave 12 loses six of them, and health in waves 21, 24 and 25 is evened out.
+- **2026-12-29**: From 20 turrets on, each one placed slows the turret bar down.

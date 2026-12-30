@@ -16,6 +16,7 @@ MonoBehaviour:
   type: 
   turretType: 4
   displayName: Sniper Turret
+  description: Hits hard and from far away, but shoots slowly.
   icon: {fileID: 21300000, guid: 29416c1c20c99044cac651535f39bb2b, type: 3}
   damage: 17
   range: 10

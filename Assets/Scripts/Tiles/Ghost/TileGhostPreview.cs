@@ -89,7 +89,8 @@ public class TileGhostPreview : MonoBehaviour
         if (c != null) labelRoot.rotation = Quaternion.LookRotation(labelRoot.position - c.transform.position);
     }
 
-    public void Show(TilePlacementInfo info)
+    /// <summary>Turning a tile that is already on the screen shows it at once.</summary>
+    public void Show(TilePlacementInfo info, bool turned = false)
     {
         if (info.layout == null) return;
 
@@ -109,7 +110,13 @@ public class TileGhostPreview : MonoBehaviour
         synergy.Show(grid, info);
 
         if (enterRoutine != null) StopCoroutine(enterRoutine);
-        enterRoutine = StartCoroutine(EnterRoutine(entry));
+        enterRoutine = null;
+        if (turned)
+        {
+            entry.root.localScale = Vector3.one;
+            ApplyAlpha(entry, targetAlpha);
+        }
+        else enterRoutine = StartCoroutine(EnterRoutine(entry));
     }
 
     public void Hide()

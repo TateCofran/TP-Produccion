@@ -105,6 +105,22 @@ public class ZoneAndTutorialTests
         }
     }
 
+    // The first boss is not the hardest moment for long: zone 2 starts where it left off and keeps rising.
+    [Test]
+    public void ZoneTwo_KeepsRisingAfterTheFirstBoss()
+    {
+        var data = new Dictionary<EnemyType, EnemyData>();
+        foreach (var enemy in AllEnemies()) data[enemy.type] = enemy;
+        float last = 0f;
+        for (int wave = 10; wave <= 20; wave++)
+        {
+            float health = 0f;
+            foreach (var step in Waves().waveRecipes.Find(w => w.waveNumber == wave).steps) health += data[step.enemyType].maxHealth * step.count;
+            Assert.Greater(health, last * 0.9f, $"wave {wave}");
+            last = health;
+        }
+    }
+
     [TestCase("ShrineForge")]
     [TestCase("ShrineWatchtower")]
     [TestCase("ShrineGraveyard")]

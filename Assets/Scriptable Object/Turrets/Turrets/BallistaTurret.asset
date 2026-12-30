@@ -16,6 +16,7 @@ MonoBehaviour:
   type: attack
   turretType: 6
   displayName: Ballista
+  description: Its bolt goes through every enemy in a line. Best on straight roads.
   icon: {fileID: 21300000, guid: b3a566efb9309d543a35a5e2121d56d1, type: 3}
   damage: 10
   range: 11

@@ -11,7 +11,7 @@ velocidad: 1
 daño_core: 3
 esencias: 3
 primera_oleada: 21
-oleadas: 9
+oleadas: 10
 aliases: ["BigVampire", "Ojo Maligno"]
 vulnerable_en: "Neutral"
 ---

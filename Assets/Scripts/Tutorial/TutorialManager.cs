@@ -104,7 +104,7 @@ public class TutorialManager : MonoBehaviour
             new TutorialStep
             {
                 title = "Look around",
-                text = "<b>{key:MoveUp} {key:MoveLeft} {key:MoveDown} {key:MoveRight}</b> or the arrow keys move the camera.",
+                text = "<b>{key:MoveUp} {key:MoveLeft} {key:MoveDown} {key:MoveRight}</b> or the arrow keys move the camera. You can also hold the <b>right button</b> and drag.",
                 goal = "Move the camera",
                 waitFor = TutorialEventType.CameraMoved
             },
@@ -157,7 +157,7 @@ public class TutorialManager : MonoBehaviour
             new TutorialStep
             {
                 title = "Build the road",
-                text = "Pick a card, then click an arrow. Hover it first to see where the tile goes and which zones it touches.\n\nColored roads hurt, slow, stun or stop healing.",
+                text = "Pick a card, then click an arrow. Hover it first to see where the tile goes and which zones it touches.\n\n<b>{key:TurnTile}</b> turns the pieces that can go more than one way. Once placed, they stay.\n\nColored roads hurt, slow, stun or stop healing.",
                 goal = "Place a tile",
                 waitFor = TutorialEventType.TilePlaced,
                 allowTiles = true

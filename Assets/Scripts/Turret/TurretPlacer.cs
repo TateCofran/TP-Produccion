@@ -98,7 +98,7 @@ public class TurretPlacer : MonoBehaviour
         if (TutorialManager.Instance != null && !TutorialManager.Instance.AllowPlaceTurrets)
             return;
 
-        if ((removeWithMiddleClick && Input.GetMouseButtonDown(2)) ||
+        if ((removeWithMiddleClick && MouseDrag.Clicked(MouseDrag.Middle)) ||
             (Input.GetKey(KeyCode.LeftShift) && Input.GetMouseButtonDown(0)))
         {
             TryRemoveUnderCursor();
@@ -110,7 +110,7 @@ public class TurretPlacer : MonoBehaviour
         var cameraToUse = ActiveCamera;
         if (!cameraToUse) return;
 
-        if (Input.GetMouseButtonDown(1))
+        if (MouseDrag.Clicked(MouseDrag.Right))
         {
             CancelPlacement();
             return;

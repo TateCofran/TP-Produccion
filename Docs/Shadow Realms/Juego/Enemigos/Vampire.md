@@ -11,7 +11,7 @@ velocidad: 1.25
 daño_core: 1
 esencias: 1
 primera_oleada: 21
-oleadas: 9
+oleadas: 10
 aliases: ["Vampire", "Vampiro"]
 vulnerable_en: "Neutral"
 ---

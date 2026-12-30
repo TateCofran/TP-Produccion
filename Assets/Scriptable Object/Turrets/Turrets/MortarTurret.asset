@@ -16,6 +16,7 @@ MonoBehaviour:
   type: aoe
   turretType: 5
   displayName: Mortar
+  description: 'Its shells damage an area. It can''t hit enemies that are too close.'
   icon: {fileID: 21300000, guid: ee1d4a4d4c6aa3e49bbe942ed13a5058, type: 3}
   damage: 14
   range: 9

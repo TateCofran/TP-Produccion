@@ -6,7 +6,7 @@ fuente: Assets/Scriptable Object/Wave/WaveList.asset
 
 # Oleadas
 
-Detalle oleada por oleada de las 51 oleadas, generado desde `WaveList.asset`: las 30 primeras el 2026-11-16 (MD 15) y las 31 a 51 rebalanceadas el 2026-12-29. Complementa [[GDD#2.6.5 Rounds System]]. La lista vieja de 45 oleadas quedó como `WaveList_45.asset`.
+Detalle oleada por oleada de las 51 oleadas, generado desde `WaveList.asset`: las 30 primeras el 2026-11-16 (MD 15), con las 11 a 25 y las 31 a 51 rebalanceadas el 2026-12-29. Complementa [[GDD#2.6.5 Rounds System]]. La lista vieja de 45 oleadas quedó como `WaveList_45.asset`.
 
 > [!info] Cómo leer la lista
 > - **Esencias base**: suma de `essenceReward` de los enemigos de la oleada, sin modificadores, élites, bounty ni Collapse. Las de MiniBoss y Boss están incluidas.
@@ -31,33 +31,33 @@ Total zona 1: **173 enemigos**, **296 esencias base**, unos **224 s** de spawn.
 
 ## Zona 2 — oleadas 11–20
 
-- **Oleada 11**: 28× [[Skeleton]], 12× [[Skull]]. 40 enemigos, 40 esencias base, spawn de 24 s.
-- **Oleada 12**: 21× [[Skeleton Mage]], 8× [[Skull]], 7× [[Skeleton]]. 36 enemigos, 78 esencias base, spawn de 15 s.
+- **Oleada 11**: 28× [[Skeleton]], 12× [[Skull]], 4× [[Skeleton Mage]]. 44 enemigos, 52 esencias base, spawn de 27 s.
+- **Oleada 12**: 15× [[Skeleton Mage]], 8× [[Skull]], 7× [[Skeleton]]. 30 enemigos, 60 esencias base, spawn de 13 s.
 - **Oleada 13**: 10× [[Skeleton Mage]], 25× [[Skeleton]], 15× [[Skull]]. 50 enemigos, 70 esencias base, spawn de 18 s.
-- **Oleada 14**: 53× [[Skull]], 40× [[Skeleton]], 3× [[Skeleton Mage]]. 96 enemigos, 102 esencias base, spawn de 27 s.
-- **Oleada 15**: 2× [[Black Knight]], 12× [[Skull]], 45× [[Skeleton]]. 59 enemigos, 87 esencias base, spawn de 27 s. MiniBoss: [[Black Knight]].
-- **Oleada 16**: 48× [[Skeleton]], 8× [[Skeleton Mage]]. 56 enemigos, 72 esencias base, spawn de 13 s.
+- **Oleada 14**: 53× [[Skull]], 40× [[Skeleton]], 6× [[Skeleton Mage]]. 99 enemigos, 111 esencias base, spawn de 29 s.
+- **Oleada 15**: 2× [[Black Knight]], 12× [[Skull]], 45× [[Skeleton]], 5× [[Skeleton Mage]]. 64 enemigos, 102 esencias base, spawn de 30 s. MiniBoss: [[Black Knight]].
+- **Oleada 16**: 48× [[Skeleton]], 16× [[Skeleton Mage]]. 64 enemigos, 96 esencias base, spawn de 14 s.
 - **Oleada 17**: 55× [[Skeleton]], 20× [[Skeleton Mage]]. 75 enemigos, 115 esencias base, spawn de 50 s.
-- **Oleada 18**: 70× [[Skeleton]], 30× [[Skull]]. 100 enemigos, 100 esencias base, spawn de 39 s.
-- **Oleada 19**: 62× [[Skeleton]], 7× [[Skeleton Mage]], 2× [[Black Knight]]. 71 enemigos, 113 esencias base, spawn de 19 s. MiniBoss: [[Black Knight]].
+- **Oleada 18**: 70× [[Skeleton]], 30× [[Skull]], 12× [[Skeleton Mage]]. 112 enemigos, 136 esencias base, spawn de 45 s.
+- **Oleada 19**: 62× [[Skeleton]], 12× [[Skeleton Mage]], 4× [[Black Knight]]. 78 enemigos, 158 esencias base, spawn de 22 s. MiniBoss: [[Black Knight]].
 - **Oleada 20**: 30× [[Skeleton Mage]], 52× [[Skeleton]], 4× [[Black Knight]], 1× [[Necromancer]]. 87 enemigos, 252 esencias base, spawn de 49 s. MiniBoss: [[Black Knight]], **Boss**: [[Necromancer]].
 
-Total zona 2: **670 enemigos**, **1029 esencias base**, unos **283 s** de spawn.
+Total zona 2: **703 enemigos**, **1152 esencias base**, unos **299 s** de spawn.
 
 ## Zona 3 — oleadas 21–30
 
-- **Oleada 21**: 35× [[Evil Eye]], 15× [[Vampire]], 35× [[Nightmare]]. 85 enemigos, 155 esencias base, spawn de 50 s.
+- **Oleada 21**: 10× [[Evil Eye]], 55× [[Vampire]], 35× [[Nightmare]]. 100 enemigos, 120 esencias base, spawn de 58 s.
 - **Oleada 22**: 24× [[Evil Eye]], 98× [[Vampire]]. 122 enemigos, 170 esencias base, spawn de 20 s.
 - **Oleada 23**: 125× [[Nightmare]], 30× [[Vampire]], 18× [[Evil Eye]]. 173 enemigos, 209 esencias base, spawn de 74 s.
-- **Oleada 24**: 35× [[Evil Eye]], 45× [[Vampire]]. 80 enemigos, 150 esencias base, spawn de 20 s.
-- **Oleada 25**: 10× [[Evil Eye]], 55× [[Vampire]], 30× [[Nightmare]], 3× [[Progenitor]]. 98 enemigos, 160 esencias base, spawn de 103 s. MiniBoss: [[Progenitor]].
+- **Oleada 24**: 23× [[Evil Eye]], 65× [[Vampire]]. 88 enemigos, 134 esencias base, spawn de 21 s.
+- **Oleada 25**: 10× [[Evil Eye]], 55× [[Vampire]], 30× [[Nightmare]], 5× [[Progenitor]]. 100 enemigos, 190 esencias base, spawn de 105 s. MiniBoss: [[Progenitor]].
 - **Oleada 26**: 75× [[Vampire]], 40× [[Evil Eye]], 30× [[Nightmare]]. 145 enemigos, 225 esencias base, spawn de 58 s.
 - **Oleada 27**: 85× [[Vampire]], 85× [[Nightmare]], 30× [[Evil Eye]]. 200 enemigos, 260 esencias base, spawn de 50 s.
 - **Oleada 28**: 105× [[Vampire]], 30× [[Evil Eye]]. 135 enemigos, 195 esencias base, spawn de 88 s.
 - **Oleada 29**: 45× [[Vampire]], 30× [[Evil Eye]], 4× [[Progenitor]]. 79 enemigos, 195 esencias base, spawn de 34 s. MiniBoss: [[Progenitor]].
 - **Oleada 30**: 60× [[Vampire]], 30× [[Evil Eye]], 10× [[Progenitor]], 1× [[Fallen Angel]]. 101 enemigos, 350 esencias base, spawn de 66 s. MiniBoss: [[Progenitor]], **Boss**: [[Fallen Angel]].
 
-Total zona 3: **1218 enemigos**, **2069 esencias base**, unos **564 s** de spawn.
+Total zona 3: **1243 enemigos**, **2048 esencias base**, unos **574 s** de spawn.
 
 ## Zona 4 — oleadas 31–40 (The Cinder Forge)
 
@@ -96,12 +96,12 @@ Total zona 5: **1032 enemigos**, **2267 esencias base**, unos **484 s** de spawn
 ## Resumen
 
 - **Zona 1** — Enemigos: 173; Esencias base: 296; Spawn: 224 s
-- **Zona 2** — Enemigos: 670; Esencias base: 1029; Spawn: 283 s
-- **Zona 3** — Enemigos: 1218; Esencias base: 2069; Spawn: 564 s
+- **Zona 2** — Enemigos: 703; Esencias base: 1152; Spawn: 299 s
+- **Zona 3** — Enemigos: 1243; Esencias base: 2048; Spawn: 574 s
 - **Zona 4** — Enemigos: 1215; Esencias base: 2129; Spawn: 506 s
 - **Zona 5** — Enemigos: 1032; Esencias base: 2267; Spawn: 484 s
 - **Batalla final** — Enemigos: 25; Esencias base: 24; Spawn: 19 s
-- **Total** — Enemigos: **4333**; Esencias base: **7814**; Spawn: **2080 s**
+- **Total** — Enemigos: **4391**; Esencias base: **7916**; Spawn: **2106 s**
 
 Las esencias de una partida se reparten entre las dos barras de XP según el modo en que se mata a cada enemigo, y además cargan la barra de construcción del modo activo (0,4 por esencia, ver [[GDD#2.2.1 Essences]]).
 

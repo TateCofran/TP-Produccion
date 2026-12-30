@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
@@ -222,8 +223,8 @@ public sealed class Loc : ITextPreprocessor
             if (Slot.IsMatch(english)) templates.Add(Parse(english, spanish));
             else exact[english] = spanish;
         }
-        // "+{0} damage vs stunned" goes before "{0} x{1}"
-        templates.Sort((a, b) => b.weight.CompareTo(a.weight));
+        // "+{0} damage vs stunned" goes before "{0} x{1}". With the same weight, the order of the file decides (List.Sort would mix them)
+        templates = templates.OrderByDescending(t => t.weight).ToList();
     }
 
     private static Template Parse(string english, string spanish)

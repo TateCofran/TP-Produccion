@@ -5,13 +5,13 @@ asset: "BigSkeleton.asset"
 zona: 2
 rol: "Big"
 enemy_type: 7
-vida: 200
+vida: 350
 defensa: 0
 velocidad: 0.8
 daño_core: 3
 esencias: 3
-primera_oleada: 12
-oleadas: 6
+primera_oleada: 11
+oleadas: 10
 aliases: ["BigSkeleton", "Mago Esqueleto"]
 vulnerable_en: "Neutral"
 ---

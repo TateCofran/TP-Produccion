@@ -5,7 +5,7 @@ asset: "MiniBossSkeleton.asset"
 zona: 2
 rol: "MiniBoss"
 enemy_type: 8
-vida: 750
+vida: 1350
 defensa: 0
 velocidad: 0.9
 daño_core: 5
