@@ -3,7 +3,7 @@ tags: [shadow-realms, backlog]
 estado: Hecho
 fecha: 2026-12-29
 probado_en_play_mode: Parcial
-commit:
+commit: "4d566b3"
 ---
 
 # Barras cargadas, cámara con el mouse y descripciones
