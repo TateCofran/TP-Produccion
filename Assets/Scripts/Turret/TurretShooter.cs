@@ -51,13 +51,17 @@ public class TurretShooter : MonoBehaviour
         ReleasePendingShots();
         if (currentTarget == null) return;
 
-        fireCountdown -= Time.deltaTime;
+        if (TickFire(ref fireCountdown, Time.deltaTime, stats.FireRate)) Shoot();
+    }
 
-        if (fireCountdown <= 0f)
-        {
-            Shoot();
-            fireCountdown = 1f / Mathf.Max(0.01f, stats.FireRate);
-        }
+    /// <summary>True on the frames that shoot, one shot at most. The time the frame went over counts for the next shot, so the rate does not change with the FPS or the game speed.</summary>
+    public static bool TickFire(ref float countdown, float deltaTime, float fireRate)
+    {
+        countdown -= deltaTime;
+        if (countdown > 0f) return false;
+        // Never below 0: a long frame must not leave a burst of shots behind
+        countdown = Mathf.Max(0f, countdown + 1f / Mathf.Max(0.01f, fireRate));
+        return true;
     }
 
     public void SetTarget(Transform target)

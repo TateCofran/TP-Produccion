@@ -37,3 +37,35 @@ public class TurretAttackSyncFlightTests
         finally { UnityEngine.Object.DestroyImmediate(go); }
     }
 }
+
+public class TurretFireRateTests
+{
+    [TestCase(1f)]
+    [TestCase(5f)]    // Purifier
+    [TestCase(5.5f)]
+    [TestCase(7f)]
+    public void FireRate_IsTheSame_AtAnyFpsAndGameSpeed(float rate)
+    {
+        const float seconds = 30f;
+        foreach (float speed in new[] { 1f, 2f, 3f })
+            foreach (int fps in new[] { 30, 60, 120, 240 })
+            {
+                float dt = speed / fps, countdown = 0f;
+                int shots = 0, frames = UnityEngine.Mathf.RoundToInt(seconds / dt);
+                for (int i = 0; i < frames; i++)
+                    if (TurretShooter.TickFire(ref countdown, dt, rate)) shots++;
+                Assert.That(shots, Is.EqualTo(rate * seconds).Within(1.01f), $"x{speed} at {fps} FPS");
+            }
+    }
+
+    [Test]
+    public void ALongFrame_DoesNotLeaveABurst()
+    {
+        float countdown = 0f;
+        Assert.IsTrue(TurretShooter.TickFire(ref countdown, 2f, 5f));
+        int shots = 0;
+        for (int i = 0; i < 60; i++)
+            if (TurretShooter.TickFire(ref countdown, 1f / 60f, 5f)) shots++;
+        Assert.That(shots, Is.InRange(5, 6), "one second later");
+    }
+}
