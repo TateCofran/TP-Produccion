@@ -66,6 +66,9 @@ public class LocalizationTests
     [TestCase("Goblin x10\nNo special ability", "Goblin x10\nSin habilidad especial")]
     [TestCase("<b><color=#D19A21>Health:</color></b> <color=white>12</color>", "<b><color=#D19A21>Vida:</color></b> <color=white>12</color>")]
     [TestCase("120", "120")]
+    [TestCase("Only takes damage in the Mortal Realm\nArrived while immune: 7", "Solo recibe daño en el Reino Mortal\nLlegaron siendo inmunes: 7")]
+    [TestCase("Only takes damage in the Shadow Realm", "Solo recibe daño en el Reino de las Sombras")]
+    [TestCase("Your last run closed before it ended.\nYou keep the essences you earned: 24 Mortal and 3 Shadow.", "Tu última partida se cerró antes de terminar.\nTe quedás con tus esencias: 24 de Mortal y 3 de Sombras.")]
     public void Parts_AreTranslated(string english, string spanish) => Assert.AreEqual(spanish, Es(english));
 
     [Test]

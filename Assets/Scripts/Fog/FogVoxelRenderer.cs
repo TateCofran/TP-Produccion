@@ -45,6 +45,8 @@ public class FogVoxelRenderer : MonoBehaviour
 
     private static readonly Color GoldLight = Hex(0xffd45c);
     private static readonly Color CurseLight = Hex(0xff3b47);
+    private static readonly Color PlateDark = Hex(0x120a12);
+    private static readonly Color PlateBorder = Hex(0xf6ead6);
 
     private static readonly Dictionary<RewardType, (Color color, string[] art)> Icons = new()
     {
@@ -604,6 +606,24 @@ public class FogVoxelRenderer : MonoBehaviour
     private static (Color color, string[] art) IconOf(RewardType type) =>
         Icons.TryGetValue(type, out var i) ? i : Icons[RewardType.FreeCopy]; // the other duplicate rewards are copies too
 
+    /// <summary>
+    /// Dark plate with a pale spiked border behind the reward. The red alone is lost in the fog: this shape reads without color,
+    /// the plate over the light fog and the border over the dark one.
+    /// </summary>
+    private static void AddCursedPlate(List<(Vector3 center, Vector3 size, Color color)> boxes, float s)
+    {
+        for (int y = -7; y <= 7; y++)
+        {
+            for (int x = -7; x <= 7; x++)
+            {
+                int ax = Mathf.Abs(x), ay = Mathf.Abs(y), ring = Mathf.Max(ax, ay), along = Mathf.Min(ax, ay);
+                bool spike = ring == 6 ? along <= 1 || along >= 5 : ring == 7 && (along == 0 || along == 7);
+                if (ring > 5 && !spike) continue;
+                boxes.Add((new Vector3(x * s, y * s, s * 1.4f), new Vector3(s, s, s), (ring < 5 ? PlateDark : PlateBorder).linear));
+            }
+        }
+    }
+
     private Mesh IconMesh(RewardType type, bool cursed)
     {
         if (iconMeshes.TryGetValue((type, cursed), out var mesh)) return mesh;
@@ -611,6 +631,7 @@ public class FogVoxelRenderer : MonoBehaviour
         var (color, art) = IconOf(type);
         if (cursed) color = CurseLight;
         var boxes = new List<(Vector3, Vector3, Color)>();
+        if (cursed) AddCursedPlate(boxes, s);
         for (int y = 0; y < 7; y++)
         {
             for (int x = 0; x < 7; x++)

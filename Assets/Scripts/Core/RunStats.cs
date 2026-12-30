@@ -17,6 +17,15 @@ public static class RunStats
         public readonly float[] zoneDamage = new float[2];
     }
 
+    /// <summary>What one type of enemy did to the core.</summary>
+    public class CoreThreat
+    {
+        public EnemyData enemy;
+        public int damage, arrived;
+        /// <summary>The ones that arrived while the active realm made them immune.</summary>
+        public int immune;
+    }
+
     private const string GameSceneName = "GameScene";
 
     private static readonly Dictionary<string, Entry> turrets = new();
@@ -25,6 +34,7 @@ public static class RunStats
     private static readonly Dictionary<Turret, float[]> dealtBy = new();
     private static readonly Dictionary<int, Turret> ownerCache = new();
     private static readonly float[] None = new float[2];
+    private static readonly Dictionary<EnemyData, CoreThreat> threats = new();
     private static int zone;
     private static bool subscribed;
 
@@ -70,6 +80,7 @@ public static class RunStats
         zone = 0;
         WaveReached = 0;
         Milestones.Clear();
+        threats.Clear();
         MaxWaves = WaveManager.Instance != null ? WaveManager.Instance.MaxWaves : 30;
         TotalTurretDamage = 0f;
         TotalTileDamage = 0f;
@@ -187,6 +198,27 @@ public static class RunStats
         if (tileDupes != null)
             foreach (var e in tiles.Values)
                 if (e.tile != null) e.maxLevel = Mathf.Max(e.maxLevel, tileDupes.GetTileLevelData(e.tile).currentLevel);
+    }
+
+    public static void AddCoreDamage(EnemyData enemy, bool vulnerable)
+    {
+        if (enemy == null || enemy.damageToCore <= 0) return;
+        if (!threats.TryGetValue(enemy, out var threat)) threats[enemy] = threat = new CoreThreat { enemy = enemy };
+        threat.damage += enemy.damageToCore;
+        threat.arrived++;
+        if (!vulnerable) threat.immune++;
+    }
+
+    /// <summary>The type of enemy that damaged the core the most, or null.</summary>
+    public static CoreThreat WorstThreat
+    {
+        get
+        {
+            CoreThreat worst = null;
+            foreach (var t in threats.Values)
+                if (worst == null || t.damage > worst.damage) worst = t;
+            return worst;
+        }
     }
 
     public static Entry TurretMvp => Best(turrets);

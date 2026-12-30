@@ -103,11 +103,41 @@ public class ProgressionAndWaveTests
 
         Assert.IsTrue(ProgressionStore.ClaimPendingRun());
         Assert.IsFalse(ProgressionStore.ClaimPendingRun());
+        Assert.AreEqual(70, ProgressionStore.Recovered.blueGained, "the menu tells what was recovered");
 
         Assert.AreEqual(70 + ProgressionStore.MilestoneXp, ProgressionStore.GetXp(World.Normal));
         Assert.AreEqual(25 + ProgressionStore.MilestoneXp, ProgressionStore.GetXp(World.Other));
         Assert.IsTrue(ProgressionStore.IsMilestoneDone(ProgressionStore.MilestoneBossZone1));
         Assert.AreEqual(0, ProgressionStore.MaxCollapseUnlocked);
+    }
+
+    [Test]
+    public void WorstThreat_IsTheOneThatDamagedTheCoreMost_NotTheMostNumerous()
+    {
+        var many = ScriptableObject.CreateInstance<EnemyData>();
+        var big = ScriptableObject.CreateInstance<EnemyData>();
+        many.damageToCore = 1;
+        big.damageToCore = 10;
+        try
+        {
+            RunStats.Clear();
+            Assert.IsNull(RunStats.WorstThreat);
+            for (int i = 0; i < 5; i++) RunStats.AddCoreDamage(many, true);
+            RunStats.AddCoreDamage(big, true);
+            RunStats.AddCoreDamage(big, false);
+
+            var worst = RunStats.WorstThreat;
+            Assert.AreSame(big, worst.enemy);
+            Assert.AreEqual(20, worst.damage);
+            Assert.AreEqual(2, worst.arrived);
+            Assert.AreEqual(1, worst.immune);
+        }
+        finally
+        {
+            RunStats.Clear();
+            Object.DestroyImmediate(many);
+            Object.DestroyImmediate(big);
+        }
     }
 
     [Test]

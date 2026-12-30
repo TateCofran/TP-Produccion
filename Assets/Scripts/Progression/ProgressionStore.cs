@@ -78,6 +78,10 @@ public static class ProgressionStore
     public const int DefaultMaxCollapse = 10;
 
     public static RunProgressResult LastRun { get; private set; }
+    /// <summary>The interrupted run paid when the game opened, until the menu tells the player.</summary>
+    public static RunProgressResult Recovered { get; private set; }
+
+    public static void ForgetRecovered() => Recovered = null;
 
     private static ProgressionSettingsSO Settings => ProgressionSettingsSO.Instance;
     public static UnlockTableSO Table => Settings != null ? Settings.unlockTable : null;
@@ -88,7 +92,11 @@ public static class ProgressionStore
     private static bool prefsChecked;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => prefsChecked = false;
+    private static void ResetStatics()
+    {
+        prefsChecked = false;
+        Recovered = null;
+    }
 
     private static void EnsurePrefsReady()
     {
@@ -113,7 +121,7 @@ public static class ProgressionStore
         EnsurePrefsReady();
         var parts = PlayerPrefs.GetString(PendingRunKey, string.Empty).Split('|');
         if (parts.Length != 3 || !int.TryParse(parts[0], out int blue) || !int.TryParse(parts[1], out int red)) return false;
-        RecordRun(blue, red, false, parts[2].Split(','), 0);
+        Recovered = RecordRun(blue, red, false, parts[2].Split(','), 0);
         Log.Info(nameof(ProgressionStore), $"Paid an interrupted run: Normal {blue}, Other {red}");
         return true;
     }
@@ -394,5 +402,6 @@ public static class ProgressionStore
         FirstTimeTips.ResetSeen();
         PlayerPrefs.Save();
         LastRun = null;
+        Recovered = null;
     }
 }

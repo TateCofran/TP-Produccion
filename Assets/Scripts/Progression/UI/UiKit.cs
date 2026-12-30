@@ -234,6 +234,7 @@ public static class UiKit
     }
 
     /// <summary>A question over everything else. The safe answer is the highlighted one. Destroy what it returns to close it.</summary>
+    /// <summary>Box over the screen with two answers, or only <paramref name="yes"/> if <paramref name="no"/> is null.</summary>
     public static GameObject Ask(Transform parent, string title, string text, string no, Action onNo, string yes, Action onYes)
     {
         var shade = Fill(parent, title);
@@ -244,8 +245,8 @@ public static class UiKit
         Slab(box, "Slab", true);
         Title(box, "Title", title, 48f, TextAlignmentOptions.Top, Ink).margin = new Vector4(0f, 36f, 0f, 0f);
         Text(box, "Text", text, 28f, TextAlignmentOptions.Center, Ink2).margin = new Vector4(48f, 90f, 48f, 130f);
-        ((RectTransform)Button(box, "No", no, new Vector2(360f, 84f), onNo, true).transform).anchoredPosition = new Vector2(-200f, -136f);
-        ((RectTransform)Button(box, "Yes", yes, new Vector2(360f, 84f), onYes).transform).anchoredPosition = new Vector2(200f, -136f);
+        if (no != null) ((RectTransform)Button(box, "No", no, new Vector2(360f, 84f), onNo, true).transform).anchoredPosition = new Vector2(-200f, -136f);
+        ((RectTransform)Button(box, "Yes", yes, new Vector2(360f, 84f), onYes, no == null).transform).anchoredPosition = new Vector2(no == null ? 0f : 200f, -136f);
         return shade.gameObject;
     }
 

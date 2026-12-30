@@ -83,6 +83,7 @@ public class GameManager : MonoBehaviour
         {
             ResetRunState(false);
             ProgressionStore.ClaimPendingRun();
+            ProgressionStore.ForgetRecovered(); // restarted from the pause: nothing to tell in the menu
         }
 
         cachedCore = null;

@@ -1,8 +1,8 @@
 ---
 tags: [shadow-realms, backlog]
-estado: Para decidir
+estado: Hecho
 fecha: 2026-12-30
-probado_en_play_mode: "No"
+probado_en_play_mode: Sí
 commit:
 ---
 
@@ -16,8 +16,20 @@ Sale del check 002 de [[50 checks de desarrollo]].
 - Nada dice qué enemigos llegaron al núcleo, por qué carril ni en qué reino estaban. El dato no se guarda en ningún lado.
 - Importa más en este juego que en otros: algunos enemigos solo reciben daño en un reino, y quien no lo entendió pierde sin saber por qué.
 
-## Falta implementar
+## Qué cambió
 
-- Contar en `RunStats` el daño al núcleo por tipo de enemigo y el reino activo en ese momento.
-- Una línea en el resultado, por ejemplo: "Lo que más daño hizo: 14 Sabuesos, inmunes en el Reino Mortal".
-- Antes de hacerlo, preguntarle a la próxima persona que pruebe por qué cree que perdió.
+- La pantalla de derrota muestra el enemigo que más dañó el núcleo: cuánta vida quitó y cuántos llegaron.
+- Si solo recibe daño en un reino, lo dice y cuenta cuántos llegaron siendo inmunes.
+- Se elige por daño, no por cantidad. Al ganar no aparece.
+- Código: `RunStats.AddCoreDamage`, `RunStats.WorstThreat` y `ResultProgressionUI.BuildThreat`.
+
+## Probado
+
+- Tests: 181 de 181, con uno nuevo para este dato.
+- En Play: oleada 15 sin torretas hasta perder; mostró 2 Caballeros Negros y 10 de daño.
+- El renglón de inmunes se miró cargando los datos por código, no con enemigos inmunes llegando al núcleo.
+
+## Falta
+
+- No dice por qué carril entraron.
+- Preguntarle a la próxima persona que pruebe si entendió por qué perdió.

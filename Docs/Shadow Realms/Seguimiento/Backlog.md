@@ -14,9 +14,9 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[50 checks de desarrollo]] — Estado: Hecho, faltan los que necesitan jugadores; Probado: Parcial; Fecha: 2026-12-30
 - [[Cadencia de torretas según los FPS]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Guardar lo ganado en cada oleada]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
-- [[Zonas malditas sin depender del color]] — Estado: Pendiente; Probado: No; Fecha: 2026-12-30
+- [[Zonas malditas sin depender del color]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Tráiler y capturas dicen 30 oleadas]] — Estado: Pendiente; Probado: No; Fecha: 2026-12-30
-- [[Decir por qué se perdió]] — Estado: Para decidir; Probado: No; Fecha: 2026-12-30
+- [[Decir por qué se perdió]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Plantilla del pipeline voxel]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-29
 - [[Arte solo voxel y documentos al día]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
 - [[Freno por cantidad de torretas]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29

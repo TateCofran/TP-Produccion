@@ -447,7 +447,10 @@ public class Enemy : MonoBehaviour, IEnemyDeathHandler, IWorldAware
         bool isBounty = bounty != null && bounty.IsActive;
         if (isBounty) bounty.HandleEscaped();
         else if (core != null && data != null)
+        {
+            RunStats.AddCoreDamage(data, IsInRealm()); // before the hit: the last one ends the run
             core.TakeDamage(data.damageToCore);
+        }
 
         BeginExitSequence(isCoreAttack: true);
     }

@@ -6,6 +6,18 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private string gameSceneName = "GameScene";
     [SerializeField] private LoadoutPanelUI loadoutOverlay;
 
+    private void Start()
+    {
+        ProgressionStore.ClaimPendingRun();
+        var run = ProgressionStore.Recovered;
+        ProgressionStore.ForgetRecovered();
+        var canvas = FindMenuCanvas();
+        if (run == null || canvas == null || run.blueGained + run.redGained <= 0) return;
+        GameObject box = null;
+        box = UiKit.Ask(canvas.transform, "Run recovered", $"Your last run closed before it ended.\nYou keep the essences you earned: {run.blueGained} Mortal and {run.redGained} Shadow.",
+            null, null, "Got it", () => Destroy(box));
+    }
+
     public void OnTutorialButton()
     {
         TutorialProgress.ForceTutorialThisRun = true;

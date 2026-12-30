@@ -76,7 +76,7 @@ public class ResultProgressionUI : MonoBehaviour
         UiKit.Column(run, 9f);
         UiKit.Size(run, 0f, -1f, 1f);
         Heading(run, "Your run");
-        BuildRun(run, gm);
+        BuildRun(run, gm, won);
 
         var result = ProgressionStore.LastRun;
         RealmBar mortal = null, shadow = null;
@@ -144,15 +144,43 @@ public class ResultProgressionUI : MonoBehaviour
         }
     }
 
-    private static void BuildRun(RectTransform into, GameManager gm)
+    private static void BuildRun(RectTransform into, GameManager gm, bool won)
     {
         int seconds = gm != null ? Mathf.FloorToInt(gm.timePlayed) : 0;
         var facts = UiKit.Fill(into, "Facts");
         UiKit.Row(facts, 9f);
         BuildFact(facts, "Clock", "Time", $"{seconds / 60:00}:{seconds % 60:00}");
         BuildFact(facts, "Skull", "Enemies killed", (gm != null ? gm.totalEnemiesKilled : 0).ToString());
+        if (!won) BuildThreat(into, RunStats.WorstThreat);
         BuildBest(into, "Best turret", RunStats.TurretMvp);
         BuildBest(into, "Best tile", RunStats.TileMvp);
+    }
+
+    /// <summary>Why the core fell: who damaged it the most and, if it is immune in one realm, how many arrived that way.</summary>
+    private static void BuildThreat(RectTransform into, RunStats.CoreThreat threat)
+    {
+        if (threat == null) return;
+        var red = new Color32(0xff, 0x7f, 0x81, 255);
+        var cell = UiKit.Fill(into, "Threat");
+        UiKit.Box(cell, UiKit.Well);
+        UiKit.Row(cell, 18f, TextAnchor.MiddleLeft, 18, 8);
+        UiKit.Size(cell, -1f, 120f);
+        bool hasIcon = threat.enemy.icon != null;
+        var face = UiKit.Glyph(cell, "Skull", hasIcon ? Color.white : red, 84f);
+        if (hasIcon) face.sprite = threat.enemy.icon;
+
+        var text = UiKit.Fill(cell, "Text");
+        UiKit.Column(text, 2f);
+        UiKit.Size(text, 0f, -1f, 1f);
+        UiKit.Text(text, "Label", "Most damage to the core", 19f, TextAlignmentOptions.Left, red, true);
+        var line = UiKit.Fill(text, "Line");
+        UiKit.Row(line, 8f);
+        UiKit.Title(line, "Name", threat.enemy.enemyName, 32f, TextAlignmentOptions.Left, UiKit.Ink).textWrappingMode = TextWrappingModes.NoWrap;
+        PieceFacts.Chip(line, "Core", UiKit.Ink2, $"-{threat.damage}");
+        PieceFacts.Chip(line, "Skull", UiKit.Ink2, $"x{threat.arrived}");
+        if (threat.enemy.vulnerableIn == WorldAffinity.Neutral) return;
+        string realm = $"Only takes damage in the {WorldNames.For(threat.enemy.vulnerableIn)}";
+        UiKit.Text(text, "Realm", threat.immune > 0 ? $"{realm}\nArrived while immune: {threat.immune}" : realm, 18f, TextAlignmentOptions.Left, UiKit.Ink2);
     }
 
     private static void BuildFact(RectTransform row, string glyph, string label, string value)

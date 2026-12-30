@@ -1,8 +1,8 @@
 ---
 tags: [shadow-realms, backlog]
-estado: Pendiente
+estado: Hecho
 fecha: 2026-12-30
-probado_en_play_mode: "No"
+probado_en_play_mode: Sí
 commit:
 ---
 
@@ -18,7 +18,17 @@ Sale del check 028 de [[50 checks de desarrollo]].
 - La zona maldita usa el mismo ícono de recompensa, teñido de rojo. Es una decisión de riesgo (dos premios y un grupo de élite), así que confundirla cuesta caro.
 - **Lo que sí funciona sin color:** fuego, hielo y camino normal se distinguen por textura y por ícono en las cartas.
 
-## Falta implementar
+## Qué cambió
 
-- Darle una forma propia: calavera o picos, y un borde oscuro o claro que no dependa del tono.
-- Volver a mirarlo en grises y con un simulador de daltonismo.
+- Detrás del ícono de la recompensa hay una placa casi negra con borde claro y picos. La placa resalta sobre la niebla clara y el borde sobre la oscura.
+- La recompensa se sigue viendo adentro, en rojo. Las zonas doradas no cambian.
+- Código: `FogVoxelRenderer.AddCursedPlate`.
+
+## Probado
+
+- Capturas en Play de lejos y de cerca, en los dos reinos, en color y en grises: la maldita se distingue siempre.
+
+## Falta
+
+- Mirarla con un simulador de daltonismo.
+- Las zonas doradas se pierden en grises sobre la niebla más clara.
