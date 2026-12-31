@@ -27,6 +27,12 @@ public class ZoneController : MonoBehaviour
     private const float GroundY = 0.5f;
     private const float ShadowSky = 0.6f;
 
+    // Ambient of the first zone, linear: what the skybox gives in the editor. It is not read from
+    // RenderSettings.ambientProbe because the scene has no baked light, and a build leaves garbage in it.
+    private static readonly Color SkyBase = new(0.1392f, 0.2182f, 0.3762f);
+    private static readonly Color SideBase = new(0.1884f, 0.2347f, 0.3083f);
+    private static readonly Color GroundBase = new(0.1506f, 0.1356f, 0.1213f);
+
     private static readonly int RampId = Shader.PropertyToID("_ZoneRamp");
     private static readonly int StoneId = Shader.PropertyToID("_ZoneStone");
     private static readonly int VeilId = Shader.PropertyToID("_ZoneVeil");
@@ -44,7 +50,6 @@ public class ZoneController : MonoBehaviour
     private Vector3 waveOrigin;
     private float radius = Everywhere;
     private float blend = 1f; // light, sky and air
-    private Color skyBase, sideBase, groundBase; // ambient of the scene, that is the one of the first zone
     private Camera cam;
 
     private Vector4[] motes;
@@ -77,7 +82,7 @@ public class ZoneController : MonoBehaviour
             enabled = false;
             return;
         }
-        ReadAmbient();
+        RenderSettings.ambientMode = AmbientMode.Trilight;
         from = to = looks.Of(1);
         BuildMotes();
     }
@@ -191,17 +196,6 @@ public class ZoneController : MonoBehaviour
 
     // --- Light ---
 
-    private void ReadAmbient()
-    {
-        var directions = new[] { Vector3.up, Vector3.forward, Vector3.down };
-        var colors = new Color[3];
-        RenderSettings.ambientProbe.Evaluate(directions, colors);
-        skyBase = colors[0];
-        sideBase = colors[1];
-        groundBase = colors[2];
-        RenderSettings.ambientMode = AmbientMode.Trilight;
-    }
-
     private void ApplyLight()
     {
         var first = looks.Of(1);
@@ -216,9 +210,9 @@ public class ZoneController : MonoBehaviour
         Color skyShare = Ratio(sky, first.ambientSky.linear * first.ambient);
         Color groundShare = Ratio(ground, first.ambientGround.linear * first.ambient);
         // RenderSettings takes gamma colours
-        RenderSettings.ambientSkyColor = (skyBase * skyShare).gamma;
-        RenderSettings.ambientEquatorColor = (sideBase * Color.Lerp(skyShare, groundShare, 0.35f)).gamma;
-        RenderSettings.ambientGroundColor = (groundBase * groundShare).gamma;
+        RenderSettings.ambientSkyColor = (SkyBase * skyShare).gamma;
+        RenderSettings.ambientEquatorColor = (SideBase * Color.Lerp(skyShare, groundShare, 0.35f)).gamma;
+        RenderSettings.ambientGroundColor = (GroundBase * groundShare).gamma;
     }
 
     private static Color Ratio(Color a, Color b) => new(a.r / Mathf.Max(0.001f, b.r), a.g / Mathf.Max(0.001f, b.g), a.b / Mathf.Max(0.001f, b.b));

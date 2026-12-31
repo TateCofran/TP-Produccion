@@ -181,4 +181,41 @@ public class ZoneAndTutorialTests
             Assert.IsNotEmpty(text, tip.ToString());
         }
     }
+
+    // A build leaves uninitialized memory in the ambient probe of a scene without baked light: the first
+    // zone came out with inverted colours after the first run.
+    [Test]
+    public void TheAmbientOfAZoneIgnoresTheProbe()
+    {
+        var oldProbe = RenderSettings.ambientProbe;
+        var oldMode = RenderSettings.ambientMode;
+        Color oldSky = RenderSettings.ambientSkyColor, oldSide = RenderSettings.ambientEquatorColor, oldGround = RenderSettings.ambientGroundColor;
+        var garbage = new UnityEngine.Rendering.SphericalHarmonicsL2();
+        for (int i = 0; i < 9; i++) { garbage[0, i] = -3e26f; garbage[1, i] = 1e30f; }
+        var looks = ScriptableObject.CreateInstance<ZoneLookSO>();
+        looks.zones = new[] { new ZoneLook() };
+        var go = new GameObject("Zones");
+        try
+        {
+            RenderSettings.ambientProbe = garbage;
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            go.SetActive(false);
+            var zones = go.AddComponent<ZoneController>();
+            typeof(ZoneController).GetField("looks", hidden).SetValue(zones, looks);
+            typeof(ZoneController).GetMethod("Awake", hidden).Invoke(zones, null);
+            typeof(ZoneController).GetMethod("ApplyLight", hidden).Invoke(zones, null);
+
+            foreach (var c in new[] { RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor })
+                for (int i = 0; i < 3; i++) Assert.That(c[i], Is.InRange(0.2f, 0.8f), c.ToString());
+        }
+        finally
+        {
+            typeof(ZoneController).GetProperty("Instance").GetSetMethod(true).Invoke(null, new object[] { null });
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(looks);
+            RenderSettings.ambientProbe = oldProbe;
+            RenderSettings.ambientMode = oldMode;
+            RenderSettings.ambientSkyColor = oldSky; RenderSettings.ambientEquatorColor = oldSide; RenderSettings.ambientGroundColor = oldGround;
+        }
+    }
 }
