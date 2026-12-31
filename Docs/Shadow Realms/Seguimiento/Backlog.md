@@ -15,7 +15,8 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 - [[Cadencia de torretas según los FPS]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Guardar lo ganado en cada oleada]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Zonas malditas sin depender del color]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
-- [[Tráiler y capturas dicen 30 oleadas]] — Estado: Pendiente; Probado: No; Fecha: 2026-12-30
+- [[Colores invertidos desde la segunda partida]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-30
+- [[Tráiler y capturas dicen 30 oleadas]] — Estado: En curso; Probado: No; Fecha: 2026-12-30
 - [[Decir por qué se perdió]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Plantilla del pipeline voxel]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-29
 - [[Arte solo voxel y documentos al día]] — Estado: Hecho; Probado: Parcial; Fecha: 2026-12-29
