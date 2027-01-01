@@ -69,12 +69,6 @@ public interface ICoreService
     void ClearCore();
 }
 
-public interface ISpawnPointsService
-{
-    List<Vector3> GetSpawnPoints();
-    Vector3 GetNextRoundRobin();
-}
-
 public interface ISpatialOverlapChecker
 {
     void Clear();

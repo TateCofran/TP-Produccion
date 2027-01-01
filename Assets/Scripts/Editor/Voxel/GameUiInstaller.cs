@@ -493,6 +493,8 @@ namespace ShadowRealms.Editor.Voxel
             icon.rectTransform.anchoredPosition = new Vector2(0f, 50f);
             var realm = UiKit.Title(shift, "Realm", "Mortal\nRealm", 37f, TextAlignmentOptions.Center, UiKit.Ink);
             realm.lineSpacing = -25f;
+            // Between the icon and the hint: a longer translation gets smaller
+            realm.rectTransform.sizeDelta = new Vector2(0f, -151f);
             var hint = UiKit.Text(shift, "Hint", "Shift ({key:SwitchRealm})", 18f, TextAlignmentOptions.Center, UiKit.Ink);
             hint.rectTransform.anchoredPosition = new Vector2(0f, -47f);
             FitHint(hint);
@@ -596,8 +598,8 @@ namespace ShadowRealms.Editor.Voxel
                 turretButtons[i] = TurretCard(turretRow, i);
             }
 
-            var reroll = UiKit.Button(tileHeader, "Reroll", "Reroll (1)", new Vector2(150f, 42f), null);
-            UiKit.Size(reroll, 150f, 42f);
+            var reroll = UiKit.Button(tileHeader, "Reroll", "Reroll (1)", new Vector2(176f, 42f), null);
+            UiKit.Size(reroll, 176f, 42f);
 
             Set(world, "tilePanelRoot", tiles.gameObject);
             Set(world, "turretPanelRoot", turrets.gameObject);

@@ -16,8 +16,8 @@ public class BenchmarkScenario : MonoBehaviour
     [SerializeField] private string gameSceneName = "GameScene";
     [SerializeField, Min(1)] private int wave = 27;
     [SerializeField, Min(1f)] private float speed = 3f;
-    [SerializeField, Min(0)] private int extraTiles = 6;
-    [SerializeField, Min(0)] private int turretCount = 12;
+    [SerializeField, Min(0)] private int extraTiles = 14;
+    [SerializeField, Min(0)] private int turretCount = 60; // what a player has around wave 20
 
     [Header("Recording")]
     [SerializeField, Min(0f)] private float warmupSeconds = 4f;
@@ -33,20 +33,26 @@ public class BenchmarkScenario : MonoBehaviour
     {
         var args = Environment.GetCommandLineArgs();
         bool enabled = false;
+        int wave = 0, turrets = 0;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == CommandLineFlag) enabled = true;
             if (args[i] == "-benchmarkLabel" && i + 1 < args.Length) Label = args[i + 1];
+            if (args[i] == "-benchmarkWave" && i + 1 < args.Length) int.TryParse(args[i + 1], out wave);
+            if (args[i] == "-benchmarkTurrets" && i + 1 < args.Length) int.TryParse(args[i + 1], out turrets);
         }
-        if (enabled) Launch(true);
+        if (enabled) Launch(true, wave, turrets);
     }
 
-    public static BenchmarkScenario Launch(bool quit)
+    /// <summary>0 keeps the default wave or number of turrets.</summary>
+    public static BenchmarkScenario Launch(bool quit, int wave = 0, int turrets = 0)
     {
         var go = new GameObject("BenchmarkScenario");
         DontDestroyOnLoad(go);
         var scenario = go.AddComponent<BenchmarkScenario>();
         scenario.quitWhenDone = quit;
+        if (wave > 0) scenario.wave = wave;
+        if (turrets > 0) scenario.turretCount = turrets;
         return scenario;
     }
 
@@ -65,9 +71,11 @@ public class BenchmarkScenario : MonoBehaviour
         Setup();
         yield return new WaitForSecondsRealtime(warmupSeconds);
         yield return Record();
-        Running = false;
         if (quitWhenDone) Application.Quit();
     }
+
+    // Not when the recording ends: the wave goes on, and it would be saved as a run of the player
+    private void OnDestroy() => Running = false;
 
     private void Setup()
     {

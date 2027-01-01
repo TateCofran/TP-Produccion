@@ -105,7 +105,7 @@ Two paths. The first one is recommended.
 ### M9. After the release
 
 - Week 1: fixes and balance.
-- Months 1 to 2: translations, starting with the languages with more wishlists.
+- ~~Months 1 to 2: translations, starting with the languages with more wishlists.~~ Seven done on 2027-01-01, see [[Siete idiomas nuevos]]. They still need a native review.
 - Months 2 to 4, first update: Reaper, Warden and the realm-locked tiles can come back here. Zones 4 and 5, the final battle, the shrines and the lair moved into the release on December 25, 2026.
 
 ## Shortest calendar (path B)

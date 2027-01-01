@@ -9,8 +9,12 @@ Una nota por MD o tarea de implementación en `Seguimiento/Backlog/`, con estado
 > [!tip] Vista filtrable
 > Abrí [[Backlog.base]] para ver las tareas filtradas y ordenadas por sus propiedades. Necesita el plugin core **Bases** activado.
 
-## Resumen (estado al 2026-12-30)
+## Resumen (estado al 2027-01-01)
 
+- [[Siete idiomas nuevos]] — Estado: Hecho, falta la revisión de nativos; Probado: Parcial; Fecha: 2027-01-01
+- [[Países e idiomas para tower defense]] — Estado: Entregado, idiomas 1 a 3 hechos salvo polaco; Fecha: 2027-01-01
+- [[Limpieza y rendimiento]] — Estado: Hecho; Probado: Parcial; Fecha: 2027-01-01
+- [[Auditoría 2027-01-01]] — Estado: Rendimiento y código muerto aplicados; Probado: Parcial; Fecha: 2027-01-01
 - [[50 checks de desarrollo]] — Estado: Hecho, faltan los que necesitan jugadores; Probado: Parcial; Fecha: 2026-12-30
 - [[Cadencia de torretas según los FPS]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30
 - [[Guardar lo ganado en cada oleada]] — Estado: Hecho; Probado: Sí; Fecha: 2026-12-30

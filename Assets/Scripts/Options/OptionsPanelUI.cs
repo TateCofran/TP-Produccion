@@ -107,8 +107,7 @@ public class OptionsPanelUI : MonoBehaviour
     private void BuildGeneral(RectTransform page)
     {
         // The name of a language is always written in that language
-        Stepper(page, "Language", () => Loc.Current == Loc.Language.Spanish ? "Español" : "English",
-            step => Loc.Current = Loc.Current == Loc.Language.Spanish ? Loc.Language.English : Loc.Language.Spanish);
+        Stepper(page, "Language", () => Loc.NameOf(Loc.Current), step => Loc.Current = Loc.All[((int)Loc.Current + step + Loc.All.Length) % Loc.All.Length]);
         Check(page, "Reduce flashes", () => FeedbackSettings.ReduceFlashesOption, on => FeedbackSettings.ReduceFlashesOption = on);
 
         // Only in the menu: a run in progress would save its own essences afterwards

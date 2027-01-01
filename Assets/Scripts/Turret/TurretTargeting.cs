@@ -6,7 +6,7 @@ public class TurretTargeting : MonoBehaviour, ITargetingBehavior
     public TargetingMode mode = TargetingMode.Closest;
 
     [Header("Performance")]
-    [Tooltip("Seconds between full target searches. The current target is kept while it stays valid.")]
+    [Tooltip("Seconds between full target searches, also with nobody in range. The current target is kept while it stays valid.")]
     [SerializeField, Min(0.02f)] private float retargetInterval = 0.12f;
 
     private ITurretStats stats;
@@ -35,15 +35,12 @@ public class TurretTargeting : MonoBehaviour, ITargetingBehavior
 
         float range = stats.Range;
         float now = Time.time;
-        bool valid = IsStillValid(current, transform.position, range);
-        if (valid && now < nextRetarget) return;
-        if (!valid && current != null) current = null;
-        if (!valid || now >= nextRetarget)
-        {
-            current = FindBest(transform.position, range);
-            nextRetarget = now + retargetInterval;
-            SearchCount++;
-        }
+        // A lost target is replaced at once. With nobody in range it waits too: many idle turrets would search every frame
+        bool lost = current is not null && !IsStillValid(current, transform.position, range);
+        if (now < nextRetarget && !lost) return;
+        current = FindBest(transform.position, range);
+        nextRetarget = now + retargetInterval;
+        SearchCount++;
         shooter.SetTarget(current != null ? current.transform : null);
     }
 

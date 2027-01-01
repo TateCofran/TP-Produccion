@@ -6,10 +6,14 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-// Everything the player reads has a Spanish text, and the keys can be changed without losing any.
+// Everything the player reads has a text in every language, and the keys can be changed without losing any.
 public class LocalizationTests
 {
     private static string Es(string text) => Loc.Translate(text, Loc.Language.Spanish);
+
+    private static readonly Loc.Language[] Languages = Loc.All.Where(l => l != Loc.Language.English).ToArray();
+
+    private static string FileText(Loc.Language language) => Resources.Load<TextAsset>("Localization/" + Loc.FileOf(language)).text;
 
     private static IEnumerable<T> All<T>() where T : ScriptableObject =>
         AssetDatabase.FindAssets("t:" + typeof(T).Name).Select(g => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(g))).Where(a => a != null);
@@ -17,10 +21,14 @@ public class LocalizationTests
     /// <summary>Texts of the list that fall back to English.</summary>
     private static string Untranslated(IEnumerable<string> texts)
     {
-        Loc.Missing.Clear();
-        foreach (string text in texts)
-            if (!string.IsNullOrEmpty(text)) Es(text);
-        string found = string.Join("\n", Loc.Missing);
+        var all = texts.Where(t => !string.IsNullOrEmpty(t)).ToArray();
+        string found = "";
+        foreach (var language in Languages)
+        {
+            Loc.Missing.Clear();
+            foreach (string text in all) Loc.Translate(text, language);
+            foreach (string text in Loc.Missing) found += language + ": " + text + "\n";
+        }
         Loc.Missing.Clear();
         return found;
     }
@@ -71,24 +79,63 @@ public class LocalizationTests
     [TestCase("Your last run closed before it ended.\nYou keep the essences you earned: 24 Mortal and 3 Shadow.", "Tu última partida se cerró antes de terminar.\nTe quedás con tus esencias: 24 de Mortal y 3 de Sombras.")]
     public void Parts_AreTranslated(string english, string spanish) => Assert.AreEqual(spanish, Es(english));
 
-    [Test]
-    public void File_KeepsTheChangingPartsAndTheKeys()
+    [TestCase(1, "1 враг")]
+    [TestCase(3, "3 врага")]
+    [TestCase(5, "5 врагов")]
+    [TestCase(12, "12 врагов")]
+    [TestCase(21, "21 враг")]
+    [TestCase(112, "112 врагов")]
+    public void Russian_PicksTheWordForTheNumber(int count, string russian) =>
+        Assert.AreEqual(russian, Loc.Translate($"{count} enemies", Loc.Language.Russian));
+
+    /// <summary>English texts of a file, with their translation.</summary>
+    private static Dictionary<string, string> Lines(Loc.Language language)
     {
-        var part = new Regex(@"\{(key:)?\w+\}");
-        foreach (string line in Resources.Load<TextAsset>("Localization/es").text.Split('\n'))
+        var lines = new Dictionary<string, string>();
+        foreach (string raw in FileText(language).Split('\n'))
         {
+            string line = raw.TrimEnd('\r');
             int cut = line.IndexOf(" => ", StringComparison.Ordinal);
-            if (cut < 0 || line[0] == '#') continue;
-            string[] Parts(string s) => part.Matches(s).Cast<Match>().Select(m => m.Value).OrderBy(v => v).ToArray();
-            CollectionAssert.AreEqual(Parts(line.Substring(0, cut)), Parts(line.Substring(cut + 4)), line);
+            if (cut > 0 && line[0] != '#') lines[line.Substring(0, cut)] = line.Substring(cut + 4);
         }
+        return lines;
     }
 
-    [Test]
-    public void Fonts_HaveTheSpanishLetters()
+    [TestCaseSource(nameof(Languages))]
+    public void File_HasTheSameTextsAsSpanish(Loc.Language language) =>
+        CollectionAssert.AreEquivalent(Lines(Loc.Language.Spanish).Keys, Lines(language).Keys);
+
+    [TestCaseSource(nameof(Languages))]
+    public void File_KeepsTheChangingPartsAndTheKeys(Loc.Language language)
     {
-        string letters = new string(Resources.Load<TextAsset>("Localization/es").text.Where(c => c > 127 && c != '→').Distinct().ToArray());
-        foreach (var font in new[] { UiKit.Font, UiKit.TitleFont }) Assert.IsTrue(font.HasCharacters(letters, out List<char> missing), font.name + ": " + new string(missing?.ToArray()));
+        var part = new Regex(@"\{(key:)?\w+\}|<[^<>]+>");
+        string[] Parts(string s) => part.Matches(s).Cast<Match>().Select(m => m.Value).OrderBy(v => v).ToArray();
+        foreach (var line in Lines(language)) CollectionAssert.AreEqual(Parts(line.Key), Parts(line.Value), line.Key);
+    }
+
+    [TestCaseSource(nameof(Languages))]
+    public void Fonts_HaveTheLetters(Loc.Language language)
+    {
+        var used = (string.Concat(Lines(language).Values) + Loc.NameOf(language)).Where(c => c > 127 && c != '→' && c != '\u00a0').Distinct().ToArray();
+        var extra = Loc.LettersOf(language, out bool created);
+        try
+        {
+            Assert.IsFalse(created, "No Font_" + Loc.FileOf(language) + " in the game: Tools > Shadow Realms > Rebuild letter fonts");
+            foreach (var font in new[] { UiKit.Font, UiKit.TitleFont })
+            {
+                string lacks = new(used.Where(c => !font.HasCharacter(c)).ToArray());
+                if (extra != null && lacks.Length > 0)
+                {
+                    extra.TryAddCharacters(lacks);
+                    lacks = new string(lacks.Where(c => !extra.HasCharacter(c)).ToArray());
+                }
+                Assert.IsTrue(string.IsNullOrEmpty(lacks), font.name + ": " + lacks);
+            }
+        }
+        finally
+        {
+            if (created) UnityEngine.Object.DestroyImmediate(extra);
+        }
     }
 
     [Test]

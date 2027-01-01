@@ -34,7 +34,10 @@ public sealed class TurretRangeVisualizer : MonoBehaviour, IRangeDisplay
 
     public bool IsVisible() => disc.IsVisible;
 
-    private void LateUpdate() => disc.Draw(transform.position, ColorOf(stats != null ? stats.Affinity : WorldAffinity.Neutral), 1f);
+    private void LateUpdate()
+    {
+        if (disc.IsDrawn) disc.Draw(transform.position, ColorOf(stats != null ? stats.Affinity : WorldAffinity.Neutral), 1f);
+    }
 
     public static Color ColorOf(WorldAffinity affinity)
     {

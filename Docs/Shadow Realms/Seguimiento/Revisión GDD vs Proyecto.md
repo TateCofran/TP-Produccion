@@ -66,7 +66,7 @@ Leyenda: ✅ hecho · 🟡 a medias / con problemas · ❌ falta · ⚪ fuera de
 
 ## 1.4 / 1.5 — Idioma y plataforma
 
-- ✅ Todo el texto de UI está en inglés.
+- ✅ Todo el texto de UI está en inglés, con traducción a ocho idiomas. Ver [[Siete idiomas nuevos]].
 - ✅ Build: StandaloneWindows64.
 - 🟡 Placeholder "Tittle" (con typo) en `Menu.unity`. Revisar si se ve en pantalla.
 

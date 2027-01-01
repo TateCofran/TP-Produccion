@@ -13,6 +13,8 @@ public class RangeDisc
     private float target, radius, speed, alpha;
 
     public bool IsVisible { get; private set; }
+    /// <summary>Also true while it fades out after Hide.</summary>
+    public bool IsDrawn => IsVisible || alpha > 0f;
 
     /// <summary>It opens from the center, and slides to the new radius when it was already open.</summary>
     public void Show(float range)

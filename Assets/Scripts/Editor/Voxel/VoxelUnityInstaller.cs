@@ -583,7 +583,7 @@ namespace ShadowRealms.Editor.Voxel
                 firePoint.localRotation = Quaternion.identity;
                 firePoint.localScale = Vector3.one;
 
-                // Garantizar que TODOS los scripts de disparo (TurretShooter, FireTurret, TeslaTurret, BasicProjectileShooter, etc.)
+                // Garantizar que TODOS los scripts de disparo (TurretShooter, FireTurret, TeslaTurret, etc.)
                 // tengan asignado el FirePoint (corrige las 8 torretas que tenían firePoint = null!)
                 int wiredFirePoints = 0;
                 foreach (var mb in root.GetComponents<MonoBehaviour>())

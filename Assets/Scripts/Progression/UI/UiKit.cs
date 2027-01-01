@@ -233,8 +233,10 @@ public static class UiKit
         return b;
     }
 
-    /// <summary>A question over everything else. The safe answer is the highlighted one. Destroy what it returns to close it.</summary>
-    /// <summary>Box over the screen with two answers, or only <paramref name="yes"/> if <paramref name="no"/> is null.</summary>
+    /// <summary>
+    /// A question over everything else, with two answers or only <paramref name="yes"/> if <paramref name="no"/> is null.
+    /// The safe answer is the highlighted one. Destroy what it returns to close it.
+    /// </summary>
     public static GameObject Ask(Transform parent, string title, string text, string no, Action onNo, string yes, Action onYes)
     {
         var shade = Fill(parent, title);

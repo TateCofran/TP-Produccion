@@ -7,8 +7,6 @@ public static class EnemyTracker
 
     public static IReadOnlyList<Enemy> Enemies => enemies;
 
-    public static event System.Action<EnemyType> OnEnemyKilled;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
@@ -100,13 +98,5 @@ public static class EnemyTracker
             if (IsActive(e)) buffer.Add(e);
         }
         return buffer.Count;
-    }
-
-    public static void NotifyEnemyKilledGlobal(Enemy enemy)
-    {
-        if (enemy != null)
-        {
-            OnEnemyKilled?.Invoke(enemy.Type);
-        }
     }
 }
