@@ -3,7 +3,7 @@ tags: [shadow-realms, backlog, localizacion]
 estado: Hecho, falta la revisión de nativos
 fecha: 2027-01-01
 probado_en_play_mode: Parcial
-commit:
+commit: ab49bd3
 ---
 
 # Siete idiomas nuevos

@@ -3,7 +3,7 @@ tags: [shadow-realms, backlog]
 estado: Hecho
 fecha: 2027-01-01
 probado_en_play_mode: Parcial
-commit:
+commit: ab49bd3
 ---
 
 # Limpieza y rendimiento
